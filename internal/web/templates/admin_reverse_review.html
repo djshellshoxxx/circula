@@ -5,10 +5,14 @@
   <dt>{{msg "admin.reverse.trade_label"}}</dt><dd>{{msg "admin.reverse.trade_sentence" .Payer .Payee .Amount (unit $.Unit .AmountMinor $.Dec)}}</dd>
   <dt>{{msg "admin.reverse.reversal_label"}}</dt><dd>{{if .Full}}{{msg "admin.reverse.full_sentence" .Reverse .Unit .Payee .Payer}}{{else}}{{msg "admin.reverse.partial_sentence" .Reverse .Unit .Payee .Payer}}{{end}}</dd>
   <dt>{{msg "admin.reverse.reason"}}</dt><dd>{{.Reason}}</dd>
+  {{if not .SystemPayer}}
   <dt>{{msg "admin.reverse.balance_now" .Payer}}</dt><dd>{{template "balance" .PayerBefore}}</dd>
   <dt>{{msg "admin.reverse.balance_after" .Payer}}</dt><dd>{{template "balance" .PayerAfter}}</dd>
+  {{end}}
+  {{if not .SystemPayee}}
   <dt>{{msg "admin.reverse.balance_now" .Payee}}</dt><dd>{{template "balance" .PayeeBefore}}</dd>
   <dt>{{msg "admin.reverse.balance_after" .Payee}}</dt><dd>{{template "balance" .PayeeAfter}}</dd>
+  {{end}}
 </dl>
 {{end}}
 <form method="post" action="/n/{{.Slug}}/admin/reverse">

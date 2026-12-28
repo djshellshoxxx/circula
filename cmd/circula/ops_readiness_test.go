@@ -112,3 +112,25 @@ func TestBackupStatus(t *testing.T) {
 		t.Fatalf("altered: code %d\n%s", code, out)
 	}
 }
+
+// E05: restore refuses an unsigned backup by default, so status must not call it healthy.
+func TestBackupStatusUnsignedIsNotHealthy(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "c.db")
+	st, err := store.Open(context.Background(), db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = st.Close()
+	backups := filepath.Join(filepath.Dir(db), "backups")
+	if err := ensurePrivateDir(backups); err != nil {
+		t.Fatal(err)
+	}
+	flags := []string{"-database", db, "-backup-require-encryption=false", "-backup-allow-plaintext-synthetic=true"}
+	if code, out := runOps(append(append([]string{"backup"}, flags...), backups)...); code != exitOK {
+		t.Fatalf("backup: code %d\n%s", code, out)
+	}
+	code, out := runOps(append([]string{"backup-status"}, flags...)...)
+	if code != exitFailure || !strings.Contains(out, "-allow-unsigned") {
+		t.Fatalf("unsigned: code %d\n%s", code, out)
+	}
+}

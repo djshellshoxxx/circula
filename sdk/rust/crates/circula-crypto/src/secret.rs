@@ -68,13 +68,18 @@ impl SecretBytes {
         }
     }
 
-    /// Decodes a hexadecimal string into a [`SecretBytes`] container.
+    /// Decodes a hexadecimal string into a [`SecretBytes`] container in
+    /// constant time over the input characters (no lookup tables or early exit
+    /// on invalid nibbles).
     pub fn from_hex(hex_str: &str) -> Result<Self, SecretKeyError> {
-        if hex_str.len() % 2 != 0 {
+        let bytes = hex_str.as_bytes();
+        if bytes.len() % 2 != 0 {
             return Err(SecretKeyError::InvalidHex);
         }
-        let mut buf = Zeroizing::new(alloc::vec![0u8; hex_str.len() / 2]);
-        hex::decode_to_slice(hex_str, &mut buf).map_err(|_| SecretKeyError::InvalidHex)?;
+        let mut buf = Zeroizing::new(alloc::vec![0u8; bytes.len() / 2]);
+        if !ct_decode_hex_slice(bytes, &mut buf) {
+            return Err(SecretKeyError::InvalidHex);
+        }
         Ok(Self::from_vec(core::mem::take(&mut *buf)))
     }
 
@@ -165,23 +170,29 @@ impl SecretKey32 {
         Ok(Self { inner })
     }
 
-    /// Decodes a 64-character hexadecimal string into a [`SecretKey32`].
+    /// Decodes a 64-character hexadecimal string into a [`SecretKey32`] in
+    /// constant time over the input characters (no lookup tables or early exit
+    /// on invalid nibbles).
     pub fn from_hex(hex_str: &str) -> Result<Self, SecretKeyError> {
-        let mut buf = Zeroizing::new([0u8; Self::LEN]);
-        match hex::decode_to_slice(hex_str, buf.as_mut_slice()) {
-            Ok(()) => Ok(Self::from_array_mut(&mut buf)),
-            Err(hex::FromHexError::InvalidStringLength) => {
-                if hex_str.bytes().all(|b| b.is_ascii_hexdigit()) {
-                    Err(SecretKeyError::InvalidLength {
-                        expected: Self::LEN,
-                        actual: hex_str.len() / 2,
-                    })
-                } else {
-                    Err(SecretKeyError::InvalidHex)
-                }
-            }
-            Err(_) => Err(SecretKeyError::InvalidHex),
+        let bytes = hex_str.as_bytes();
+        if bytes.len() % 2 != 0 {
+            return Err(SecretKeyError::InvalidHex);
         }
+        if bytes.len() != Self::LEN * 2 {
+            return if ct_is_valid_hex(bytes) {
+                Err(SecretKeyError::InvalidLength {
+                    expected: Self::LEN,
+                    actual: bytes.len() / 2,
+                })
+            } else {
+                Err(SecretKeyError::InvalidHex)
+            };
+        }
+        let mut buf = Zeroizing::new([0u8; Self::LEN]);
+        if !ct_decode_hex_slice(bytes, buf.as_mut_slice()) {
+            return Err(SecretKeyError::InvalidHex);
+        }
+        Ok(Self::from_array_mut(&mut buf))
     }
 
     /// Explicitly exposes the underlying 32-byte key array.
@@ -223,6 +234,92 @@ impl Eq for SecretKey32 {}
 /// Compares two byte slices in constant time using [`subtle::ConstantTimeEq`].
 pub fn ct_eq_slices(a: &[u8], b: &[u8]) -> bool {
     bool::from(a.ct_eq(b))
+}
+
+/// Branchless constant-time range predicate for `b in lo..=hi`.
+///
+/// Returns `0xFF` when `lo <= b <= hi`, or `0x00` otherwise, using only signed
+/// 16-bit arithmetic and sign-bit broadcast (no branches, no lookup tables).
+#[inline(always)]
+fn ct_in_range(b: u8, lo: u8, hi: u8) -> u8 {
+    let x = i16::from(b);
+    let ge_lo = i16::from(lo) - 1 - x; // < 0 iff x >= lo
+    let le_hi = x - (i16::from(hi) + 1); // < 0 iff x <= hi
+    ((ge_lo & le_hi) >> 15) as u8
+}
+
+/// Branchless constant-time ASCII hex nibble decoder (`0-9`, `a-f`, `A-F`).
+///
+/// Returns `(nibble_0_to_15, valid_mask)` where `valid_mask` is `0xFF` for
+/// valid ASCII hex bytes and `0x00` (with `nibble == 0`) otherwise.
+#[inline(always)]
+fn ct_decode_hex_nibble(b: u8) -> (u8, u8) {
+    let is_digit = ct_in_range(b, b'0', b'9');
+    let is_lower = ct_in_range(b, b'a', b'f');
+    let is_upper = ct_in_range(b, b'A', b'F');
+
+    let valid = is_digit | is_lower | is_upper;
+    let val = (is_digit & b.wrapping_sub(b'0'))
+        | (is_lower & b.wrapping_sub(b'a' - 10))
+        | (is_upper & b.wrapping_sub(b'A' - 10));
+    (val, valid)
+}
+
+/// Branchless constant-time lowercase-only ASCII hex nibble decoder (`0-9`, `a-f`).
+///
+/// Returns `(nibble_0_to_15, valid_mask)` where `valid_mask` is `0xFF` for
+/// valid lowercase ASCII hex bytes and `0x00` (with `nibble == 0`) otherwise.
+#[inline(always)]
+fn ct_decode_hex_lower_nibble(b: u8) -> (u8, u8) {
+    let is_digit = ct_in_range(b, b'0', b'9');
+    let is_lower = ct_in_range(b, b'a', b'f');
+
+    let valid = is_digit | is_lower;
+    let val = (is_digit & b.wrapping_sub(b'0')) | (is_lower & b.wrapping_sub(b'a' - 10));
+    (val, valid)
+}
+
+/// Decodes ASCII hexadecimal bytes (`0-9`, `a-f`, `A-F`) into `out` in constant
+/// time over the input byte values (no early exit on invalid characters, no
+/// lookup tables). Length is treated as public.
+pub(crate) fn ct_decode_hex_slice(hex_bytes: &[u8], out: &mut [u8]) -> bool {
+    if hex_bytes.len() != out.len().saturating_mul(2) {
+        return false;
+    }
+    let mut valid_mask = 0xFFu8;
+    for (dst, pair) in out.iter_mut().zip(hex_bytes.chunks_exact(2)) {
+        let (hi, hi_ok) = ct_decode_hex_nibble(pair[0]);
+        let (lo, lo_ok) = ct_decode_hex_nibble(pair[1]);
+        valid_mask &= hi_ok & lo_ok;
+        *dst = (hi << 4) | lo;
+    }
+    bool::from(Choice::from(valid_mask & 1))
+}
+
+/// Decodes lowercase-only ASCII hexadecimal bytes (`0-9`, `a-f`) into `out` in
+/// constant time over the input byte values (no early exit on invalid
+/// characters, no lookup tables). Length is treated as public.
+pub(crate) fn ct_decode_hex_lower_slice(hex_bytes: &[u8], out: &mut [u8]) -> bool {
+    if hex_bytes.len() != out.len().saturating_mul(2) {
+        return false;
+    }
+    let mut valid_mask = 0xFFu8;
+    for (dst, pair) in out.iter_mut().zip(hex_bytes.chunks_exact(2)) {
+        let (hi, hi_ok) = ct_decode_hex_lower_nibble(pair[0]);
+        let (lo, lo_ok) = ct_decode_hex_lower_nibble(pair[1]);
+        valid_mask &= hi_ok & lo_ok;
+        *dst = (hi << 4) | lo;
+    }
+    bool::from(Choice::from(valid_mask & 1))
+}
+
+fn ct_is_valid_hex(hex_bytes: &[u8]) -> bool {
+    let mut valid_mask = 0xFFu8;
+    for &b in hex_bytes {
+        let (_, ok) = ct_decode_hex_nibble(b);
+        valid_mask &= ok;
+    }
+    bool::from(Choice::from(valid_mask & 1))
 }
 
 #[cfg(test)]
@@ -373,5 +470,131 @@ mod tests {
         fn assert_zeroize_traits<T: Zeroize + ZeroizeOnDrop>() {}
         assert_zeroize_traits::<SecretBytes>();
         assert_zeroize_traits::<SecretKey32>();
+    }
+
+    #[test]
+    fn ct_decode_hex_nibble_matches_spec_for_all_256_bytes() {
+        for b in 0u8..=255u8 {
+            let expected_any = match b {
+                b'0'..=b'9' => Some(b - b'0'),
+                b'a'..=b'f' => Some(b - b'a' + 10),
+                b'A'..=b'F' => Some(b - b'A' + 10),
+                _ => None,
+            };
+            let (val, valid) = ct_decode_hex_nibble(b);
+            match expected_any {
+                Some(n) => {
+                    assert_eq!(valid, 0xFF, "byte 0x{b:02x} should be valid hex");
+                    assert_eq!(val, n, "byte 0x{b:02x} nibble mismatch");
+                }
+                None => {
+                    assert_eq!(valid, 0x00, "byte 0x{b:02x} should be invalid hex");
+                    assert_eq!(val, 0, "byte 0x{b:02x} invalid nibble should mask to 0");
+                }
+            }
+
+            let expected_lower = match b {
+                b'0'..=b'9' => Some(b - b'0'),
+                b'a'..=b'f' => Some(b - b'a' + 10),
+                _ => None,
+            };
+            let (lval, lvalid) = ct_decode_hex_lower_nibble(b);
+            match expected_lower {
+                Some(n) => {
+                    assert_eq!(lvalid, 0xFF, "byte 0x{b:02x} should be valid lowercase hex");
+                    assert_eq!(lval, n, "byte 0x{b:02x} lowercase nibble mismatch");
+                }
+                None => {
+                    assert_eq!(
+                        lvalid, 0x00,
+                        "byte 0x{b:02x} should be invalid lowercase hex"
+                    );
+                    assert_eq!(
+                        lval, 0,
+                        "byte 0x{b:02x} invalid lowercase nibble should mask to 0"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn ct_hex_decoding_handles_case_boundaries_and_rejects_invalid_inputs() {
+        // All 16 hex nibbles in both lowercase and uppercase.
+        let lower = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        let upper = "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF";
+        let mixed = "0123456789aBcDeF0123456789AbCdEf0123456789aBcDeF0123456789AbCdEf";
+        let want: [u8; 32] = [
+            0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45, 0x67, 0x89, 0xab,
+            0xcd, 0xef, 0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45, 0x67,
+            0x89, 0xab, 0xcd, 0xef,
+        ];
+
+        for input in [lower, upper, mixed] {
+            let sb = SecretBytes::from_hex(input).expect("valid hex SecretBytes");
+            assert_eq!(sb.expose_secret(), &want);
+            let sk = SecretKey32::from_hex(input).expect("valid hex SecretKey32");
+            assert_eq!(sk.expose_secret(), &want);
+        }
+
+        // Empty input: SecretBytes allows empty; SecretKey32 returns InvalidLength { 32, 0 }.
+        assert_eq!(
+            SecretBytes::from_hex("").unwrap().expose_secret(),
+            &[] as &[u8]
+        );
+        assert_eq!(
+            SecretKey32::from_hex(""),
+            Err(SecretKeyError::InvalidLength {
+                expected: 32,
+                actual: 0,
+            })
+        );
+
+        // Too long valid hex -> InvalidLength for SecretKey32.
+        assert_eq!(
+            SecretKey32::from_hex(&"ab".repeat(33)),
+            Err(SecretKeyError::InvalidLength {
+                expected: 32,
+                actual: 33,
+            })
+        );
+
+        // Adjacent non-hex ASCII boundary characters ('/', ':', '@', 'G', '`', 'g') rejected.
+        for bad_ch in ['/', ':', '@', 'G', '`', 'g', ' ', '\0', '\n'] {
+            let mut s = lower.as_bytes().to_vec();
+            s[0] = bad_ch as u8;
+            let bad_start = core::str::from_utf8(&s).unwrap();
+            assert_eq!(
+                SecretKey32::from_hex(bad_start),
+                Err(SecretKeyError::InvalidHex)
+            );
+            assert_eq!(
+                SecretBytes::from_hex(bad_start),
+                Err(SecretKeyError::InvalidHex)
+            );
+
+            let mut s_end = lower.as_bytes().to_vec();
+            s_end[63] = bad_ch as u8;
+            let bad_end = core::str::from_utf8(&s_end).unwrap();
+            assert_eq!(
+                SecretKey32::from_hex(bad_end),
+                Err(SecretKeyError::InvalidHex)
+            );
+            assert_eq!(
+                SecretBytes::from_hex(bad_end),
+                Err(SecretKeyError::InvalidHex)
+            );
+        }
+
+        // Lowercase-only decoder rejects uppercase and wrong lengths.
+        let mut out = [0u8; 32];
+        assert!(ct_decode_hex_lower_slice(lower.as_bytes(), &mut out));
+        assert_eq!(out, want);
+        assert!(!ct_decode_hex_lower_slice(upper.as_bytes(), &mut out));
+        assert!(!ct_decode_hex_lower_slice(mixed.as_bytes(), &mut out));
+        assert!(!ct_decode_hex_lower_slice(
+            &lower.as_bytes()[..62],
+            &mut out
+        ));
     }
 }
