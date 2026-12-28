@@ -1,0 +1,358 @@
+{
+  "schema": "circula-ops-ownership/1",
+  "generated_at": "2026-12-24",
+  "generated_by": "Ops Swarm C (Operational Consolidation & Documentation — Wave 2 Finalization)",
+  "repo": "djshellshoxxx/circula",
+  "base_branch": "main",
+  "base_sha": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "trial_merge_base_sha": "3ad8ff2db73f197b8e7e474d9a00635d1dd10e34",
+  "scope": {
+    "owned_swarms": [
+      "swarm-a-backup-dr",
+      "swarm-b-admin-cli",
+      "swarm-c-consolidation"
+    ],
+    "occupied_by_other_instances": [
+      "cmd/circula/backup_status.go",
+      "cmd/circula/ops_readiness_test.go",
+      "docs/ops/backup-restore.md#L148-L160",
+      "docs/TRACEABILITY.md (Swarm C leaves untouched; Swarms A/B & PR #206 regenerate once on final merge)",
+      "sdk/**",
+      "sdk/coordination/**",
+      "go.mod",
+      "go.sum",
+      ".github/**"
+    ],
+    "occupied_prs": [
+      {
+        "pr": 206,
+        "branch": "claude/backup-status-unsigned",
+        "head_sha": "bd4204df69b5af09a1827bdeb463b00e1b6d86ad",
+        "base": "main",
+        "state": "draft",
+        "owner": "other-ops-instance",
+        "owned_files": [
+          "cmd/circula/backup_status.go",
+          "cmd/circula/ops_readiness_test.go",
+          "docs/ops/backup-restore.md (lines 148-160, Checking backup health)",
+          "docs/TRACEABILITY.md (line 5 HEAD SHA)"
+        ]
+      },
+      {
+        "pr": 207,
+        "branch": "nodata/wizardly-mendel-ucp0kv",
+        "head_sha": "866c7bef774aa568be7f47c9d2e9b8b92995a8a8",
+        "base": "main",
+        "state": "draft",
+        "owner": "sdk-swarm-instance",
+        "owned_files": [
+          "sdk/coordination/ownership.json",
+          "sdk/coordination/HANDOFF.md",
+          "sdk/coordination/OWNER-DECISIONS.md"
+        ]
+      },
+      {
+        "pr": 194,
+        "branch": "claude-web/sdk/kat-crypto",
+        "head_sha": "0c81b1c9e173f1248de419761369441e8591448f",
+        "base": "main",
+        "state": "draft",
+        "owner": "sdk-swarm-instance",
+        "classification": "excluded-domain"
+      },
+      {
+        "pr": 196,
+        "branch": "claude-web/sdk/portability-matrix",
+        "head_sha": "131372f85d93fd9bed1dd127f50b36339cfeb28a",
+        "base": "main",
+        "state": "draft",
+        "owner": "sdk-swarm-instance",
+        "classification": "excluded-domain"
+      },
+      {
+        "pr": 198,
+        "branch": "claude-web/sdk/go-json-differential",
+        "head_sha": "53626a658d650faf1b06f72b1978bb48a1b0a2de",
+        "base": "main",
+        "state": "draft",
+        "owner": "sdk-swarm-instance",
+        "classification": "excluded-domain"
+      },
+      {
+        "pr": 201,
+        "branch": "claude-web/sdk/cps013-pins",
+        "head_sha": "ed9fe98335b64c00f63a7b91ed418019a2e74d72",
+        "base": "main",
+        "state": "draft",
+        "owner": "sdk-swarm-instance",
+        "classification": "excluded-domain"
+      },
+      {
+        "pr": 202,
+        "branch": "claude-web/sdk/secrets-hygiene",
+        "head_sha": "8596727269d91e728bfac36ce2d1ffc9e374e584",
+        "base": "main",
+        "state": "draft",
+        "owner": "sdk-swarm-instance",
+        "classification": "excluded-domain"
+      },
+      {
+        "pr": 203,
+        "branch": "claude-web/sdk/snapshot-verifier",
+        "head_sha": "a8de9f2cbd3f1d1543c1aa009e8f26a81a167b03",
+        "base": "main",
+        "state": "draft",
+        "owner": "sdk-swarm-instance",
+        "classification": "excluded-domain"
+      },
+      {
+        "pr": 204,
+        "branch": "claude-web/sdk/wasm-hardening",
+        "head_sha": "471b6775675592239c2e4b50d58540b238c7b3e6",
+        "base": "main",
+        "state": "draft",
+        "owner": "sdk-swarm-instance",
+        "classification": "excluded-domain"
+      },
+      {
+        "pr": 205,
+        "branch": "claude-web/sdk/ledger-spec-gaps",
+        "head_sha": "db80d9b6c6c553c0ef585bc52b92fdc1706027ea",
+        "base": "main",
+        "state": "draft",
+        "owner": "sdk-swarm-instance",
+        "classification": "excluded-domain"
+      },
+      {
+        "pr": 188,
+        "branch": "dependabot/go_modules/golang.org/x/crypto-0.62.0",
+        "head_sha": "4026424750f6dc458b015be9986f391e6f741bb3",
+        "base": "main",
+        "state": "open",
+        "owner": "dependabot",
+        "classification": "excluded-domain"
+      },
+      {
+        "pr": 189,
+        "branch": "dependabot/go_modules/modernc.org/libc-1.83.3",
+        "head_sha": "6b1c165255010a1798ab37db3feedd0433007083",
+        "base": "main",
+        "state": "open",
+        "owner": "dependabot",
+        "classification": "excluded-domain"
+      },
+      {
+        "pr": 190,
+        "branch": "dependabot/github_actions/actions-9da9c21e66",
+        "head_sha": "3681b48b2fa0bb47f871b721d353559c1d669280",
+        "base": "main",
+        "state": "open",
+        "owner": "dependabot",
+        "classification": "excluded-domain"
+      }
+    ],
+    "held_or_excluded_prs": [
+      {
+        "pr": 177,
+        "branch": "claude/held-owner-decisions-179749604827470",
+        "head_sha": "6500007d5104ba4fc2eac5a93a4e9b5903239244",
+        "base": "main",
+        "state": "draft",
+        "mergeable": "CONFLICTING",
+        "classification": "held-owner-decision",
+        "resolution_doc": "docs/ops/coordination/PR-177-RESOLUTION.md"
+      },
+      {
+        "pr": 163,
+        "branch": "docs/expanded-engineering-specifications",
+        "head_sha": "2198d29829f605be05be0e896cc3641ce2f94520",
+        "base": "main",
+        "state": "draft",
+        "mergeable": "CONFLICTING",
+        "classification": "proposal-unadopted"
+      }
+    ],
+    "excluded_paths": [
+      "sdk/**",
+      "internal/econ/**",
+      "site/**",
+      "docs/protocols/**",
+      "go.mod",
+      "go.sum",
+      ".github/**",
+      "cmd/circula/backup_status.go",
+      "cmd/circula/ops_readiness_test.go",
+      "docs/ops/backup-restore.md#L148-L160"
+    ]
+  },
+  "never_implemented_pending_owner": [
+    "changing backup-interval default from 24h to 1h (DEC-059, DEC-016, PR #177)",
+    "2-of-3 recovery authorization and 2-of-3 operator authorization (2026-12-16 brief)",
+    "monthly recovery drills policy adoption (2026-12-16 brief)",
+    "DEC-016 hosted/self-hosted RPO and RTO sign-off",
+    "DEC-020 personal-data and closed-network retention periods",
+    "DEC-022 support response targets as service levels",
+    "PR #163 unadopted expansion specifications"
+  ],
+  "consolidation": {
+    "eligible_remote_refs": 0,
+    "audit_doc": "docs/ops/coordination/BRANCH-AUDIT.md",
+    "note": "Zero unmerged operational remote branches are eligible for automatic consolidation. Active PR #206 and PR #207 are owned by other instances; PR #177 is held pending owner decisions; PR #163 is unadopted; historical operational branches are merged or superseded."
+  },
+  "swarms": [
+    {
+      "id": "swarm-a-backup-dr",
+      "pr": 216,
+      "branch": "ops/swarm-a-backup-dr",
+      "head_sha": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "base_sha": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+      "status": "pr-open-ci-running",
+      "role": "Backup Tiered Retention, Deep Verify, Restore Dry-Run, Recovery Check & Schedule-Aligned Alerting",
+      "owned_files": [
+        "cmd/circula/alert_rules_test.go",
+        "cmd/circula/backup_retention.go",
+        "cmd/circula/backup_retention_test.go",
+        "cmd/circula/backup_schedule_metrics_test.go",
+        "cmd/circula/backup_verify.go",
+        "cmd/circula/backup_verify_test.go",
+        "cmd/circula/commands.go",
+        "cmd/circula/config.go",
+        "cmd/circula/config_test.go",
+        "cmd/circula/metrics.go",
+        "cmd/circula/restore_recovery.go",
+        "cmd/circula/restore_recovery_test.go",
+        "cmd/circula/serve.go",
+        "cmd/circula/snapshot.go",
+        "docs/ops/alerts/circula.rules.yml",
+        "docs/TRACEABILITY.md"
+      ],
+      "depends_on": [],
+      "preserves_defaults": [
+        "backup-interval=24h",
+        "backup-retain-hourly=0",
+        "backup-retain-daily=30",
+        "backup-retain-weekly=0",
+        "backup-retain-monthly=12"
+      ],
+      "unblocks_technical_prereqs_for": [
+        "PR #177 (tiered GFS retention prevents 30-day to 30-hour collapse; schedule-aligned circula_backup_interval_seconds / circula_backup_stale_threshold_seconds metrics + dynamic CirculaBackupStale rule prevent 26-missed-hour alert blind spot)"
+      ]
+    },
+    {
+      "id": "swarm-b-admin-cli",
+      "pr": 217,
+      "branch": "ops/swarm-b-admin-cli",
+      "head_sha": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "base_sha": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+      "status": "pr-open-ci-running",
+      "role": "Read-Only Inspection Primitives & Administrative/Diagnostic/Export CLI Utilities",
+      "owned_files": [
+        "cmd/circula/account_admin.go",
+        "cmd/circula/account_admin_test.go",
+        "cmd/circula/cli_export.go",
+        "cmd/circula/cli_export_test.go",
+        "cmd/circula/config_tool.go",
+        "cmd/circula/config_tool_test.go",
+        "cmd/circula/db_check.go",
+        "cmd/circula/db_check_test.go",
+        "cmd/circula/diag_report.go",
+        "cmd/circula/diag_report_test.go",
+        "cmd/circula/doctor.go",
+        "cmd/circula/doctor_test.go",
+        "cmd/circula/fsstats_other.go",
+        "cmd/circula/fsstats_unix.go",
+        "cmd/circula/schema.go",
+        "cmd/circula/storage_report.go",
+        "cmd/circula/storage_report_test.go",
+        "docs/TRACEABILITY.md",
+        "internal/domain/audit_breakglass.go",
+        "internal/service/operator_account.go",
+        "internal/service/operator_account_test.go",
+        "internal/service/operator_export.go",
+        "internal/service/operator_export_test.go",
+        "internal/store/inspect_ops.go",
+        "internal/store/inspect_ops_test.go"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "swarm-c-consolidation",
+      "pr": 218,
+      "branch": "ops/swarm-c-consolidation",
+      "base_sha": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+      "wave_1_sha": "0e41d435129ba961dfb61ab03bfb26fdf99ddb08",
+      "status": "pr-open-ci-running",
+      "role": "CLI Help Determinism, Operational Documentation Sync (Waves 1 & 2), Branch Audit & PR #177 Readiness",
+      "owned_files": [
+        "cmd/circula/main.go",
+        "cmd/circula/admin_recovery.go",
+        "cmd/circula/cli_help_test.go",
+        "docs/ops/README.md",
+        "docs/ops/backup-restore.md (excluding lines 148-160)",
+        "docs/ops/configuration.md",
+        "docs/ops/monitoring.md",
+        "docs/ops/runbook.md",
+        "docs/DECISIONS.md (Section 6 Backups status cell, line 905 only)",
+        "docs/ops/coordination/ownership.json",
+        "docs/ops/coordination/BRANCH-AUDIT.md",
+        "docs/ops/coordination/PR-177-RESOLUTION.md",
+        "docs/ops/coordination/HANDOFF.md"
+      ],
+      "depends_on": [
+        "swarm-a-backup-dr",
+        "swarm-b-admin-cli"
+      ],
+      "dependency_note": "Zero file/hunk merge conflicts with PR #206, PR #214, PR #216 (Swarm A), or PR #217 (Swarm B); logical merge dependency on PR #216 and PR #217 because Wave 2 docs in configuration.md, backup-restore.md, monitoring.md, runbook.md, and DECISIONS.md document Swarm A and Swarm B commands, settings, and metrics.",
+      "conflict_guarantees": [
+        "Zero file overlap with Swarm A (#216), Swarm B (#217), SDK swarm PRs, concurrent econ/trading/UX/gov-UI PRs (#208-#213, #215), or Dependabot PRs",
+        "Zero hunk overlap with PR #206 in docs/ops/backup-restore.md (lines 148-160 untouched)",
+        "Zero code conflicts verified via git merge-tree against concurrent PR #214 (feat/gov-a-distributed-authority) across #216, #217, and #218",
+        "Does not modify docs/TRACEABILITY.md (avoiding line-5 HEAD SHA collisions)"
+      ]
+    }
+  ],
+  "trial_merge": {
+    "base_ref": "origin/main",
+    "base_sha": "3ad8ff2db73f197b8e7e474d9a00635d1dd10e34",
+    "merged_refs": [
+      "PR #216 ops/swarm-a-backup-dr (6e7c999b7c02ff4f3f85256b68235c8f923a921f)",
+      "PR #217 ops/swarm-b-admin-cli (3cf876c014c01e33fabee83490677ed7951fe46a)",
+      "PR #218 ops/swarm-c-consolidation (0e41d435129ba961dfb61ab03bfb26fdf99ddb08 + Wave 2 docs)",
+      "PR #206 (claude/backup-status-unsigned, bd4204df69b5af09a1827bdeb463b00e1b6d86ad)"
+    ],
+    "concurrent_pr_checks": [
+      "PR #208-#213 (econ/trading/member-UX): zero file overlap outside generated docs/TRACEABILITY.md",
+      "PR #214 (feat/gov-a-distributed-authority): git merge-tree verified auto-merge with zero code conflicts in cmd/circula/{config,config_test,serve}.go vs #216, zero code conflicts vs #217/#218",
+      "PR #215 (feat/gov-d-governance-ui): zero file overlap outside generated docs/TRACEABILITY.md"
+    ],
+    "code_and_doc_conflicts": [],
+    "traceability_note": "Swarm A (#216), Swarm B (#217), and PR #206 each regenerate docs/TRACEABILITY.md; run make traceability && make traceability-check after each merge (or once on the integrated branch).",
+    "gates_passed": [
+      "fmt-check",
+      "vet",
+      "golangci-lint v2.15.0 (0 issues per branch)",
+      "gitleaks v8.28.0 (no leaks found per branch)",
+      "traceability-check",
+      "hygiene",
+      "licenses",
+      "actions-check",
+      "unit, race, and integration tests",
+      "cross-platform builds (linux/amd64, linux/arm64, darwin/arm64, windows/amd64)",
+      "CLI help"
+    ]
+  },
+  "merge_dependency_order": {
+    "step_1_independent_parallel": [
+      "PR #206 (claude/backup-status-unsigned) — independent; zero code/doc conflicts with #216, #217, #218",
+      "PR #216 (ops/swarm-a-backup-dr, 6e7c999b) — independent; zero code/doc conflicts with #206, #214, #217, #218",
+      "PR #217 (ops/swarm-b-admin-cli, 3cf876c0) — independent; zero code/doc conflicts with #206, #214, #216, #218"
+    ],
+    "step_2_after_swarm_a_and_b": [
+      "PR #218 (ops/swarm-c-consolidation) — merge AFTER PR #216 and PR #217 (documents Swarm A & B settings, metrics, alerts, and CLI utilities while remaining conflict-free with #206 and #214)"
+    ],
+    "step_3_owner_gated": [
+      "PR #177 (claude/held-owner-decisions-179749604827470) — ONLY after explicit owner sign-off on docs/ops/coordination/PR-177-RESOLUTION.md"
+    ]
+  },
+  "merge_authorized": false
+}

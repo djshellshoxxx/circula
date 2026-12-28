@@ -13,7 +13,10 @@ This guide covers running a Circula instance. Specifications it implements: [`do
 | [staging-refresh.md](staging-refresh.md) | Refresh an existing hosted staging instance with synthetic data and record the result |
 | [ci.md](ci.md) | Which CI jobs run on pull requests, on main and nightly |
 | [admin-recovery.md](admin-recovery.md) | Dual-approved operator recovery of a network with no administrator (GOV-021) |
-
+| [runbook.md](runbook.md) | Day-to-day operator commands: break-glass, emergency revocation, erasure, export verification and network import |
+| [incident-response.md](incident-response.md) | Incident severity levels, roles, containment, evidence preservation and recovery procedure (SEC-030, OPS-030) |
+| [sessions.md](sessions.md) | Self-service active session inventory, revocation and migration behavior |
+| [coordination/HANDOFF.md](coordination/HANDOFF.md) | Operational swarm coordination handoff, branch audit, PR #177 readiness and owner decision queue |
 | [onion-i2p.md](onion-i2p.md) | Tor onion service and I2P hosting guidance (not yet supported by the code) |
 
 ## Environments (OPS-004)
@@ -83,6 +86,4 @@ rely on them until the gap is closed and this list is updated.
 - **Disk-usage percentage.** `/metrics` reports file sizes, not the percentage of the volume in use. Use the host's
   monitoring for the disk alert in OPS-015.
 - **Backup schedule.** `backup-interval` is a fixed interval, not a cron expression.
-- **Backup rollback (SA2-11).** The signed manifest carries the creation time but no sequence number, so a genuine older
-  backup cannot be told from the latest. See [backup-restore.md](backup-restore.md#authenticity-and-the-backup-key).
 - **Long streaming responses.** `request-timeout` bounds each request, so an export that takes longer is cut off.
