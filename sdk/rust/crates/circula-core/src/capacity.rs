@@ -167,7 +167,7 @@ pub enum CapacityError {
 
 impl CapacityError {
     /// Stable machine-readable Circula error code (CPS-004, CPS-017 §3.1).
-    pub const fn code(&self) -> &'static str {
+    pub const fn code(self) -> &'static str {
         match self {
             Self::NonPositiveAmount | Self::PayerBalanceBound | Self::PayeeBalanceBound => {
                 "validation-failed"
@@ -575,49 +575,123 @@ mod tests {
             ]
         }
 
+        fn arb_extreme_i64() -> impl Strategy<Value = i64> {
+            prop_oneof![
+                2 => -MAX_BALANCE..=MAX_BALANCE,
+                2 => (i64::MAX - 10_000)..=i64::MAX,
+                2 => i64::MIN..=(i64::MIN + 10_000),
+                2 => -1_000_i64..=1_000_i64,
+                1 => any::<i64>(),
+            ]
+        }
+
+        fn arb_nonneg_with_extremes() -> impl Strategy<Value = i64> {
+            prop_oneof![
+                2 => 0_i64..=20_000_i64,
+                2 => (MAX_POLICY_AMOUNT - 10_000)..=MAX_POLICY_AMOUNT,
+                2 => (i64::MAX - 10_000)..=i64::MAX,
+                1 => 0_i64..=i64::MAX,
+            ]
+        }
+
+        fn arb_balance_near_bounds() -> impl Strategy<Value = i64> {
+            prop_oneof![
+                2 => (-MAX_BALANCE)..=(-MAX_BALANCE + 10_000),
+                2 => (MAX_BALANCE - 10_000)..=MAX_BALANCE,
+                2 => (-MAX_POLICY_AMOUNT)..=MAX_POLICY_AMOUNT,
+                2 => -1_000_i64..=1_000_i64,
+                1 => -MAX_BALANCE..=MAX_BALANCE,
+            ]
+        }
+
+        fn arb_positive_amount_biased() -> impl Strategy<Value = i64> {
+            prop_oneof![
+                3 => 1_i64..=20_000_i64,
+                2 => (MAX_POLICY_AMOUNT - 10_000)..=MAX_POLICY_AMOUNT,
+                1 => 1_i64..=MAX_POLICY_AMOUNT,
+            ]
+        }
+
+        fn arb_limit_biased() -> impl Strategy<Value = i64> {
+            prop_oneof![
+                1 => Just(0_i64),
+                3 => 1_i64..=20_000_i64,
+                2 => (MAX_POLICY_AMOUNT - 10_000)..=MAX_POLICY_AMOUNT,
+                1 => 0_i64..=MAX_POLICY_AMOUNT,
+            ]
+        }
+
         proptest! {
             #[test]
-            fn prop_effective_limit_strict_expiry(
+            fn prop_effective_limit_expiry_boundary_and_monotonicity(
                 default_limit in 0_i64..=MAX_POLICY_AMOUNT,
-                limit_override in prop::option::of(0_i64..=MAX_POLICY_AMOUNT),
-                expiry in prop::option::of(-1_000_i64..=1_000_i64),
-                now in -1_000_i64..=1_000_i64,
+                override_limit in 0_i64..=MAX_POLICY_AMOUNT,
+                expiry in -1_000_000_i64..=1_000_000_i64,
+                delta_before in 1_i64..=1_000_000_i64,
+                delta_after in 1_i64..=1_000_000_i64,
+                t1 in -1_000_000_i64..=1_000_000_i64,
+                t2 in -1_000_000_i64..=1_000_000_i64,
             ) {
-                let eff = effective_limit(default_limit, limit_override, expiry, now);
-                let expected = match (limit_override, expiry) {
-                    (Some(ovr), None) => ovr,
-                    (Some(ovr), Some(exp)) if now < exp => ovr,
-                    _ => default_limit,
-                };
-                prop_assert_eq!(eff, expected);
+                // Absent override always yields default regardless of expiry or clock.
+                prop_assert_eq!(effective_limit(default_limit, None, None, t1), default_limit);
+                prop_assert_eq!(effective_limit(default_limit, None, Some(expiry), t1), default_limit);
+
+                // Perpetual override (no expiry) always yields override regardless of clock.
+                prop_assert_eq!(effective_limit(default_limit, Some(override_limit), None, t1), override_limit);
+                prop_assert_eq!(effective_limit(default_limit, Some(override_limit), None, t2), override_limit);
+
+                // Timed override holds strictly before expiry and reverts at and after expiry.
+                let before_exact = expiry - 1;
+                let before_earlier = expiry - delta_before;
+                let after_exact = expiry + 1;
+                let after_later = expiry + delta_after;
+
+                prop_assert_eq!(effective_limit(default_limit, Some(override_limit), Some(expiry), before_earlier), override_limit);
+                prop_assert_eq!(effective_limit(default_limit, Some(override_limit), Some(expiry), before_exact), override_limit);
+                prop_assert_eq!(effective_limit(default_limit, Some(override_limit), Some(expiry), expiry), default_limit);
+                prop_assert_eq!(effective_limit(default_limit, Some(override_limit), Some(expiry), after_exact), default_limit);
+                prop_assert_eq!(effective_limit(default_limit, Some(override_limit), Some(expiry), after_later), default_limit);
+
+                // Advancing time is monotonic: a raised override never increases upon expiry,
+                // and a lowered override never decreases upon expiry.
+                let (earlier, later) = if t1 <= t2 { (t1, t2) } else { (t2, t1) };
+                let lim_earlier = effective_limit(default_limit, Some(override_limit), Some(expiry), earlier);
+                let lim_later = effective_limit(default_limit, Some(override_limit), Some(expiry), later);
+                if override_limit >= default_limit {
+                    prop_assert!(lim_later <= lim_earlier);
+                } else {
+                    prop_assert!(lim_later >= lim_earlier);
+                }
             }
 
             #[test]
             fn prop_available_and_projected_match_i128(
-                balance in -MAX_BALANCE..=MAX_BALANCE,
-                limit in 0_i64..=MAX_POLICY_AMOUNT,
-                reserved in 0_i64..=MAX_POLICY_AMOUNT,
-                additional in 0_i64..=MAX_POLICY_AMOUNT,
+                balance in arb_extreme_i64(),
+                limit in arb_nonneg_with_extremes(),
+                reserved in arb_nonneg_with_extremes(),
+                additional in arb_nonneg_with_extremes(),
             ) {
                 let exact_avail = i128::from(balance) + i128::from(limit) - i128::from(reserved);
-                prop_assert_eq!(
-                    available_capacity(balance, limit, reserved),
-                    i64::try_from(exact_avail).ok()
-                );
+                let got_avail = available_capacity(balance, limit, reserved);
+                let want_avail = i64::try_from(exact_avail).ok();
+                prop_assert_eq!(got_avail, want_avail);
 
                 let exact_proj = exact_avail - i128::from(additional);
-                prop_assert_eq!(
-                    projected_available_after_reservations(balance, limit, reserved, additional),
-                    i64::try_from(exact_proj).ok()
-                );
+                let got_proj = projected_available_after_reservations(balance, limit, reserved, additional);
+                let want_proj = i64::try_from(exact_proj).ok();
+                prop_assert_eq!(got_proj, want_proj);
+
+                if let (Some(a), Some(p)) = (got_avail, got_proj) {
+                    prop_assert_eq!(i128::from(a) - i128::from(additional), i128::from(p));
+                }
             }
 
             #[test]
             fn prop_posting_capacity_precedence_and_system_exemption(
-                payer_bal in -MAX_BALANCE..=MAX_BALANCE,
-                payee_bal in -MAX_BALANCE..=MAX_BALANCE,
-                limit in 0_i64..=MAX_POLICY_AMOUNT,
-                amount in 1_i64..=MAX_POLICY_AMOUNT,
+                payer_bal in arb_balance_near_bounds(),
+                payee_bal in arb_balance_near_bounds(),
+                limit in arb_limit_biased(),
+                amount in arb_positive_amount_biased(),
                 is_system in any::<bool>(),
             ) {
                 let res = check_posting_capacity(payer_bal, payee_bal, limit, amount, is_system);

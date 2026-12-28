@@ -349,13 +349,54 @@ mod tests {
             ]
         }
 
+        fn arb_recovery_age_ms() -> impl Strategy<Value = Option<i64>> {
+            prop_oneof![
+                2 => Just(None),
+                1 => (-10_i64..=0_i64).prop_map(Some),
+                2 => Just(Some(RECOVERY_COOLDOWN_MS - 1)),
+                2 => Just(Some(RECOVERY_COOLDOWN_MS)),
+                2 => Just(Some(RECOVERY_COOLDOWN_MS + 1)),
+                2 => ((RECOVERY_COOLDOWN_MS - 1_000)..=(RECOVERY_COOLDOWN_MS + 1_000)).prop_map(Some),
+                2 => (0_i64..RECOVERY_COOLDOWN_MS).prop_map(Some),
+                2 => (RECOVERY_COOLDOWN_MS..=(RECOVERY_COOLDOWN_MS * 2)).prop_map(Some),
+            ]
+        }
+
+        fn arb_remaining_and_amount() -> impl Strategy<Value = (i64, i64)> {
+            let remaining = prop_oneof![
+                1 => -5_i64..=-1_i64,
+                2 => Just(0_i64),
+                3 => 1_i64..=20_i64,
+                2 => 21_i64..=100_i64,
+            ];
+            remaining.prop_flat_map(|rem| {
+                let amt = prop_oneof![
+                    2 => Just(0_i64),
+                    2 => Just(rem),
+                    1 => Just(rem - 1),
+                    1 => Just(rem + 1),
+                    1 => -5_i64..=-1_i64,
+                    2 => 1_i64..=105_i64,
+                ];
+                (Just(rem), amt)
+            })
+        }
+
+        fn arb_waive_reason() -> impl Strategy<Value = Option<&'static str>> {
+            prop_oneof![
+                2 => Just(None),
+                1 => Just(Some(" \t ")),
+                2 => Just(Some(" urgent ")),
+            ]
+        }
+
         proptest! {
             #[test]
             fn prop_access_gate_and_cooldown_enforced(
                 roles in prop::collection::vec(arb_role(), 0..4),
                 active in any::<bool>(),
                 mfa_satisfied in any::<bool>(),
-                recovery_age_ms in prop::option::of(0_i64..=(RECOVERY_COOLDOWN_MS + 1_000)),
+                recovery_age_ms in arb_recovery_age_ms(),
             ) {
                 let reviewer = Reviewer {
                     roles: &roles,
@@ -376,11 +417,10 @@ mod tests {
 
             #[test]
             fn prop_resolve_plan_respects_reversal_and_waiver_invariants(
-                remaining in -5_i64..=100_i64,
-                amount in -5_i64..=105_i64,
+                (remaining, amount) in arb_remaining_and_amount(),
                 responded in any::<bool>(),
-                response_due_ms in -10_i64..=10_i64,
-                has_waiver in any::<bool>(),
+                response_due_ms in prop_oneof![Just(-1_i64), Just(0_i64), Just(1_i64), -10_i64..=10_i64],
+                waive_reason in arb_waive_reason(),
                 outcome in arb_resolve_outcome(),
             ) {
                 let reviewer = Reviewer {
@@ -395,26 +435,74 @@ mod tests {
                     status: DisputeStatus::UnderReview,
                     responded,
                     response_due_ms,
-                    waive_reason: has_waiver.then_some(" urgent "),
+                    waive_reason,
                     outcome,
                 };
-                if let Ok(plan) = plan_decision(&reviewer, decision, "valid rationale", remaining, amount) {
-                    prop_assert!(plan.reversal >= 0 && plan.reversal <= remaining);
-                    match outcome {
-                        DisputeOutcome::Dismissed => prop_assert_eq!(plan.reversal, 0),
+                let res = plan_decision(&reviewer, decision, "valid rationale", remaining, amount);
+
+                let expected = if remaining < 0 {
+                    Err(DecisionError::ValidationFailed)
+                } else {
+                    let waiver = if !responded && response_due_ms > 0 {
+                        match waive_reason {
+                            None => Err(DecisionError::InvalidState),
+                            Some(w) if w.trim().is_empty() => Err(DecisionError::ValidationFailed),
+                            Some(w) => Ok(Some(w.trim())),
+                        }
+                    } else {
+                        Ok(None)
+                    };
+                    waiver.and_then(|expected_waiver| match outcome {
+                        DisputeOutcome::Dismissed => {
+                            if amount == 0 {
+                                Ok((0, expected_waiver))
+                            } else {
+                                Err(DecisionError::ValidationFailed)
+                            }
+                        }
                         DisputeOutcome::Upheld => {
-                            prop_assert!(remaining > 0);
-                            prop_assert_eq!(plan.reversal, remaining);
+                            if amount == 0 || amount == remaining {
+                                if remaining == 0 {
+                                    Err(DecisionError::InvalidState)
+                                } else {
+                                    Ok((remaining, expected_waiver))
+                                }
+                            } else {
+                                Err(DecisionError::ValidationFailed)
+                            }
                         }
                         DisputeOutcome::PartiallyUpheld => {
-                            prop_assert!(amount > 0 && amount <= remaining);
-                            prop_assert_eq!(plan.reversal, amount);
+                            if amount > 0 && amount <= remaining {
+                                Ok((amount, expected_waiver))
+                            } else {
+                                Err(DecisionError::ValidationFailed)
+                            }
                         }
+                    })
+                };
+
+                match (res, expected) {
+                    (Ok(plan), Ok((expected_rev, expected_waiver))) => {
+                        prop_assert!(plan.reversal >= 0 && plan.reversal <= remaining);
+                        prop_assert_eq!(plan.reversal, expected_rev);
+                        prop_assert_eq!(plan.waiver_used, expected_waiver);
                     }
-                    let needs_waiver = !responded && response_due_ms > 0;
-                    prop_assert_eq!(plan.waiver_used.is_some(), needs_waiver);
-                    if let Some(w) = plan.waiver_used {
-                        prop_assert_eq!(w, "urgent");
+                    (Err(got_err), Err(want_err)) => {
+                        prop_assert_eq!(got_err, want_err);
+                    }
+                    (Ok(plan), Err(want_err)) => {
+                        prop_assert!(
+                            false,
+                            "expected Err({want_err:?}), got Ok(reversal={}, waiver={:?})",
+                            plan.reversal,
+                            plan.waiver_used
+                        );
+                    }
+                    (Err(got_err), Ok((want_rev, want_waiver))) => {
+                        prop_assert!(
+                            false,
+                            "expected Ok(reversal={want_rev}, waiver={want_waiver:?}), got Err({got_err:?})"
+                        );
                     }
                 }
             }

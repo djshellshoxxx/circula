@@ -120,7 +120,7 @@ impl MinorWireError {
             Self::Empty => "required: a string of minor units",
             Self::Whitespace => "whitespace is not allowed",
             Self::InvalidSyntax => {
-                "must be a canonical base-10 integer string without sign, point, exponent or whitespace"
+                "must be a canonical base-10 integer string without plus sign, decimal point, exponent, separator or whitespace"
             }
             Self::LeadingZero => "leading zeros are not allowed",
             Self::NegativeZero => "negative zero is not allowed",
@@ -509,7 +509,12 @@ mod tests {
         assert_eq!(err, MinorWireError::InvalidSyntax);
         let dyn_err: &dyn core::error::Error = &err;
         assert!(!dyn_err.to_string().contains(SECRET));
+        assert!(!dyn_err.to_string().contains("without sign,"));
         assert!(dyn_err.source().is_none());
+        assert_eq!(
+            parse_minor_wire_signed("+1"),
+            Err(MinorWireError::InvalidSyntax)
+        );
     }
 
     #[test]

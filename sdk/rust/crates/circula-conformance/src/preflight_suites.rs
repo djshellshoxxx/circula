@@ -1,7 +1,7 @@
 //! Conformance verification suites for CPS-010, CPS-011, CPS-012, CPS-014,
 //! CPS-015, CPS-016, and CPS-017 vector files in `docs/protocols/`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use circula_core::dispute::{
@@ -9,20 +9,26 @@ use circula_core::dispute::{
 };
 use circula_core::dual_control::{Command, DualControl, Posting, PostingKind};
 use circula_core::export::{Authority, ExportFormat, ExportScope, Identity, Principal};
+use circula_core::ledger::{Account, Entry, PostingCreditCheck};
 use circula_core::money::{
     format_minor_wire, parse_minor_wire, parse_minor_wire_profile, parse_minor_wire_signed,
     MinorWireProfile,
 };
 use circula_core::network_access::{preflight as network_preflight, Binding, Scope};
+use circula_core::snapshot::{
+    verify_snapshot, AccountRow, CreditCheckRow, CreditEvidence, CreditWitness, EntryRow,
+    LedgerSnapshot, LimitOverride, PolicyRow, SnapshotReport, TransactionRow,
+};
 use circula_core::{
     AcceptTransferRequest, AcceptanceGuards, AccountState, DisputeStatus, LedgerConfig,
     LedgerError, LedgerKernel, ProposeTransferRequest, Transaction, TxStatus,
 };
+use circula_crypto::audit::{audit_hash, verify_audit_chain, AuditChainReport, AuditEventRecord};
 use circula_econ::signal::{
     preflight as signal_preflight, Event as SignalEvent, Key as SignalKey, Kind as SignalKind,
     Party as SignalParty, Rule as SignalRule, Trigger as SignalTrigger,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use super::{ensure, parse_i64_str, read_json_file, strict, ConformanceError};
@@ -115,6 +121,14 @@ pub fn verify_dispute_vectors(protocols_dir: &Path) -> Result<usize, Conformance
 
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
+    struct DisputeVector {
+        id: String,
+        input: DisputeInput,
+        expected: Value,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
     struct DisputeInput {
         command: String,
         roles: Vec<Role>,
@@ -146,23 +160,19 @@ pub fn verify_dispute_vectors(protocols_dir: &Path) -> Result<usize, Conformance
     ensure(SUITE, doc["protocol"].as_str() == Some("CPS-012"), || {
         format!("unexpected protocol: {:?}", doc["protocol"])
     })?;
-    let vectors = doc["vectors"]
-        .as_array()
-        .ok_or_else(|| ConformanceError::new(SUITE, "missing vectors array"))?;
+    let vectors: Vec<DisputeVector> = serde_json::from_value(doc["vectors"].clone())
+        .map_err(|e| ConformanceError::new(SUITE, format!("invalid vectors: {e}")))?;
     ensure(SUITE, vectors.len() == 46, || {
         format!("expected 46 dispute vectors, found {}", vectors.len())
     })?;
 
     let mut seen_ids = BTreeSet::new();
-    for case in vectors {
-        let id = case["id"]
-            .as_str()
-            .ok_or_else(|| ConformanceError::new(SUITE, "vector missing id"))?;
-        ensure(SUITE, seen_ids.insert(id.to_string()), || {
+    for case in &vectors {
+        let id = &case.id;
+        ensure(SUITE, seen_ids.insert(id.clone()), || {
             format!("duplicate dispute vector id {id:?}")
         })?;
-        let input: DisputeInput = serde_json::from_value(case["input"].clone())
-            .map_err(|e| ConformanceError::new(SUITE, format!("{id}: invalid input: {e}")))?;
+        let input = &case.input;
         let remaining = parse_i64_str(SUITE, &Value::String(input.remaining.clone()), "remaining")?;
         let amount = parse_i64_str(SUITE, &Value::String(input.amount.clone()), "amount")?;
 
@@ -174,48 +184,70 @@ pub fn verify_dispute_vectors(protocols_dir: &Path) -> Result<usize, Conformance
             participation: &input.conflicts,
             resetter_participation: &input.resetter_conflicts,
         };
-        let outcome_val = Value::String(input.outcome);
-        let plan_result = (|| -> Result<Value, DecisionError> {
-            let decision = match input.command.as_str() {
-                "resolve" => Decision::Resolve {
+
+        // Unknown fixture commands fail conformance directly instead of being masked as domain validation errors.
+        let decision = match input.command.as_str() {
+            "resolve" => match serde_json::from_value(Value::String(input.outcome.clone())) {
+                Ok(outcome) => Some(Decision::Resolve {
                     status: DisputeStatus::UnderReview,
                     responded: input.responded,
                     response_due_ms: input.response_due_ms,
                     waive_reason: input.waive_reason.as_deref(),
-                    outcome: serde_json::from_value(outcome_val)
-                        .map_err(|_| DecisionError::ValidationFailed)?,
-                },
-                "rereview" => Decision::ReReview {
+                    outcome,
+                }),
+                Err(_) => None,
+            },
+            "rereview" => match serde_json::from_value(Value::String(input.outcome.clone())) {
+                Ok(outcome) => Some(Decision::ReReview {
                     requested: true,
                     network_active: !input.network_inactive,
                     competing_dispute: input.competing_dispute,
-                    outcome: serde_json::from_value(outcome_val)
-                        .map_err(|_| DecisionError::ValidationFailed)?,
-                },
-                _ => return Err(DecisionError::ValidationFailed),
-            };
-            let plan = plan_decision(
+                    outcome,
+                }),
+                Err(_) => None,
+            },
+            other => {
+                return Err(ConformanceError::new(
+                    SUITE,
+                    format!("{id}: unknown dispute command {other:?}"),
+                ));
+            }
+        };
+
+        let actual = match decision {
+            None => json!({ "result": DecisionError::ValidationFailed.code() }),
+            Some(decision) => match plan_decision(
                 &reviewer,
                 decision,
                 input.rationale.as_deref().unwrap_or("ok"),
                 remaining,
                 amount,
-            )?;
-            if let Some(reason) = plan.waiver_used {
-                if Some(reason) != input.waive_reason.as_deref().map(str::trim) {
-                    return Err(DecisionError::ValidationFailed);
+            ) {
+                Ok(plan) => {
+                    if let Some(reason) = plan.waiver_used {
+                        ensure(
+                            SUITE,
+                            Some(reason) == input.waive_reason.as_deref().map(str::trim),
+                            || {
+                                format!(
+                                    "{id}: plan.waiver_used {reason:?} disagreed with trimmed waive_reason {:?}",
+                                    input.waive_reason
+                                )
+                            },
+                        )?;
+                    }
+                    json!({
+                        "result": "allowed",
+                        "reversal": plan.reversal.to_string(),
+                        "waived": plan.waiver_used.is_some(),
+                    })
                 }
-            }
-            Ok(json!({
-                "result": "allowed",
-                "reversal": plan.reversal.to_string(),
-                "waived": plan.waiver_used.is_some(),
-            }))
-        })();
+                Err(err) => json!({ "result": err.code() }),
+            },
+        };
 
-        let actual = plan_result.unwrap_or_else(|e| json!({ "result": e.code() }));
-        ensure(SUITE, actual == case["expected"], || {
-            format!("{id}: got {actual}, want {}", case["expected"])
+        ensure(SUITE, actual == case.expected, || {
+            format!("{id}: got {actual}, want {}", case.expected)
         })?;
     }
 
@@ -327,6 +359,26 @@ pub fn verify_export_vectors(protocols_dir: &Path) -> Result<usize, ConformanceE
 
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
+    struct ExportVector {
+        id: String,
+        input: ExportInput,
+        expected: Value,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct ExportInput {
+        operation: String,
+        scope: String,
+        format: Option<String>,
+        facts: ExportFacts,
+        snapshot: Option<ExportFacts>,
+        hour_limit: Option<u32>,
+        prior_exports: Option<u32>,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
     struct ExportFacts {
         actor: String,
         read: bool,
@@ -337,16 +389,14 @@ pub fn verify_export_vectors(protocols_dir: &Path) -> Result<usize, ConformanceE
         report_conflict: bool,
     }
 
-    fn build_authority(value: &Value) -> Result<Authority<'static>, ConformanceError> {
-        let f: ExportFacts = serde_json::from_value(value.clone())
-            .map_err(|e| ConformanceError::new(SUITE, format!("invalid facts: {e}")))?;
+    fn build_authority(id: &str, f: &ExportFacts) -> Result<Authority<'static>, ConformanceError> {
         let actor = match f.actor.as_str() {
             "system" => Principal::System,
             "anonymous" => Principal::Anonymous,
             "nonmember" => Principal::Nonmember,
             _ => Principal::Member(
                 serde_json::from_value(Value::String(f.actor.clone())).map_err(|e| {
-                    ConformanceError::new(SUITE, format!("invalid actor {:?}: {e}", f.actor))
+                    ConformanceError::new(SUITE, format!("{id}: invalid actor {:?}: {e}", f.actor))
                 })?,
             ),
         };
@@ -370,73 +420,98 @@ pub fn verify_export_vectors(protocols_dir: &Path) -> Result<usize, ConformanceE
     ensure(SUITE, doc["protocol"].as_str() == Some("CPS-014"), || {
         format!("unexpected protocol: {:?}", doc["protocol"])
     })?;
-    let vectors = doc["vectors"]
-        .as_array()
-        .ok_or_else(|| ConformanceError::new(SUITE, "missing vectors array"))?;
+    let vectors: Vec<ExportVector> = serde_json::from_value(doc["vectors"].clone())
+        .map_err(|e| ConformanceError::new(SUITE, format!("invalid vectors: {e}")))?;
     ensure(SUITE, vectors.len() == 43, || {
         format!("expected 43 export vectors, found {}", vectors.len())
     })?;
 
     let mut seen_ids = BTreeSet::new();
-    for case in vectors {
-        let id = case["id"]
-            .as_str()
-            .ok_or_else(|| ConformanceError::new(SUITE, "vector missing id"))?;
-        ensure(SUITE, seen_ids.insert(id.to_string()), || {
+    for case in &vectors {
+        let id = &case.id;
+        ensure(SUITE, seen_ids.insert(id.clone()), || {
             format!("duplicate export vector id {id:?}")
         })?;
-        let input = &case["input"];
-        let mut audited = false;
+        let input = &case.input;
 
-        let eval_res: Result<&'static str, &'static str> = (|| {
-            let scope: ExportScope =
-                serde_json::from_value(input["scope"].clone()).map_err(|_| "validation-failed")?;
-            let actor = build_authority(&input["facts"]).map_err(|_| "validation-failed")?;
-            if input["operation"].as_str() == Some("download") {
-                scope.authorize_download(&actor).map_err(|e| e.code())?;
-                return Ok("none");
-            }
-            if input["operation"].as_str() != Some("create") {
-                return Err("validation-failed");
-            }
-            let _: ExportFormat =
-                serde_json::from_value(input["format"].clone()).map_err(|_| "validation-failed")?;
-            let hour_limit: u32 = match input.get("hour_limit") {
-                Some(v) => serde_json::from_value(v.clone()).map_err(|_| "validation-failed")?,
-                None => 0,
-            };
-            let prior_exports: u32 = match input.get("prior_exports") {
-                Some(v) => serde_json::from_value(v.clone()).map_err(|_| "validation-failed")?,
-                None => 0,
-            };
-            let admission = scope
-                .admit(&actor, hour_limit, prior_exports)
-                .map_err(|e| e.code())?;
-            if admission.scope() != scope {
-                return Err("internal-error");
-            }
-            audited = true;
-            let snapshot_auth = match input.get("snapshot") {
-                Some(snap) => Some(build_authority(snap).map_err(|_| "validation-failed")?),
-                None => None,
-            };
-            let snap = admission
-                .authorize_snapshot(snapshot_auth.as_ref().unwrap_or(&actor))
-                .map_err(|e| e.code())?;
-            Ok(snap.projection().as_str())
-        })();
+        // Non-input fixture errors (facts, snapshot, operation, hour_limit, prior_exports,
+        // missing format on create) fail conformance directly as ConformanceError.
+        let actor = build_authority(id, &input.facts)?;
+        let snapshot_auth = input
+            .snapshot
+            .as_ref()
+            .map(|snap| build_authority(id, snap))
+            .transpose()?;
 
-        let (result, projection) = match eval_res {
-            Ok(proj) => ("allowed", proj),
-            Err(code) => (code, "none"),
+        let (result, audited, projection) = match input.operation.as_str() {
+            "download" => {
+                ensure(
+                    SUITE,
+                    input.format.is_none()
+                        && input.snapshot.is_none()
+                        && input.hour_limit.is_none()
+                        && input.prior_exports.is_none(),
+                    || format!("{id}: download vector must not specify create-only fields"),
+                )?;
+                match serde_json::from_value::<ExportScope>(Value::String(input.scope.clone())) {
+                    Err(_) => ("validation-failed", false, "none"),
+                    Ok(scope) => match scope.authorize_download(&actor) {
+                        Ok(()) => ("allowed", false, "none"),
+                        Err(err) => (err.code(), false, "none"),
+                    },
+                }
+            }
+            "create" => {
+                let format_str = input.format.as_deref().ok_or_else(|| {
+                    ConformanceError::new(SUITE, format!("{id}: create vector missing format"))
+                })?;
+                let hour_limit = input.hour_limit.unwrap_or(0);
+                let prior_exports = input.prior_exports.unwrap_or(0);
+
+                match serde_json::from_value::<ExportScope>(Value::String(input.scope.clone())) {
+                    Err(_) => ("validation-failed", false, "none"),
+                    Ok(scope) => {
+                        match serde_json::from_value::<ExportFormat>(Value::String(
+                            format_str.to_string(),
+                        )) {
+                            Err(_) => ("validation-failed", false, "none"),
+                            Ok(_) => match scope.admit(&actor, hour_limit, prior_exports) {
+                                Err(err) => (err.code(), false, "none"),
+                                Ok(admission) => {
+                                    ensure(SUITE, admission.scope() == scope, || {
+                                        format!(
+                                            "{id}: admission.scope() {:?} disagreed with scope {:?}",
+                                            admission.scope(),
+                                            scope
+                                        )
+                                    })?;
+                                    match admission.authorize_snapshot(
+                                        snapshot_auth.as_ref().unwrap_or(&actor),
+                                    ) {
+                                        Ok(snap) => ("allowed", true, snap.projection().as_str()),
+                                        Err(err) => (err.code(), true, "none"),
+                                    }
+                                }
+                            },
+                        }
+                    }
+                }
+            }
+            other => {
+                return Err(ConformanceError::new(
+                    SUITE,
+                    format!("{id}: unknown export operation {other:?}"),
+                ));
+            }
         };
+
         let actual = json!({
             "result": result,
             "audited": audited,
             "projection": projection,
         });
-        ensure(SUITE, actual == case["expected"], || {
-            format!("{id}: got {actual}, want {}", case["expected"])
+        ensure(SUITE, actual == case.expected, || {
+            format!("{id}: got {actual}, want {}", case.expected)
         })?;
     }
 
@@ -458,10 +533,10 @@ pub fn verify_network_scope_vectors(protocols_dir: &Path) -> Result<usize, Confo
         expected: String,
     }
 
-    fn parse_scope(s: &str) -> Result<Scope, ConformanceError> {
+    fn parse_scope(s: &str) -> Result<(Scope, u8), ConformanceError> {
         match s {
-            "read" => Ok(Scope::Read),
-            "write" => Ok(Scope::Write),
+            "read" => Ok((Scope::Read, 0)),
+            "write" => Ok((Scope::Write, 1)),
             other => Err(ConformanceError::new(
                 SUITE,
                 format!("invalid scope {other:?}"),
@@ -479,23 +554,38 @@ pub fn verify_network_scope_vectors(protocols_dir: &Path) -> Result<usize, Confo
         format!("expected 96 network-scope cases, found {}", cases.len())
     })?;
 
+    let mut seen_inputs = BTreeSet::new();
     for (idx, c) in cases.iter().enumerate() {
-        let scopes: Vec<Scope> = c
-            .scopes
-            .iter()
-            .map(|s| parse_scope(s))
-            .collect::<Result<_, _>>()?;
-        let required = parse_scope(&c.action)?;
-        let binding = match c.binding.as_str() {
-            "any" => Binding::Any,
-            "same" => Binding::Only("demo"),
-            "other" => Binding::Only("Demo"),
+        let mut scopes = Vec::with_capacity(c.scopes.len());
+        let mut scope_ids = BTreeSet::new();
+        for s in &c.scopes {
+            let (scope, ord) = parse_scope(s)?;
+            ensure(SUITE, scope_ids.insert(ord), || {
+                format!("case {idx}: duplicate scope {s:?} within scopes array")
+            })?;
+            scopes.push(scope);
+        }
+        let (required, required_ord) = parse_scope(&c.action)?;
+        let binding_ord = match c.binding.as_str() {
+            "any" => 0u8,
+            "same" => 1u8,
+            "other" => 2u8,
             other => {
                 return Err(ConformanceError::new(
                     SUITE,
                     format!("case {idx}: invalid binding {other:?}"),
                 ));
             }
+        };
+        let tuple_key = (required_ord, scope_ids, c.reset, binding_ord, c.member);
+        ensure(SUITE, seen_inputs.insert(tuple_key), || {
+            format!("case {idx}: duplicate network-scope input tuple")
+        })?;
+        let binding = match c.binding.as_str() {
+            "any" => Binding::Any,
+            "same" => Binding::Only("demo"),
+            "other" => Binding::Only("Demo"),
+            _ => unreachable!("binding validated above"),
         };
         let mut lazy_violation = false;
         let res = network_preflight(&scopes, c.reset, binding, "demo", required, |id| {
@@ -520,6 +610,13 @@ pub fn verify_network_scope_vectors(protocols_dir: &Path) -> Result<usize, Confo
         })?;
     }
 
+    ensure(SUITE, seen_inputs.len() == 96, || {
+        format!(
+            "expected 96 distinct input tuples, found {}",
+            seen_inputs.len()
+        )
+    })?;
+
     Ok(cases.len())
 }
 
@@ -527,15 +624,91 @@ pub fn verify_network_scope_vectors(protocols_dir: &Path) -> Result<usize, Confo
 pub fn verify_signal_vectors(protocols_dir: &Path) -> Result<usize, ConformanceError> {
     const SUITE: &str = "signal-vectors";
 
-    fn parse_kind(val: &Value) -> Result<SignalKind, ConformanceError> {
-        match val.as_str() {
-            Some("velocity") => Ok(SignalKind::Velocity),
-            Some("reciprocal") => Ok(SignalKind::Reciprocal),
-            other => Err(ConformanceError::new(
-                SUITE,
-                format!("unknown signal kind {other:?}"),
-            )),
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct SignalDoc {
+        protocol: String,
+        version: String,
+        baseline: String,
+        cases: Vec<SignalCase>,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct SignalCase {
+        id: String,
+        input: SignalInput,
+        expected: SignalExpected,
+    }
+
+    #[derive(Deserialize, Clone, Copy, PartialEq, Eq)]
+    #[serde(rename_all = "lowercase")]
+    enum SignalKindWire {
+        Velocity,
+        Reciprocal,
+    }
+
+    impl SignalKindWire {
+        const fn into_kind(self) -> SignalKind {
+            match self {
+                Self::Velocity => SignalKind::Velocity,
+                Self::Reciprocal => SignalKind::Reciprocal,
+            }
         }
+    }
+
+    #[derive(Deserialize, Clone, Copy, PartialEq, Eq)]
+    #[serde(rename_all = "lowercase")]
+    enum SignalHistoryKind {
+        Trade,
+        Adjustment,
+        Reversal,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct SignalInput {
+        kind: SignalKindWire,
+        enabled: bool,
+        now_ms: i64,
+        window_ms: i64,
+        threshold: u32,
+        member: String,
+        other: String,
+        history: Vec<SignalHistoryRow>,
+        prior: Vec<SignalPriorRow>,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct SignalHistoryRow {
+        kind: SignalHistoryKind,
+        network: String,
+        creator: String,
+        payer: String,
+        payee: String,
+        age_ms: i64,
+        completed: bool,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct SignalPriorRow {
+        network: String,
+        kind: SignalKindWire,
+        member: String,
+        other: String,
+        period_start_ms: i64,
+    }
+
+    #[derive(Debug, Deserialize, PartialEq, Eq)]
+    #[serde(deny_unknown_fields)]
+    struct SignalExpected {
+        observed: usize,
+        period_start_ms: i64,
+        member: String,
+        other: String,
+        raised: bool,
     }
 
     // Keep account identifiers distinct from member identifiers throughout.
@@ -551,138 +724,241 @@ pub fn verify_signal_vectors(protocols_dir: &Path) -> Result<usize, ConformanceE
         }
     }
 
-    let doc = read_json_file(SUITE, &protocols_dir.join("signal-vectors.json"))?;
-    ensure(SUITE, doc["protocol"].as_str() == Some("CPS-010"), || {
-        format!("unexpected protocol: {:?}", doc["protocol"])
-    })?;
-    let cases = doc["cases"]
-        .as_array()
-        .ok_or_else(|| ConformanceError::new(SUITE, "missing cases array"))?;
-    ensure(SUITE, cases.len() == 32, || {
-        format!("expected 32 signal cases, found {}", cases.len())
+    let doc_value = read_json_file(SUITE, &protocols_dir.join("signal-vectors.json"))?;
+    let doc: SignalDoc = serde_json::from_value(doc_value)
+        .map_err(|e| ConformanceError::new(SUITE, format!("invalid fixture: {e}")))?;
+    ensure(
+        SUITE,
+        doc.protocol == "CPS-010" && !doc.version.is_empty() && !doc.baseline.is_empty(),
+        || format!("unexpected protocol header {:?}", doc.protocol),
+    )?;
+    ensure(SUITE, doc.cases.len() == 32, || {
+        format!("expected 32 signal cases, found {}", doc.cases.len())
     })?;
 
     let mut seen_ids = BTreeSet::new();
-    for case in cases {
-        let id = case["id"]
-            .as_str()
-            .ok_or_else(|| ConformanceError::new(SUITE, "case missing id"))?;
-        ensure(SUITE, seen_ids.insert(id.to_string()), || {
+    for case in &doc.cases {
+        let id = &case.id;
+        ensure(SUITE, seen_ids.insert(id.clone()), || {
             format!("duplicate signal case id {id:?}")
         })?;
-        let input = &case["input"];
-        let kind = parse_kind(&input["kind"])?;
+        let input = &case.input;
+        let kind = input.kind.into_kind();
         let rule = SignalRule {
-            enabled: input["enabled"]
-                .as_bool()
-                .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: missing enabled")))?,
-            threshold: u32::try_from(
-                input["threshold"]
-                    .as_u64()
-                    .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: threshold")))?,
-            )
-            .map_err(|_| ConformanceError::new(SUITE, format!("{id}: threshold u32")))?,
-            window_ms: input["window_ms"]
-                .as_i64()
-                .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: window_ms")))?,
+            enabled: input.enabled,
+            threshold: input.threshold,
+            window_ms: input.window_ms,
         };
-        let now_ms = input["now_ms"]
-            .as_i64()
-            .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: now_ms")))?;
-        let member = input["member"]
-            .as_str()
-            .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: member")))?;
         let trigger = match kind {
-            SignalKind::Velocity => SignalTrigger::Proposal(member),
+            SignalKind::Velocity => {
+                ensure(SUITE, input.other.is_empty(), || {
+                    format!(
+                        "{id}: velocity case must have empty other, got {:?}",
+                        input.other
+                    )
+                })?;
+                SignalTrigger::Proposal(input.member.as_str())
+            }
             SignalKind::Reciprocal => {
-                let other = input["other"]
-                    .as_str()
-                    .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: other")))?;
+                ensure(SUITE, !input.other.is_empty(), || {
+                    format!("{id}: reciprocal case missing other member")
+                })?;
                 SignalTrigger::Completion(
                     SignalParty {
-                        member,
-                        account: account_for(member)?,
+                        member: input.member.as_str(),
+                        account: account_for(&input.member)?,
                     },
                     SignalParty {
-                        member: other,
-                        account: account_for(other)?,
+                        member: input.other.as_str(),
+                        account: account_for(&input.other)?,
                     },
                 )
             }
         };
 
-        let hist_arr = input["history"]
-            .as_array()
-            .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: history")))?;
-        let mut history = Vec::with_capacity(hist_arr.len());
-        for row in hist_arr {
+        let mut history = Vec::with_capacity(input.history.len());
+        for row in &input.history {
             history.push(SignalEvent {
-                network: row["network"]
-                    .as_str()
-                    .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: row.network")))?,
-                trade: row["kind"].as_str() == Some("trade"),
-                creator: row["creator"]
-                    .as_str()
-                    .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: row.creator")))?,
-                payer: account_for(
-                    row["payer"]
-                        .as_str()
-                        .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: row.payer")))?,
-                )?,
-                payee: account_for(
-                    row["payee"]
-                        .as_str()
-                        .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: row.payee")))?,
-                )?,
-                age_ms: row["age_ms"]
-                    .as_i64()
-                    .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: row.age_ms")))?,
-                completed: row["completed"]
-                    .as_bool()
-                    .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: row.completed")))?,
+                network: row.network.as_str(),
+                trade: row.kind == SignalHistoryKind::Trade,
+                creator: row.creator.as_str(),
+                payer: account_for(&row.payer)?,
+                payee: account_for(&row.payee)?,
+                age_ms: row.age_ms,
+                completed: row.completed,
             });
         }
 
-        let prior_arr = input["prior"]
-            .as_array()
-            .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: prior")))?;
-        let mut prior = Vec::with_capacity(prior_arr.len());
-        for row in prior_arr {
+        let mut prior = Vec::with_capacity(input.prior.len());
+        for row in &input.prior {
+            let prior_kind = row.kind.into_kind();
+            let prior_other = match prior_kind {
+                SignalKind::Velocity => {
+                    ensure(SUITE, row.other.is_empty(), || {
+                        format!("{id}: velocity prior key must have empty other")
+                    })?;
+                    None
+                }
+                SignalKind::Reciprocal => {
+                    ensure(SUITE, !row.other.is_empty(), || {
+                        format!("{id}: reciprocal prior key missing other")
+                    })?;
+                    Some(row.other.as_str())
+                }
+            };
             prior.push(SignalKey {
-                network: row["network"]
-                    .as_str()
-                    .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: prior.network")))?,
-                kind: parse_kind(&row["kind"])?,
-                member: row["member"]
-                    .as_str()
-                    .ok_or_else(|| ConformanceError::new(SUITE, format!("{id}: prior.member")))?,
-                other: row["other"].as_str().filter(|s| !s.is_empty()),
-                period_start_ms: row["period_start_ms"].as_i64().ok_or_else(|| {
-                    ConformanceError::new(SUITE, format!("{id}: prior.period_start_ms"))
-                })?,
+                network: row.network.as_str(),
+                kind: prior_kind,
+                member: row.member.as_str(),
+                other: prior_other,
+                period_start_ms: row.period_start_ms,
             });
         }
 
-        let eval = signal_preflight("N", now_ms, rule, trigger, &history, &prior)
+        let eval = signal_preflight("N", input.now_ms, rule, trigger, &history, &prior)
             .map_err(|e| ConformanceError::new(SUITE, format!("{id}: {e}")))?;
         ensure(
             SUITE,
             eval.key.network == "N" && eval.key.kind == kind,
             || format!("{id}: key network/kind mismatch"),
         )?;
-        let actual = json!({
-            "observed": eval.observed,
-            "period_start_ms": eval.key.period_start_ms,
-            "member": eval.key.member,
-            "other": eval.key.other.unwrap_or(""),
-            "raised": eval.candidate,
-        });
-        ensure(SUITE, actual == case["expected"], || {
-            format!("{id}: got {actual}, want {}", case["expected"])
+        let actual = SignalExpected {
+            observed: eval.observed,
+            period_start_ms: eval.key.period_start_ms,
+            member: eval.key.member.to_string(),
+            other: eval.key.other.unwrap_or("").to_string(),
+            raised: eval.candidate,
+        };
+        ensure(SUITE, actual == case.expected, || {
+            format!("{id}: got {actual:?}, want {:?}", case.expected)
         })?;
     }
 
-    Ok(cases.len())
+    Ok(doc.cases.len())
+}
+
+struct SnapshotProjection<'a> {
+    suite: &'static str,
+    label: &'a str,
+    network_id: &'a str,
+    default_credit_limit: i64,
+    accounts: &'a [&'a Account],
+    transactions: &'a [&'a Transaction],
+    entries: &'a [Entry],
+    credit_checks: &'a [PostingCreditCheck],
+    legacy_tx_id: Option<&'a str>,
+}
+
+impl SnapshotProjection<'_> {
+    fn verify_with<T>(
+        &self,
+        f: impl FnOnce(&SnapshotReport<'_>) -> Result<T, ConformanceError>,
+    ) -> Result<T, ConformanceError> {
+        let policies = [PolicyRow {
+            network_id: self.network_id,
+            version: 1,
+            default_credit_limit: self.default_credit_limit,
+        }];
+        let account_rows: Vec<AccountRow<'_>> = self
+            .accounts
+            .iter()
+            .map(|a| AccountRow {
+                network_id: self.network_id,
+                id: a.id.as_str(),
+                is_system: a.is_system,
+                balance: a.balance,
+            })
+            .collect();
+        let tx_rows: Vec<TransactionRow<'_>> = self
+            .transactions
+            .iter()
+            .map(|t| TransactionRow {
+                network_id: self.network_id,
+                id: t.id.as_str(),
+                kind: t.kind,
+                status: t.status,
+                amount: t.amount,
+                reversed_total: t.reversed_total,
+                original_tx_id: t.original_tx_id.as_deref(),
+            })
+            .collect();
+
+        let entry_ids: Vec<String> = self
+            .entries
+            .iter()
+            .map(|e| format!("entry-{}", e.id))
+            .collect();
+        let mut entry_rows = Vec::with_capacity(self.entries.len());
+        let mut entry_id_by_num = BTreeMap::new();
+        let mut entry_tx_by_num = BTreeMap::new();
+        for (idx, e) in self.entries.iter().enumerate() {
+            let ledger_seq = i64::try_from(e.ledger_seq).map_err(|_| {
+                ConformanceError::new(
+                    self.suite,
+                    format!("{}: entry ledger_seq overflows i64", self.label),
+                )
+            })?;
+            let id_str = entry_ids[idx].as_str();
+            entry_id_by_num.insert(e.id, id_str);
+            entry_tx_by_num.insert(e.id, e.tx_id.as_str());
+            entry_rows.push(EntryRow {
+                network_id: self.network_id,
+                id: id_str,
+                tx_id: e.tx_id.as_str(),
+                account_id: e.account_id.as_str(),
+                amount: e.amount,
+                ledger_seq,
+                posted_at: e.posted_at,
+            });
+        }
+
+        let mut check_rows = Vec::with_capacity(self.credit_checks.len());
+        for cc in self.credit_checks {
+            let entry_id = *entry_id_by_num.get(&cc.entry_id).ok_or_else(|| {
+                ConformanceError::new(
+                    self.suite,
+                    format!(
+                        "{}: credit check references missing entry {}",
+                        self.label, cc.entry_id
+                    ),
+                )
+            })?;
+            let tx_id = entry_tx_by_num.get(&cc.entry_id).copied();
+            let evidence = if self.legacy_tx_id.is_some() && tx_id == self.legacy_tx_id {
+                CreditEvidence::LegacyUnverified
+            } else {
+                CreditEvidence::Witness(CreditWitness {
+                    checked_at: cc.checked_at,
+                    policy_version: 1,
+                    balance_before: cc.balance_before,
+                    is_system: cc.is_system,
+                    limit_override: cc.limit_override.map(|limit| LimitOverride {
+                        limit,
+                        until: cc.limit_override_expires_at,
+                    }),
+                    effective_limit: cc.effective_limit,
+                })
+            };
+            check_rows.push(CreditCheckRow {
+                entry_id,
+                network_id: self.network_id,
+                evidence,
+            });
+        }
+
+        let snapshot = LedgerSnapshot {
+            network_id: self.network_id,
+            policies: &policies,
+            accounts: &account_rows,
+            transactions: &tx_rows,
+            entries: &entry_rows,
+            credit_checks: &check_rows,
+        };
+        let report = verify_snapshot(&snapshot).map_err(|e| {
+            ConformanceError::new(self.suite, format!("{}: snapshot error: {e}", self.label))
+        })?;
+        f(&report)
+    }
 }
 
 /// Verifies CPS-016 `settlement-compatibility-vectors.json` migration, replay, and forward settlement.
@@ -718,13 +994,14 @@ pub fn verify_settlement_compatibility_vectors(
         payee_balance_minor: String,
         payer_reserved_minor: String,
         entries: usize,
-        legacy_unverified_debits: usize,
-        witnessed_debits: usize,
+        legacy_unverified_debits: u64,
+        witnessed_debits: u64,
     }
 
     fn check_projection(
         kernel: &LedgerKernel,
         tx: &Transaction,
+        legacy_tx_id: &str,
         now: i64,
         expected: &ProjectionCheck,
         label: &str,
@@ -752,12 +1029,60 @@ pub fn verify_settlement_compatibility_vectors(
         )?;
         ensure(
             SUITE,
-            kernel.entries().len() == expected.entries
-                && kernel.credit_checks().len()
-                    == expected.legacy_unverified_debits + expected.witnessed_debits
-                && kernel.verify_ledger().ok,
-            || format!("{label}: entry/witness/reconcile mismatch"),
+            kernel.entries().len() == expected.entries && kernel.verify_ledger().ok,
+            || format!("{label}: entry count or kernel reconcile mismatch"),
         )?;
+
+        let accounts: Vec<&Account> = kernel.accounts().collect();
+        let transactions: Vec<&Transaction> = kernel.transactions().collect();
+        SnapshotProjection {
+            suite: SUITE,
+            label,
+            network_id: "network",
+            default_credit_limit: kernel.config().default_credit_limit,
+            accounts: &accounts,
+            transactions: &transactions,
+            entries: kernel.entries(),
+            credit_checks: kernel.credit_checks(),
+            legacy_tx_id: Some(legacy_tx_id),
+        }
+        .verify_with(|report| {
+            ensure(SUITE, report.is_clean(), || {
+                format!("{label}: snapshot findings: {:?}", report.findings)
+            })?;
+            ensure(
+                SUITE,
+                report.coverage.legacy_unverified_debits == expected.legacy_unverified_debits,
+                || {
+                    format!(
+                        "{label}: legacy_unverified_debits got {}, want {}",
+                        report.coverage.legacy_unverified_debits, expected.legacy_unverified_debits
+                    )
+                },
+            )?;
+            ensure(
+                SUITE,
+                report.coverage.checked_debits == expected.witnessed_debits,
+                || {
+                    format!(
+                        "{label}: checked_debits got {}, want {}",
+                        report.coverage.checked_debits, expected.witnessed_debits
+                    )
+                },
+            )?;
+            ensure(
+                SUITE,
+                report.coverage.unverifiable_debits == 0
+                    && report.coverage.is_complete() == (expected.legacy_unverified_debits == 0),
+                || {
+                    format!(
+                        "{label}: unexpected coverage completeness: {:?}",
+                        report.coverage
+                    )
+                },
+            )?;
+            Ok(())
+        })?;
         Ok(())
     }
 
@@ -835,6 +1160,7 @@ pub fn verify_settlement_compatibility_vectors(
         })
         .map_err(|e| ConformanceError::new(SUITE, e.to_string()))?;
 
+    let legacy_tx_id = legacy.id.clone();
     let legacy_req = AcceptTransferRequest {
         tx_id: legacy.id,
         actor_account_id: "payee".into(),
@@ -847,6 +1173,7 @@ pub fn verify_settlement_compatibility_vectors(
     check_projection(
         &kernel,
         &legacy_tx,
+        &legacy_tx_id,
         trace.forward_accept_tick_ms,
         &trace.migrated,
         "migrated",
@@ -882,6 +1209,7 @@ pub fn verify_settlement_compatibility_vectors(
     check_projection(
         &kernel,
         &settled_tx,
+        &legacy_tx_id,
         trace.forward_accept_tick_ms,
         &trace.settled,
         "settled",
@@ -900,26 +1228,564 @@ pub fn verify_settlement_compatibility_vectors(
     Ok(5)
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum AtomicityFaultPoint {
+    LedgerSequence,
+    DebitEntry,
+    CreditEvidence,
+    PayerBalance,
+    CreditEntry,
+    PayeeBalance,
+    TransactionCompletion,
+    StatusEvent,
+    AcceptanceNotification,
+    AuditEvent,
+    FirstAuditSubject,
+    SecondAuditSubject,
+    AuditHead,
+    RetryRecord,
+    Commit,
+}
+
+impl AtomicityFaultPoint {
+    const WRITE_ORDER: [Self; 14] = [
+        Self::LedgerSequence,
+        Self::DebitEntry,
+        Self::CreditEvidence,
+        Self::PayerBalance,
+        Self::CreditEntry,
+        Self::PayeeBalance,
+        Self::TransactionCompletion,
+        Self::StatusEvent,
+        Self::AcceptanceNotification,
+        Self::AuditEvent,
+        Self::FirstAuditSubject,
+        Self::SecondAuditSubject,
+        Self::AuditHead,
+        Self::RetryRecord,
+    ];
+
+    fn parse(name: &str) -> Option<Self> {
+        match name {
+            "ledger-sequence" => Some(Self::LedgerSequence),
+            "debit-entry" => Some(Self::DebitEntry),
+            "credit-evidence" => Some(Self::CreditEvidence),
+            "payer-balance" => Some(Self::PayerBalance),
+            "credit-entry" => Some(Self::CreditEntry),
+            "payee-balance" => Some(Self::PayeeBalance),
+            "transaction-completion" => Some(Self::TransactionCompletion),
+            "status-event" => Some(Self::StatusEvent),
+            "acceptance-notification" => Some(Self::AcceptanceNotification),
+            "audit-event" => Some(Self::AuditEvent),
+            "first-audit-subject" => Some(Self::FirstAuditSubject),
+            "second-audit-subject" => Some(Self::SecondAuditSubject),
+            "audit-head" => Some(Self::AuditHead),
+            "retry-record" => Some(Self::RetryRecord),
+            "commit" => Some(Self::Commit),
+            _ => None,
+        }
+    }
+
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::LedgerSequence => "ledger-sequence",
+            Self::DebitEntry => "debit-entry",
+            Self::CreditEvidence => "credit-evidence",
+            Self::PayerBalance => "payer-balance",
+            Self::CreditEntry => "credit-entry",
+            Self::PayeeBalance => "payee-balance",
+            Self::TransactionCompletion => "transaction-completion",
+            Self::StatusEvent => "status-event",
+            Self::AcceptanceNotification => "acceptance-notification",
+            Self::AuditEvent => "audit-event",
+            Self::FirstAuditSubject => "first-audit-subject",
+            Self::SecondAuditSubject => "second-audit-subject",
+            Self::AuditHead => "audit-head",
+            Self::RetryRecord => "retry-record",
+            Self::Commit => "commit",
+        }
+    }
+
+    fn expected_applied_prefix(self) -> &'static [Self] {
+        match self {
+            Self::Commit => &Self::WRITE_ORDER,
+            point => {
+                let idx = Self::WRITE_ORDER
+                    .iter()
+                    .position(|p| *p == point)
+                    .expect("non-commit fault point must exist in WRITE_ORDER");
+                &Self::WRITE_ORDER[..=idx]
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct StatusEventRecord {
+    id: String,
+    tx_id: String,
+    from_status: TxStatus,
+    to_status: TxStatus,
+    actor_id: String,
+    occurred_at: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct NotificationRecord {
+    id: String,
+    recipient_account_id: String,
+    tx_id: String,
+    kind: String,
+    occurred_at: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct AuditSubjectRecord {
+    audit_id: String,
+    member_id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct RetryRecord {
+    op: String,
+    actor_id: String,
+    key: String,
+    tx_id: String,
+    created_at: i64,
+}
+
+fn retry_record_key(op: &str, actor_id: &str, key: &str) -> String {
+    format!("{op}\x1f{actor_id}\x1f{key}")
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct DurableLedgerTables {
+    network_id: String,
+    default_credit_limit: i64,
+    ledger_seq: u64,
+    accounts: BTreeMap<String, Account>,
+    transactions: BTreeMap<String, Transaction>,
+    entries: Vec<Entry>,
+    credit_checks: Vec<PostingCreditCheck>,
+    status_events: Vec<StatusEventRecord>,
+    notifications: Vec<NotificationRecord>,
+    audit_events: Vec<AuditEventRecord>,
+    audit_subjects: Vec<AuditSubjectRecord>,
+    audit_head: Option<(i64, String)>,
+    retry_records: BTreeMap<String, RetryRecord>,
+}
+
+impl DurableLedgerTables {
+    fn verify_snapshot_with<T>(
+        &self,
+        suite: &'static str,
+        label: &str,
+        f: impl FnOnce(&SnapshotReport<'_>) -> Result<T, ConformanceError>,
+    ) -> Result<T, ConformanceError> {
+        let accounts: Vec<&Account> = self.accounts.values().collect();
+        let transactions: Vec<&Transaction> = self.transactions.values().collect();
+        SnapshotProjection {
+            suite,
+            label,
+            network_id: &self.network_id,
+            default_credit_limit: self.default_credit_limit,
+            accounts: &accounts,
+            transactions: &transactions,
+            entries: &self.entries,
+            credit_checks: &self.credit_checks,
+            legacy_tx_id: None,
+        }
+        .verify_with(f)
+    }
+
+    fn verify_audit_chain(&self) -> AuditChainReport {
+        verify_audit_chain(
+            &self.audit_events,
+            self.audit_head
+                .as_ref()
+                .map(|(seq, hash)| (*seq, hash.as_str())),
+        )
+    }
+}
+
+#[derive(Debug)]
+struct InjectedStagedFault {
+    point: AtomicityFaultPoint,
+    applied_steps: Vec<AtomicityFaultPoint>,
+    dirty_staged_tables: DurableLedgerTables,
+}
+
+#[derive(Debug)]
+enum StagedAcceptError {
+    Ledger(LedgerError),
+    Conformance(ConformanceError),
+    InjectedFault(Box<InjectedStagedFault>),
+}
+
+impl StagedAcceptError {
+    fn into_conformance_error(self, suite: &'static str, context: &str) -> ConformanceError {
+        match self {
+            Self::Ledger(err) => ConformanceError::new(suite, format!("{context}: {err}")),
+            Self::Conformance(err) => err,
+            Self::InjectedFault(fault) => ConformanceError::new(
+                suite,
+                format!(
+                    "{context}: unexpected injected fault at {}",
+                    fault.point.as_str()
+                ),
+            ),
+        }
+    }
+}
+
+/// Transactional staged-write store wrapping [`LedgerKernel`] for CPS-016 atomicity testing.
+///
+/// Each fresh acceptance stages all 14 logical CPS-016 write effects sequentially into an
+/// isolated transaction workspace and commits them atomically into `durable_bytes` +
+/// `durable_kernel` only at step 15 (`commit`). Fault injection after any write effect or
+/// at commit discards the uncommitted workspace without mutating durable storage or
+/// publishing audit events.
+struct StagedLedgerStore {
+    durable_kernel: LedgerKernel,
+    durable_bytes: Vec<u8>,
+    tables: DurableLedgerTables,
+}
+
+impl StagedLedgerStore {
+    fn new(
+        suite: &'static str,
+        network_id: &str,
+        config: LedgerConfig,
+        retry_ttl_ms: i64,
+    ) -> Result<Self, ConformanceError> {
+        let durable_kernel = LedgerKernel::with_idempotency_ttl(config, retry_ttl_ms)
+            .map_err(|e| ConformanceError::new(suite, e.to_string()))?;
+        let tables = DurableLedgerTables {
+            network_id: network_id.to_string(),
+            default_credit_limit: config.default_credit_limit,
+            ledger_seq: 0,
+            accounts: BTreeMap::new(),
+            transactions: BTreeMap::new(),
+            entries: Vec::new(),
+            credit_checks: Vec::new(),
+            status_events: Vec::new(),
+            notifications: Vec::new(),
+            audit_events: Vec::new(),
+            audit_subjects: Vec::new(),
+            audit_head: None,
+            retry_records: BTreeMap::new(),
+        };
+        let durable_bytes = serde_json::to_vec(&tables)
+            .map_err(|e| ConformanceError::new(suite, format!("serialize initial state: {e}")))?;
+        Ok(Self {
+            durable_kernel,
+            durable_bytes,
+            tables,
+        })
+    }
+
+    fn create_account(
+        &mut self,
+        suite: &'static str,
+        id: &str,
+        is_system: bool,
+        state: AccountState,
+    ) -> Result<(), ConformanceError> {
+        let acc = self
+            .durable_kernel
+            .create_account(id, is_system, state)
+            .map_err(|e| ConformanceError::new(suite, e.to_string()))?
+            .clone();
+        self.tables.accounts.insert(acc.id.clone(), acc);
+        self.durable_bytes = serde_json::to_vec(&self.tables)
+            .map_err(|e| ConformanceError::new(suite, format!("commit account: {e}")))?;
+        Ok(())
+    }
+
+    fn propose_transfer(
+        &mut self,
+        suite: &'static str,
+        req: ProposeTransferRequest,
+    ) -> Result<Transaction, ConformanceError> {
+        let tx = self
+            .durable_kernel
+            .propose_transfer(req)
+            .map_err(|e| ConformanceError::new(suite, e.to_string()))?;
+        self.tables.transactions.insert(tx.id.clone(), tx.clone());
+        self.durable_bytes = serde_json::to_vec(&self.tables)
+            .map_err(|e| ConformanceError::new(suite, format!("commit proposal: {e}")))?;
+        Ok(tx)
+    }
+
+    fn reopen(&self, suite: &'static str, label: &str) -> Result<Self, ConformanceError> {
+        let tables: DurableLedgerTables =
+            serde_json::from_slice(&self.durable_bytes).map_err(|e| {
+                ConformanceError::new(suite, format!("{label}: reopen deserialize: {e}"))
+            })?;
+        let durable_kernel = self.durable_kernel.clone();
+
+        // Ensure durable table bytes and durable kernel state stayed strictly coherent.
+        ensure(
+            suite,
+            tables.ledger_seq == durable_kernel.ledger_seq()
+                && tables.entries == durable_kernel.entries()
+                && tables.credit_checks == durable_kernel.credit_checks()
+                && tables.accounts.len() == durable_kernel.accounts().count()
+                && tables.transactions.len() == durable_kernel.transactions().count(),
+            || format!("{label}: reopened durable tables diverged from durable kernel"),
+        )?;
+        for acc in durable_kernel.accounts() {
+            ensure(suite, tables.accounts.get(&acc.id) == Some(acc), || {
+                format!("{label}: reopened account {} diverged", acc.id)
+            })?;
+        }
+        for tx in durable_kernel.transactions() {
+            ensure(suite, tables.transactions.get(&tx.id) == Some(tx), || {
+                format!("{label}: reopened transaction {} diverged", tx.id)
+            })?;
+        }
+
+        Ok(Self {
+            durable_kernel,
+            durable_bytes: self.durable_bytes.clone(),
+            tables,
+        })
+    }
+
+    fn accept_transfer_with_fault(
+        &mut self,
+        suite: &'static str,
+        req: AcceptTransferRequest,
+        guards: AcceptanceGuards,
+        fault: Option<AtomicityFaultPoint>,
+        audit_sink: &mut Vec<AuditEventRecord>,
+    ) -> Result<Transaction, StagedAcceptError> {
+        // Begin isolated transaction workspace from durable state.
+        let mut candidate_kernel = self.durable_kernel.clone();
+        let mut staged_tables: DurableLedgerTables = serde_json::from_slice(&self.durable_bytes)
+            .map_err(|e| {
+                StagedAcceptError::Conformance(ConformanceError::new(
+                    suite,
+                    format!("begin tx deserialize: {e}"),
+                ))
+            })?;
+
+        let mut fresh_commit = false;
+        let completed_tx = candidate_kernel
+            .accept_transfer_guarded(req.clone(), guards, |_| {
+                fresh_commit = true;
+                Ok(())
+            })
+            .map_err(StagedAcceptError::Ledger)?;
+
+        // Idempotent replay path: no write effects staged, no audit published.
+        if !fresh_commit {
+            let retry_key =
+                retry_record_key("tx.accept", &req.actor_account_id, &req.idempotency_key);
+            if candidate_kernel != self.durable_kernel
+                || !self.tables.retry_records.contains_key(&retry_key)
+            {
+                return Err(StagedAcceptError::Conformance(ConformanceError::new(
+                    suite,
+                    "replay path lacked committed retry record or mutated kernel",
+                )));
+            }
+            return Ok(completed_tx);
+        }
+
+        // Extract exact settlement effects computed by LedgerKernel.
+        let prev_entries = self.durable_kernel.entries().len();
+        let prev_checks = self.durable_kernel.credit_checks().len();
+        let new_entries = &candidate_kernel.entries()[prev_entries..];
+        let new_checks = &candidate_kernel.credit_checks()[prev_checks..];
+        if new_entries.len() != 2 || new_checks.len() != 1 {
+            return Err(StagedAcceptError::Conformance(ConformanceError::new(
+                suite,
+                format!(
+                    "expected 2 new entries and 1 credit witness, got {} and {}",
+                    new_entries.len(),
+                    new_checks.len()
+                ),
+            )));
+        }
+        let debit_entry = new_entries[0].clone();
+        let credit_entry = new_entries[1].clone();
+        let credit_check = new_checks[0].clone();
+        let new_ledger_seq = candidate_kernel.ledger_seq();
+        let new_payer_balance = candidate_kernel
+            .account(&completed_tx.payer_account_id)
+            .ok_or_else(|| {
+                StagedAcceptError::Conformance(ConformanceError::new(suite, "missing payer"))
+            })?
+            .balance;
+        let new_payee_balance = candidate_kernel
+            .account(&completed_tx.payee_account_id)
+            .ok_or_else(|| {
+                StagedAcceptError::Conformance(ConformanceError::new(suite, "missing payee"))
+            })?
+            .balance;
+
+        let status_event = StatusEventRecord {
+            id: format!("status-{}", new_ledger_seq),
+            tx_id: completed_tx.id.clone(),
+            from_status: TxStatus::Proposed,
+            to_status: TxStatus::Completed,
+            actor_id: req.actor_account_id.clone(),
+            occurred_at: req.now,
+        };
+        let notification = NotificationRecord {
+            id: format!("notif-{}", new_ledger_seq),
+            recipient_account_id: completed_tx.created_by.clone(),
+            tx_id: completed_tx.id.clone(),
+            kind: "transaction.accepted".to_string(),
+            occurred_at: req.now,
+        };
+        let (prev_seq, prev_hash) = staged_tables
+            .audit_head
+            .clone()
+            .unwrap_or((0, String::new()));
+        let audit_seq = prev_seq + 1;
+        let audit_id = format!("audit-{audit_seq}");
+        let mut audit_event = AuditEventRecord {
+            prev_hash,
+            id: audit_id.clone(),
+            network_id: staged_tables.network_id.clone(),
+            seq: audit_seq,
+            occurred_at_ms: req.now,
+            actor_type: "member".to_string(),
+            actor_id: req.actor_account_id.clone(),
+            action: "transaction.completed".to_string(),
+            target_type: "transaction".to_string(),
+            target_id: completed_tx.id.clone(),
+            subject_ids: vec![
+                completed_tx.payer_account_id.clone(),
+                completed_tx.payee_account_id.clone(),
+            ],
+            ..AuditEventRecord::default()
+        };
+        audit_event.hash = audit_hash(&audit_event);
+        let first_subject = AuditSubjectRecord {
+            audit_id: audit_id.clone(),
+            member_id: completed_tx.payer_account_id.clone(),
+        };
+        let second_subject = AuditSubjectRecord {
+            audit_id,
+            member_id: completed_tx.payee_account_id.clone(),
+        };
+        let new_audit_head = (audit_event.seq, audit_event.hash.clone());
+        let retry_key = retry_record_key("tx.accept", &req.actor_account_id, &req.idempotency_key);
+        let retry_record = RetryRecord {
+            op: "tx.accept".to_string(),
+            actor_id: req.actor_account_id,
+            key: req.idempotency_key,
+            tx_id: completed_tx.id.clone(),
+            created_at: req.now,
+        };
+
+        let mut applied_steps = Vec::with_capacity(14);
+        macro_rules! stage_write {
+            ($point:expr, $mutate:block) => {{
+                $mutate
+                applied_steps.push($point);
+                if fault == Some($point) {
+                    // Roll back: return dirty snapshot for verification and drop candidate_kernel
+                    // without modifying self.durable_bytes, self.tables, self.durable_kernel,
+                    // or audit_sink.
+                    return Err(StagedAcceptError::InjectedFault(Box::new(
+                        InjectedStagedFault {
+                            point: $point,
+                            applied_steps,
+                            dirty_staged_tables: staged_tables,
+                        },
+                    )));
+                }
+            }};
+        }
+
+        // Explicitly stage each of the 14 logical write effects in CPS-016 order.
+        stage_write!(AtomicityFaultPoint::LedgerSequence, {
+            staged_tables.ledger_seq = new_ledger_seq;
+        });
+        stage_write!(AtomicityFaultPoint::DebitEntry, {
+            staged_tables.entries.push(debit_entry);
+        });
+        stage_write!(AtomicityFaultPoint::CreditEvidence, {
+            staged_tables.credit_checks.push(credit_check);
+        });
+        stage_write!(AtomicityFaultPoint::PayerBalance, {
+            staged_tables
+                .accounts
+                .get_mut(&completed_tx.payer_account_id)
+                .expect("payer exists in staged tables")
+                .balance = new_payer_balance;
+        });
+        stage_write!(AtomicityFaultPoint::CreditEntry, {
+            staged_tables.entries.push(credit_entry);
+        });
+        stage_write!(AtomicityFaultPoint::PayeeBalance, {
+            staged_tables
+                .accounts
+                .get_mut(&completed_tx.payee_account_id)
+                .expect("payee exists in staged tables")
+                .balance = new_payee_balance;
+        });
+        stage_write!(AtomicityFaultPoint::TransactionCompletion, {
+            staged_tables
+                .transactions
+                .insert(completed_tx.id.clone(), completed_tx.clone());
+        });
+        stage_write!(AtomicityFaultPoint::StatusEvent, {
+            staged_tables.status_events.push(status_event);
+        });
+        stage_write!(AtomicityFaultPoint::AcceptanceNotification, {
+            staged_tables.notifications.push(notification);
+        });
+        stage_write!(AtomicityFaultPoint::AuditEvent, {
+            staged_tables.audit_events.push(audit_event.clone());
+        });
+        stage_write!(AtomicityFaultPoint::FirstAuditSubject, {
+            staged_tables.audit_subjects.push(first_subject);
+        });
+        stage_write!(AtomicityFaultPoint::SecondAuditSubject, {
+            staged_tables.audit_subjects.push(second_subject);
+        });
+        stage_write!(AtomicityFaultPoint::AuditHead, {
+            staged_tables.audit_head = Some(new_audit_head);
+        });
+        stage_write!(AtomicityFaultPoint::RetryRecord, {
+            staged_tables.retry_records.insert(retry_key, retry_record);
+        });
+
+        // Step 15: prepare atomic commit frame; fail commit if requested.
+        let staged_bytes = serde_json::to_vec(&staged_tables).map_err(|e| {
+            StagedAcceptError::Conformance(ConformanceError::new(
+                suite,
+                format!("serialize commit frame: {e}"),
+            ))
+        })?;
+        if fault == Some(AtomicityFaultPoint::Commit) {
+            return Err(StagedAcceptError::InjectedFault(Box::new(
+                InjectedStagedFault {
+                    point: AtomicityFaultPoint::Commit,
+                    applied_steps,
+                    dirty_staged_tables: staged_tables,
+                },
+            )));
+        }
+
+        // Atomic commit: publish durable state, then emit audit event to sink post-commit.
+        self.durable_bytes = staged_bytes;
+        self.tables = staged_tables;
+        self.durable_kernel = candidate_kernel;
+        audit_sink.push(audit_event);
+        Ok(completed_tx)
+    }
+}
+
 /// Verifies CPS-016 `atomicity-vectors.json` rollback-on-fault, retry settlement,
 /// and idempotent replay across all 14 `fail_after` points plus `fail_commit`.
 pub fn verify_atomicity_vectors(protocols_dir: &Path) -> Result<usize, ConformanceError> {
     const SUITE: &str = "atomicity-vectors";
-    const EXPECTED_POINTS: [&str; 14] = [
-        "ledger-sequence",
-        "debit-entry",
-        "credit-evidence",
-        "payer-balance",
-        "credit-entry",
-        "payee-balance",
-        "transaction-completion",
-        "status-event",
-        "acceptance-notification",
-        "audit-event",
-        "first-audit-subject",
-        "second-audit-subject",
-        "audit-head",
-        "retry-record",
-    ];
 
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -968,13 +1834,30 @@ pub fn verify_atomicity_vectors(protocols_dir: &Path) -> Result<usize, Conforman
         || "unexpected atomicity expected outcomes".to_string(),
     )?;
 
-    let expected_set: BTreeSet<&str> = EXPECTED_POINTS.into_iter().collect();
-    let actual_set: BTreeSet<&str> = fixture.fail_after.iter().map(String::as_str).collect();
+    let mut fault_points = Vec::with_capacity(AtomicityFaultPoint::WRITE_ORDER.len() + 1);
+    let mut seen_points = BTreeSet::new();
+    for raw_point in &fixture.fail_after {
+        let parsed = AtomicityFaultPoint::parse(raw_point).ok_or_else(|| {
+            ConformanceError::new(SUITE, format!("unknown fail_after point {raw_point:?}"))
+        })?;
+        ensure(
+            SUITE,
+            parsed != AtomicityFaultPoint::Commit && seen_points.insert(parsed),
+            || format!("duplicate or invalid fail_after point {raw_point:?}"),
+        )?;
+        fault_points.push(parsed);
+    }
     ensure(
         SUITE,
-        fixture.fail_after.len() == EXPECTED_POINTS.len() && actual_set == expected_set,
-        || "fail_after must contain all 14 distinct CPS-016 fault points".to_string(),
+        seen_points.len() == AtomicityFaultPoint::WRITE_ORDER.len(),
+        || {
+            format!(
+                "fail_after must contain all 14 distinct CPS-016 fault points, got {}",
+                seen_points.len()
+            )
+        },
     )?;
+    fault_points.push(AtomicityFaultPoint::Commit);
 
     let guards = AcceptanceGuards {
         network_frozen: false,
@@ -985,116 +1868,295 @@ pub fn verify_atomicity_vectors(protocols_dir: &Path) -> Result<usize, Conforman
         payer_blocked: false,
     };
 
-    let mut fault_points: Vec<&str> = fixture.fail_after.iter().map(String::as_str).collect();
-    fault_points.push("commit");
-
     for point in &fault_points {
-        let mut kernel = LedgerKernel::with_idempotency_ttl(
+        let label = point.as_str();
+        let mut store = StagedLedgerStore::new(
+            SUITE,
+            "network",
             LedgerConfig {
                 default_credit_limit: amount * 2,
                 decimals: 0,
                 max_tx_amount: None,
             },
             604_800_000,
-        )
-        .map_err(|e| ConformanceError::new(SUITE, format!("{point}: {e}")))?;
+        )?;
         for account in ["payer", "payee"] {
-            kernel
-                .create_account(account, false, AccountState::Active)
-                .map_err(|e| ConformanceError::new(SUITE, format!("{point}: {e}")))?;
+            store.create_account(SUITE, account, false, AccountState::Active)?;
         }
-        let proposed = kernel
-            .propose_transfer(ProposeTransferRequest {
+        let proposed = store.propose_transfer(
+            SUITE,
+            ProposeTransferRequest {
                 proposer_account_id: "payer".into(),
                 payer_account_id: "payer".into(),
                 payee_account_id: "payee".into(),
                 amount,
-                idempotency_key: format!("propose-{point}"),
+                idempotency_key: format!("propose-{label}"),
                 now: 1_000,
                 expires_at: Some(60_000),
                 note: None,
-            })
-            .map_err(|e| ConformanceError::new(SUITE, format!("{point}: {e}")))?;
+            },
+        )?;
 
         let req = AcceptTransferRequest {
             tx_id: proposed.id.clone(),
             actor_account_id: "payee".into(),
-            idempotency_key: format!("accept-{point}"),
+            idempotency_key: format!("accept-{label}"),
             now: 2_000,
         };
+        let mut audit_sink = Vec::new();
 
-        // Step 1: Inject fault before commit and verify complete rollback.
-        let before_fault = kernel.clone();
-        let mut staged_on_fault = None;
-        let fault_res = kernel.accept_transfer_guarded(req.clone(), guards, |tx| {
-            staged_on_fault = Some(tx.clone());
-            Err(LedgerError::AuditFailed)
-        });
+        // Step 1: Inject fault at the exact named write effect (or commit) and verify rollback.
+        let before_bytes = store.durable_bytes.clone();
+        let before_tables = store.tables.clone();
+        let before_kernel = store.durable_kernel.clone();
+
+        let fault_err = store.accept_transfer_with_fault(
+            SUITE,
+            req.clone(),
+            guards,
+            Some(*point),
+            &mut audit_sink,
+        );
+        let injected = match fault_err {
+            Err(StagedAcceptError::InjectedFault(f)) => f,
+            other => {
+                return Err(ConformanceError::new(
+                    SUITE,
+                    format!("{label}: expected injected fault, got {other:?}"),
+                ));
+            }
+        };
         ensure(
             SUITE,
-            fault_res == Err(LedgerError::AuditFailed)
-                && staged_on_fault
-                    .as_ref()
-                    .is_some_and(|tx| tx.status == TxStatus::Completed && tx.ledger_seq == Some(1))
-                && kernel == before_fault
-                && kernel.ledger_seq() == 0
-                && kernel.entries().is_empty()
-                && kernel.credit_checks().is_empty()
-                && kernel.reserved_outgoing("payer", 2_000) == amount
-                && kernel.account("payer").map(|a| a.balance) == Some(0)
-                && kernel.account("payee").map(|a| a.balance) == Some(0)
-                && kernel.verify_ledger().ok,
-            || format!("{point}: failed attempt did not leave durable state unchanged"),
+            injected.point == *point
+                && injected.applied_steps.as_slice() == point.expected_applied_prefix()
+                && injected.dirty_staged_tables != before_tables,
+            || format!("{label}: fault did not stage exact write prefix before rollback"),
         )?;
 
-        // Step 2: Reopen durable state and retry with identical key/payload without fault.
-        let mut reopened = kernel.clone();
-        let mut published = 0usize;
-        let mut staged_on_retry = None;
+        // Reopen from durable committed snapshot and assert ZERO partial mutations leaked.
+        let mut reopened = store.reopen(SUITE, label)?;
+        ensure(
+            SUITE,
+            reopened.durable_bytes == before_bytes
+                && reopened.tables == before_tables
+                && reopened.durable_kernel == before_kernel
+                && reopened.tables.ledger_seq == 0
+                && reopened.durable_kernel.ledger_seq() == 0
+                && reopened.tables.accounts["payer"].balance == 0
+                && reopened.tables.accounts["payee"].balance == 0
+                && reopened.tables.transactions[&proposed.id].status == TxStatus::Proposed
+                && reopened.tables.transactions[&proposed.id]
+                    .accepted_by
+                    .is_none()
+                && reopened.tables.transactions[&proposed.id]
+                    .completed_at
+                    .is_none()
+                && reopened.tables.transactions[&proposed.id]
+                    .ledger_seq
+                    .is_none()
+                && reopened.durable_kernel.reserved_outgoing("payer", 2_000) == amount
+                && reopened.tables.entries.is_empty()
+                && reopened.tables.credit_checks.is_empty()
+                && reopened.tables.status_events.is_empty()
+                && reopened.tables.notifications.is_empty()
+                && reopened.tables.audit_events.is_empty()
+                && reopened.tables.audit_subjects.is_empty()
+                && reopened.tables.audit_head.is_none()
+                && reopened.tables.retry_records.is_empty()
+                && audit_sink.is_empty()
+                && reopened.durable_kernel.verify_ledger().ok
+                && reopened.tables.verify_audit_chain().is_valid(),
+            || format!("{label}: partial mutation leaked past rollback"),
+        )?;
+        reopened
+            .tables
+            .verify_snapshot_with(SUITE, label, |report| {
+                ensure(SUITE, report.is_clean(), || {
+                    format!(
+                        "{label}: post-rollback snapshot findings: {:?}",
+                        report.findings
+                    )
+                })
+            })?;
+
+        // Step 2: Retry without fault on the reopened store — all 14 effects commit atomically.
         let posted = reopened
-            .accept_transfer_guarded(req.clone(), guards, |tx| {
-                staged_on_retry = Some(tx.clone());
-                Ok(())
-            })
-            .map_err(|e| ConformanceError::new(SUITE, format!("{point} retry: {e}")))?;
-        if staged_on_retry.is_some() {
-            published += 1;
-        }
+            .accept_transfer_with_fault(SUITE, req.clone(), guards, None, &mut audit_sink)
+            .map_err(|e| e.into_conformance_error(SUITE, &format!("{label} retry")))?;
         ensure(
             SUITE,
             posted.status == TxStatus::Completed
                 && posted.ledger_seq == Some(1)
                 && posted.accepted_by.as_deref() == Some("payee")
                 && posted.completed_at == Some(2_000)
-                && staged_on_retry.as_ref() == Some(&posted)
-                && published == 1
-                && reopened.ledger_seq() == 1
-                && reopened.entries().len() == 2
-                && reopened.credit_checks().len() == 1
-                && reopened.reserved_outgoing("payer", 2_000) == 0
-                && reopened.account("payer").map(|a| a.balance) == Some(-amount)
-                && reopened.account("payee").map(|a| a.balance) == Some(amount)
-                && reopened.verify_ledger().ok,
-            || format!("{point}: retry did not commit clean single settlement"),
+                && reopened.tables.ledger_seq == 1
+                && reopened.durable_kernel.ledger_seq() == 1
+                && reopened.tables.entries.len() == 2
+                && reopened.tables.credit_checks.len() == 1
+                && reopened.tables.accounts["payer"].balance == -amount
+                && reopened.tables.accounts["payee"].balance == amount
+                && reopened.durable_kernel.reserved_outgoing("payer", 2_000) == 0
+                && reopened.tables.transactions[&proposed.id] == posted
+                && reopened.tables.status_events.len() == 1
+                && reopened.tables.notifications.len() == 1
+                && reopened.tables.audit_events.len() == 1
+                && reopened.tables.audit_subjects.len() == 2
+                && reopened.tables.audit_head
+                    == Some((1, reopened.tables.audit_events[0].hash.clone()))
+                && reopened.tables.retry_records.len() == 1
+                && audit_sink.len() == 1
+                && audit_sink[0] == reopened.tables.audit_events[0]
+                && reopened.durable_kernel.verify_ledger().ok
+                && reopened.tables.verify_audit_chain().is_valid(),
+            || format!("{label}: retry did not commit complete atomic settlement"),
         )?;
+        reopened
+            .tables
+            .verify_snapshot_with(SUITE, label, |report| {
+                ensure(
+                    SUITE,
+                    report.is_clean()
+                        && report.coverage.checked_debits == 1
+                        && report.coverage.legacy_unverified_debits == 0,
+                    || format!("{label}: retry snapshot verification failed: {report:?}"),
+                )
+            })?;
 
         // Step 3: Reopen again and replay within retry lifetime — state unchanged, no 2nd audit.
-        let mut reopened_again = reopened.clone();
+        let mut reopened_again = reopened.reopen(SUITE, label)?;
         let replayed = reopened_again
-            .accept_transfer_guarded(req, guards, |_| {
-                published += 1;
-                Ok(())
-            })
-            .map_err(|e| ConformanceError::new(SUITE, format!("{point} replay: {e}")))?;
+            .accept_transfer_with_fault(SUITE, req, guards, None, &mut audit_sink)
+            .map_err(|e| e.into_conformance_error(SUITE, &format!("{label} replay")))?;
         ensure(
             SUITE,
             replayed == posted
-                && reopened_again == reopened
-                && published == 1
-                && reopened_again.verify_ledger().ok,
-            || format!("{point}: reopen replay violated idempotency or published duplicate audit"),
+                && reopened_again.durable_bytes == reopened.durable_bytes
+                && reopened_again.tables == reopened.tables
+                && reopened_again.durable_kernel == reopened.durable_kernel
+                && audit_sink.len() == 1
+                && reopened_again.durable_kernel.verify_ledger().ok
+                && reopened_again.tables.verify_audit_chain().is_valid(),
+            || format!("{label}: reopen replay violated idempotency or published duplicate audit"),
         )?;
+        reopened_again
+            .tables
+            .verify_snapshot_with(SUITE, label, |report| {
+                ensure(SUITE, report.is_clean(), || {
+                    format!(
+                        "{label}: post-replay snapshot findings: {:?}",
+                        report.findings
+                    )
+                })
+            })?;
     }
 
     Ok(fault_points.len())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn staged_store_faults_produce_distinct_partial_mutations_before_rollback() {
+        const SUITE: &str = "atomicity-self-test";
+        let guards = AcceptanceGuards {
+            network_frozen: false,
+            actor_authorized: true,
+            terms_accepted: true,
+            trading_enabled: true,
+            counterparty_active: true,
+            payer_blocked: false,
+        };
+
+        let mut seen_dirty_states = Vec::new();
+        for (idx, &point) in AtomicityFaultPoint::WRITE_ORDER.iter().enumerate() {
+            let mut store = StagedLedgerStore::new(
+                SUITE,
+                "network",
+                LedgerConfig {
+                    default_credit_limit: 120,
+                    decimals: 0,
+                    max_tx_amount: None,
+                },
+                604_800_000,
+            )
+            .expect("init store");
+            store
+                .create_account(SUITE, "payer", false, AccountState::Active)
+                .unwrap();
+            store
+                .create_account(SUITE, "payee", false, AccountState::Active)
+                .unwrap();
+            let proposed = store
+                .propose_transfer(
+                    SUITE,
+                    ProposeTransferRequest {
+                        proposer_account_id: "payer".into(),
+                        payer_account_id: "payer".into(),
+                        payee_account_id: "payee".into(),
+                        amount: 60,
+                        idempotency_key: "p1".into(),
+                        now: 1_000,
+                        expires_at: Some(60_000),
+                        note: None,
+                    },
+                )
+                .unwrap();
+            let before = store.tables.clone();
+            let mut sink = Vec::new();
+            let err = store
+                .accept_transfer_with_fault(
+                    SUITE,
+                    AcceptTransferRequest {
+                        tx_id: proposed.id,
+                        actor_account_id: "payee".into(),
+                        idempotency_key: "a1".into(),
+                        now: 2_000,
+                    },
+                    guards,
+                    Some(point),
+                    &mut sink,
+                )
+                .expect_err("injected fault must fail");
+            let injected = match err {
+                StagedAcceptError::InjectedFault(f) => f,
+                other => panic!("unexpected error: {other:?}"),
+            };
+            assert_eq!(injected.point, point);
+            assert_eq!(injected.applied_steps.len(), idx + 1);
+            assert_ne!(injected.dirty_staged_tables, before);
+            assert!(
+                !seen_dirty_states.contains(&injected.dirty_staged_tables),
+                "fault point {} produced identical staged state to an earlier write step",
+                point.as_str()
+            );
+            // Mid-ledger faults (debit written, before tx completion) fail snapshot verification
+            // if uncommitted writes were mistakenly persisted.
+            if (1..=5).contains(&idx) {
+                injected
+                    .dirty_staged_tables
+                    .verify_snapshot_with(SUITE, point.as_str(), |report| {
+                        assert!(
+                            !report.is_clean(),
+                            "partial write at {} must fail snapshot verification without rollback",
+                            point.as_str()
+                        );
+                        Ok(())
+                    })
+                    .unwrap();
+            }
+            // Mid-audit faults (audit event written, before audit head updated) fail audit chain check.
+            if (9..=11).contains(&idx) {
+                assert!(
+                    !injected.dirty_staged_tables.verify_audit_chain().is_valid(),
+                    "partial audit write at {} must fail audit verification without rollback",
+                    point.as_str()
+                );
+            }
+            seen_dirty_states.push(injected.dirty_staged_tables);
+        }
+        assert_eq!(seen_dirty_states.len(), 14);
+    }
 }
