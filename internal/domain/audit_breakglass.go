@@ -4,15 +4,16 @@ import "time"
 
 // Audit actions for the operator break-glass trail (SEC-013) and for erasure (SEC-018).
 const (
-	ActBreakGlassOpened        = "break_glass.opened"
-	ActBreakGlassClosed        = "break_glass.closed"
-	ActBreakGlassExpired       = "break_glass.expired"
-	ActBreakGlassRoleGranted   = "break_glass.role_granted"
-	ActMemberAnonymised        = "member.anonymised"
-	BreakGlassMaxTTL           = 4 * time.Hour // hard maximum (DEC-014, ARC-009)
-	BreakGlassDefaultTTL       = 4 * time.Hour
-	BreakGlassClosedByOperator = "closed by operator"
-	BreakGlassClosedExpired    = "expired"
+	ActBreakGlassOpened         = "break_glass.opened"
+	ActBreakGlassClosed         = "break_glass.closed"
+	ActBreakGlassExpired        = "break_glass.expired"
+	ActBreakGlassRoleGranted    = "break_glass.role_granted"
+	ActMemberAnonymised         = "member.anonymised"
+	ActOperatorAccountInspected = "operator.account_inspected"
+	BreakGlassMaxTTL            = 4 * time.Hour // hard maximum (DEC-014, ARC-009)
+	BreakGlassDefaultTTL        = 4 * time.Hour
+	BreakGlassClosedByOperator  = "closed by operator"
+	BreakGlassClosedExpired     = "expired"
 )
 
 // BreakGlassSession is one time-boxed operator access record (SEC-013).
