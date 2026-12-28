@@ -435,6 +435,9 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		return fail("%v", err)
 	}
 	if pend.Pending() > 0 {
+		if m.Encrypted {
+			return fail("backup schema v%d is older than this binary (v%d); restore with the binary version that produced this encrypted backup", pend.Applied, pend.Known)
+		}
 		return fail("backup schema v%d is older than this binary (v%d); restore with the matching binary or run migrate on a copy first", pend.Applied, pend.Known)
 	}
 	// SA-07: the manifest only vouches for the file bytes, and it sits next to

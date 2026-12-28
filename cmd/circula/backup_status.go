@@ -89,8 +89,13 @@ func cmdBackupStatus(_ context.Context, args []string, stdout, stderr io.Writer)
 		if m.Integrity != "ok" {
 			problems = append(problems, "integrity_check was not ok at backup time")
 		}
-		if m.SchemaVersion > binarySchemaVersion() {
+		switch binSchema := binarySchemaVersion(); {
+		case m.SchemaVersion > binSchema:
 			problems = append(problems, "backup schema is newer than this binary")
+		case m.SchemaVersion < binSchema:
+			problems = append(problems, fmt.Sprintf(
+				"backup schema v%d is older than this binary (v%d); restore refuses older schemas: take a fresh backup or retain the older binary to restore",
+				m.SchemaVersion, binSchema))
 		}
 		ledgerFailed = m.Ledger.Status == "failed"
 

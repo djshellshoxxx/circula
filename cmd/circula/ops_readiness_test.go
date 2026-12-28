@@ -134,3 +134,93 @@ func TestBackupStatusUnsignedIsNotHealthy(t *testing.T) {
 		t.Fatalf("unsigned: code %d\n%s", code, out)
 	}
 }
+
+// duet-716eee7257: after a schema-migrating upgrade, the newest backup is the
+// older-schema pre-migration backup until a fresh backup is taken. backup-status
+// must flag it instead of reporting status: ok, because restore refuses older schemas.
+func TestBackupStatusFlagsOlderSchema(t *testing.T) {
+	dir := t.TempDir()
+	db := seedV1Database(t, dir)
+	flags := opsReadinessFlags(t, db)
+
+	if code, out := runOps(append([]string{"migrate"}, flags...)...); code != exitOK {
+		t.Fatalf("migrate: code %d\n%s", code, out)
+	}
+	code, out := runOps(append([]string{"backup-status"}, flags...)...)
+	if code != exitFailure {
+		t.Fatalf("older-schema backup-status: want exitFailure, got code %d\n%s", code, out)
+	}
+	if !strings.Contains(out, "backup schema v1 is older than this binary") ||
+		!strings.Contains(out, "fresh backup") || !strings.Contains(out, "older binary") {
+		t.Fatalf("older-schema backup-status missing actionable problem:\n%s", out)
+	}
+
+	// Taking a fresh backup at the current schema restores healthy status.
+	backups := filepath.Join(dir, "backups")
+	if code, out := runOps(append(append([]string{"backup"}, flags...), backups)...); code != exitOK {
+		t.Fatalf("fresh backup: code %d\n%s", code, out)
+	}
+	if code, out := runOps(append([]string{"backup-status"}, flags...)...); code != exitOK || !strings.Contains(out, "status: ok") {
+		t.Fatalf("after fresh backup: code %d\n%s", code, out)
+	}
+}
+
+// duet-716eee7257: restore of an older-schema backup should suggest running
+// migrate on a copy only for plaintext backups, never for encrypted ones.
+func TestRestoreOlderSchemaHintEncryptedVsPlaintext(t *testing.T) {
+	t.Run("plaintext", func(t *testing.T) {
+		dir := t.TempDir()
+		db := seedV1Database(t, dir)
+		flags := opsReadinessFlags(t, db)
+		if code, out := runOps(append([]string{"migrate"}, flags...)...); code != exitOK {
+			t.Fatalf("migrate: code %d\n%s", code, out)
+		}
+		entries, err := listBackups(filepath.Join(dir, "backups"))
+		if err != nil || len(entries) != 1 {
+			t.Fatalf("entries = %v, err = %v", entries, err)
+		}
+		restoreTarget := filepath.Join(t.TempDir(), "restored.db")
+		restoreFlags := append([]string{"restore", "-database", restoreTarget, "-backup-dir", filepath.Join(dir, "backups")},
+			flags[2:]...)
+		restoreFlags = append(restoreFlags, entries[0].path)
+		code, out := runOps(restoreFlags...)
+		if code != exitFailure {
+			t.Fatalf("plaintext older-schema restore: code %d\n%s", code, out)
+		}
+		if !strings.Contains(out, "backup schema v1 is older than this binary") ||
+			!strings.Contains(out, "or run migrate on a copy first") {
+			t.Fatalf("plaintext older-schema hint wrong:\n%s", out)
+		}
+	})
+
+	t.Run("encrypted", func(t *testing.T) {
+		dir := t.TempDir()
+		db := seedV1Database(t, dir)
+		signKey := filepath.Join(dir, "sign.key")
+		if err := os.WriteFile(signKey, []byte(strings.Repeat("k", 32)), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		encKey := writeKeyFile(t, dir, "enc.key", testKey(t))
+		flags := []string{"-database", db, "-backup-key-file", signKey, "-backup-encryption-key-file", encKey}
+		if code, out := runOps(append([]string{"migrate"}, flags...)...); code != exitOK {
+			t.Fatalf("encrypted migrate: code %d\n%s", code, out)
+		}
+		entries, err := listBackups(filepath.Join(dir, "backups"))
+		if err != nil || len(entries) != 1 {
+			t.Fatalf("entries = %v, err = %v", entries, err)
+		}
+		restoreTarget := filepath.Join(t.TempDir(), "restored.db")
+		code, out := runOps("restore", "-database", restoreTarget, "-backup-dir", filepath.Join(dir, "backups"),
+			"-backup-key-file", signKey, "-backup-encryption-key-file", encKey, entries[0].path)
+		if code != exitFailure {
+			t.Fatalf("encrypted older-schema restore: code %d\n%s", code, out)
+		}
+		if !strings.Contains(out, "backup schema v1 is older than this binary") ||
+			!strings.Contains(out, "binary version that produced this encrypted backup") {
+			t.Fatalf("encrypted older-schema hint wrong:\n%s", out)
+		}
+		if strings.Contains(out, "migrate on a copy") {
+			t.Fatalf("encrypted older-schema restore must not suggest running migrate on a copy:\n%s", out)
+		}
+	})
+}
