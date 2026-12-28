@@ -1035,3 +1035,428 @@ fn refuses_ambiguous_or_incomplete_rows() {
         assert_eq!(rows.verify(), Err(error));
     }
 }
+
+#[test]
+fn snapshot_error_implements_core_error() {
+    let errors = [
+        SnapshotError::InvalidPolicyRow { version: 1 },
+        SnapshotError::ForeignNetwork {
+            table: SnapshotTable::Accounts,
+            id: "m0",
+        },
+        SnapshotError::DuplicateRow {
+            table: SnapshotTable::Transactions,
+            id: "t1",
+        },
+        SnapshotError::MissingReference {
+            table: SnapshotTable::Entries,
+            id: "e1",
+        },
+        SnapshotError::TransientStatus { tx_id: "t1" },
+    ];
+    for err in &errors {
+        let dyn_err: &dyn core::error::Error = err;
+        assert!(!dyn_err.to_string().is_empty());
+        assert!(dyn_err.source().is_none());
+    }
+}
+
+mod prop_tests {
+    use super::*;
+    use circula_core::{
+        AcceptTransferRequest, AccountState, LedgerConfig, LedgerKernel, ProposeTransferRequest,
+        ReverseTransferRequest,
+    };
+    use proptest::prelude::*;
+
+    #[derive(Debug, Clone)]
+    enum FaultMode {
+        Clean,
+        BalanceDrift,
+        ReversalDrift,
+        MissingWitness,
+        CombinedFaults,
+    }
+
+    #[derive(Debug, Clone)]
+    enum KernelStep {
+        Propose {
+            payer: usize,
+            payee: usize,
+            proposer_is_payer: bool,
+            amount: i64,
+            ttl: Option<i64>,
+        },
+        Accept {
+            tx_idx: usize,
+        },
+        Decline {
+            tx_idx: usize,
+        },
+        Cancel {
+            tx_idx: usize,
+        },
+        Expire {
+            tx_idx: usize,
+            advance_ms: i64,
+        },
+        Reverse {
+            tx_idx: usize,
+            partial_amount: Option<i64>,
+        },
+        SetOverride {
+            account: usize,
+            limit: Option<i64>,
+            ttl: Option<i64>,
+        },
+    }
+
+    fn fault_mode_strategy() -> impl Strategy<Value = FaultMode> {
+        prop_oneof![
+            Just(FaultMode::Clean),
+            Just(FaultMode::BalanceDrift),
+            Just(FaultMode::ReversalDrift),
+            Just(FaultMode::MissingWitness),
+            Just(FaultMode::CombinedFaults),
+        ]
+    }
+
+    fn kernel_step_strategy() -> impl Strategy<Value = KernelStep> {
+        prop_oneof![
+            4 => (
+                0usize..5,
+                0usize..5,
+                any::<bool>(),
+                1i64..=300,
+                prop::option::of(100i64..=5_000),
+            )
+                .prop_map(|(payer, payee, proposer_is_payer, amount, ttl)| {
+                    KernelStep::Propose {
+                        payer,
+                        payee,
+                        proposer_is_payer,
+                        amount,
+                        ttl,
+                    }
+                }),
+            4 => (0usize..32).prop_map(|tx_idx| KernelStep::Accept { tx_idx }),
+            1 => (0usize..32).prop_map(|tx_idx| KernelStep::Decline { tx_idx }),
+            1 => (0usize..32).prop_map(|tx_idx| KernelStep::Cancel { tx_idx }),
+            1 => (0usize..32, 1i64..=6_000)
+                .prop_map(|(tx_idx, advance_ms)| KernelStep::Expire { tx_idx, advance_ms }),
+            3 => (0usize..32, prop::option::of(1i64..=200))
+                .prop_map(|(tx_idx, partial_amount)| KernelStep::Reverse {
+                    tx_idx,
+                    partial_amount,
+                }),
+            1 => (
+                1usize..5,
+                prop::option::of(0i64..=2_000),
+                prop::option::of(500i64..=5_000),
+            )
+                .prop_map(|(account, limit, ttl)| KernelStep::SetOverride {
+                    account,
+                    limit,
+                    ttl: limit.and(ttl),
+                }),
+        ]
+    }
+
+    fn apply_permutation<T: Clone>(items: &[T], perm: &[usize]) -> Vec<T> {
+        perm.iter().map(|&idx| items[idx].clone()).collect()
+    }
+
+    fn build_faulty_rows(mode: &FaultMode) -> Rows<'static> {
+        let mut rows = valid();
+        rows.policies.push(policy(2, 250));
+        match mode {
+            FaultMode::Clean => {}
+            FaultMode::BalanceDrift => {
+                rows.accounts[1].balance += 7;
+            }
+            FaultMode::ReversalDrift => {
+                rows.transactions[1].reversed_total += 1;
+            }
+            FaultMode::MissingWitness => {
+                rows.credit_checks.remove(1);
+            }
+            FaultMode::CombinedFaults => {
+                rows.accounts[1].balance += 3;
+                rows.transactions[1].reversed_total = 0;
+                rows.credit_checks[2].network_id = "other";
+            }
+        }
+        rows
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(64))]
+
+        #[test]
+        fn snapshot_report_is_invariant_under_row_permutations(
+            mode in fault_mode_strategy(),
+            pol_perm in Just(vec![0usize, 1]).prop_shuffle(),
+            acc_perm in Just(vec![0usize, 1, 2]).prop_shuffle(),
+            tx_perm in Just(vec![0usize, 1, 2]).prop_shuffle(),
+            entry_perm in Just(vec![0usize, 1, 2, 3, 4, 5]).prop_shuffle(),
+            cc_perm in Just(vec![0usize, 1, 2]).prop_shuffle(),
+        ) {
+            let base = build_faulty_rows(&mode);
+            let base_report = base.verify().expect("fixture rows are structurally valid");
+
+            let cc_len = base.credit_checks.len();
+            let filtered_cc_perm: Vec<usize> = cc_perm
+                .into_iter()
+                .filter(|&i| i < cc_len)
+                .collect();
+
+            let shuffled = Rows {
+                policies: apply_permutation(&base.policies, &pol_perm),
+                accounts: apply_permutation(&base.accounts, &acc_perm),
+                transactions: apply_permutation(&base.transactions, &tx_perm),
+                entries: apply_permutation(&base.entries, &entry_perm),
+                credit_checks: apply_permutation(&base.credit_checks, &filtered_cc_perm),
+            };
+            let shuffled_report = shuffled.verify().expect("shuffled rows are structurally valid");
+
+            prop_assert_eq!(shuffled_report.is_clean(), base_report.is_clean());
+            prop_assert_eq!(shuffled_report.findings, base_report.findings);
+            prop_assert_eq!(shuffled_report.coverage, base_report.coverage);
+        }
+
+        #[test]
+        fn ledger_kernel_sequences_always_pass_verify_snapshot(
+            default_limit in 0i64..=1_500,
+            steps in prop::collection::vec(kernel_step_strategy(), 1..=25),
+        ) {
+            let account_ids = ["sys", "m0", "m1", "m2", "m3"];
+            let mut kernel = LedgerKernel::new(LedgerConfig {
+                default_credit_limit: default_limit,
+                decimals: 2,
+                max_tx_amount: None,
+            })
+            .expect("valid config");
+            kernel
+                .create_account("sys", true, AccountState::Active)
+                .expect("create sys");
+            for &id in &account_ids[1..] {
+                kernel
+                    .create_account(id, false, AccountState::Active)
+                    .expect("create member");
+            }
+
+            let mut now = 1_000i64;
+            let mut tx_ids: Vec<String> = Vec::new();
+            let mut idem_seq = 0u64;
+            let mut next_key = |prefix: &str| {
+                idem_seq += 1;
+                format!("{prefix}-{idem_seq}")
+            };
+
+            for step in steps {
+                now += 100;
+                match step {
+                    KernelStep::Propose {
+                        payer,
+                        payee,
+                        proposer_is_payer,
+                        amount,
+                        ttl,
+                    } => {
+                        let payer_id = account_ids[payer];
+                        let payee_id = account_ids[payee];
+                        let proposer_id = if proposer_is_payer { payer_id } else { payee_id };
+                        if let Ok(tx) = kernel.propose_transfer(ProposeTransferRequest {
+                            proposer_account_id: proposer_id.to_string(),
+                            payer_account_id: payer_id.to_string(),
+                            payee_account_id: payee_id.to_string(),
+                            amount,
+                            idempotency_key: next_key("prop"),
+                            now,
+                            expires_at: ttl.map(|d| now + d),
+                            note: None,
+                        }) {
+                            tx_ids.push(tx.id);
+                        }
+                    }
+                    KernelStep::Accept { tx_idx } => {
+                        if !tx_ids.is_empty() {
+                            let id = tx_ids[tx_idx % tx_ids.len()].clone();
+                            if let Some(tx) = kernel.transaction(&id).cloned() {
+                                let counterparty = if tx.created_by == tx.payer_account_id {
+                                    tx.payee_account_id
+                                } else {
+                                    tx.payer_account_id
+                                };
+                                let _ = kernel.accept_transfer(AcceptTransferRequest {
+                                    tx_id: id,
+                                    actor_account_id: counterparty,
+                                    idempotency_key: next_key("acc"),
+                                    now,
+                                });
+                            }
+                        }
+                    }
+                    KernelStep::Decline { tx_idx } => {
+                        if !tx_ids.is_empty() {
+                            let id = tx_ids[tx_idx % tx_ids.len()].clone();
+                            if let Some(tx) = kernel.transaction(&id).cloned() {
+                                let counterparty = if tx.created_by == tx.payer_account_id {
+                                    tx.payee_account_id
+                                } else {
+                                    tx.payer_account_id
+                                };
+                                let _ = kernel.decline_transfer(&id, &counterparty);
+                            }
+                        }
+                    }
+                    KernelStep::Cancel { tx_idx } => {
+                        if !tx_ids.is_empty() {
+                            let id = tx_ids[tx_idx % tx_ids.len()].clone();
+                            if let Some(tx) = kernel.transaction(&id).cloned() {
+                                let _ = kernel.cancel_transfer(&id, &tx.created_by);
+                            }
+                        }
+                    }
+                    KernelStep::Expire { tx_idx, advance_ms } => {
+                        now += advance_ms;
+                        if !tx_ids.is_empty() {
+                            let id = tx_ids[tx_idx % tx_ids.len()].clone();
+                            let _ = kernel.expire_transfer(&id, now);
+                        }
+                    }
+                    KernelStep::Reverse {
+                        tx_idx,
+                        partial_amount,
+                    } => {
+                        if !tx_ids.is_empty() {
+                            let id = tx_ids[tx_idx % tx_ids.len()].clone();
+                            if let Ok(rev) = kernel.reverse_transfer(ReverseTransferRequest {
+                                original_tx_id: id,
+                                amount: partial_amount,
+                                reason: "oracle-reversal".to_string(),
+                                actor_id: "operator".to_string(),
+                                idempotency_key: next_key("rev"),
+                                now,
+                            }) {
+                                tx_ids.push(rev.id);
+                            }
+                        }
+                    }
+                    KernelStep::SetOverride {
+                        account,
+                        limit,
+                        ttl,
+                    } => {
+                        let _ = kernel.set_limit_override(
+                            account_ids[account],
+                            limit,
+                            ttl.map(|d| now + d),
+                        );
+                    }
+                }
+            }
+
+            prop_assert!(kernel.verify_ledger().ok);
+
+            let policies = [PolicyRow {
+                network_id: NET,
+                version: 1,
+                default_credit_limit: default_limit,
+            }];
+            let accounts: Vec<AccountRow<'_>> = kernel
+                .accounts()
+                .map(|a| AccountRow {
+                    network_id: NET,
+                    id: a.id.as_str(),
+                    is_system: a.is_system,
+                    balance: a.balance,
+                })
+                .collect();
+            let transactions: Vec<TransactionRow<'_>> = kernel
+                .transactions()
+                .map(|t| TransactionRow {
+                    network_id: NET,
+                    id: t.id.as_str(),
+                    kind: t.kind,
+                    status: t.status,
+                    amount: t.amount,
+                    reversed_total: t.reversed_total,
+                    original_tx_id: t.original_tx_id.as_deref(),
+                })
+                .collect();
+            let entry_ids: Vec<String> = kernel
+                .entries()
+                .iter()
+                .map(|e| format!("e{}", e.id))
+                .collect();
+            let entries: Vec<EntryRow<'_>> = kernel
+                .entries()
+                .iter()
+                .zip(entry_ids.iter())
+                .map(|(e, eid)| EntryRow {
+                    network_id: NET,
+                    id: eid.as_str(),
+                    tx_id: e.tx_id.as_str(),
+                    account_id: e.account_id.as_str(),
+                    amount: e.amount,
+                    ledger_seq: i64::try_from(e.ledger_seq).expect("seq fits i64"),
+                    posted_at: e.posted_at,
+                })
+                .collect();
+            let cc_entry_ids: Vec<String> = kernel
+                .credit_checks()
+                .iter()
+                .map(|c| format!("e{}", c.entry_id))
+                .collect();
+            let credit_checks: Vec<CreditCheckRow<'_>> = kernel
+                .credit_checks()
+                .iter()
+                .zip(cc_entry_ids.iter())
+                .map(|(c, eid)| CreditCheckRow {
+                    entry_id: eid.as_str(),
+                    network_id: NET,
+                    evidence: CreditEvidence::Witness(CreditWitness {
+                        checked_at: c.checked_at,
+                        policy_version: 1,
+                        balance_before: c.balance_before,
+                        is_system: c.is_system,
+                        limit_override: c.limit_override.map(|limit| LimitOverride {
+                            limit,
+                            until: c.limit_override_expires_at,
+                        }),
+                        effective_limit: c.effective_limit,
+                    }),
+                })
+                .collect();
+
+            let report = verify_snapshot(&LedgerSnapshot {
+                network_id: NET,
+                policies: &policies,
+                accounts: &accounts,
+                transactions: &transactions,
+                entries: &entries,
+                credit_checks: &credit_checks,
+            })
+            .expect("kernel snapshot must be structurally valid");
+
+            prop_assert!(report.is_clean(), "unexpected findings: {:?}", report.findings);
+            prop_assert!(report.coverage.is_complete());
+
+            let rev_accounts: Vec<_> = accounts.iter().copied().rev().collect();
+            let rev_transactions: Vec<_> = transactions.iter().copied().rev().collect();
+            let rev_entries: Vec<_> = entries.iter().copied().rev().collect();
+            let rev_checks: Vec<_> = credit_checks.iter().copied().rev().collect();
+            let rev_report = verify_snapshot(&LedgerSnapshot {
+                network_id: NET,
+                policies: &policies,
+                accounts: &rev_accounts,
+                transactions: &rev_transactions,
+                entries: &rev_entries,
+                credit_checks: &rev_checks,
+            })
+            .expect("reversed kernel snapshot must be structurally valid");
+            prop_assert_eq!(rev_report, report);
+        }
+    }
+}

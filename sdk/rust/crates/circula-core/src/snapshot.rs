@@ -221,8 +221,7 @@ impl fmt::Display for SnapshotError<'_> {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for SnapshotError<'_> {}
+impl core::error::Error for SnapshotError<'_> {}
 
 /// One failed CPS-002 §9.1 assertion.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -632,5 +631,20 @@ impl<'a> Index<'a> {
             });
         }
         Ok(Some((w, limit)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{SnapshotError, SnapshotTable};
+
+    #[test]
+    fn snapshot_error_implements_core_error_without_std() {
+        let err = SnapshotError::DuplicateRow {
+            table: SnapshotTable::Entries,
+            id: "e1",
+        };
+        let dyn_err: &dyn core::error::Error = &err;
+        assert!(dyn_err.source().is_none());
     }
 }
