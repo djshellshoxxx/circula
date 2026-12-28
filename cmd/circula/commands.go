@@ -295,8 +295,9 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 }
 
 func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	var overwrite, allowUnsigned, allowLegacyPlaintext, allowRollback bool
+	var dryRun, overwrite, allowUnsigned, allowLegacyPlaintext, allowRollback bool
 	cfg, rest, code, done := resolveFlags("restore", args, stderr, func(fs *flag.FlagSet) {
+		fs.BoolVar(&dryRun, "dry-run", false, "preview and verify restore readiness without modifying the target database or taking a pre-restore backup")
 		fs.BoolVar(&allowUnsigned, "allow-unsigned", false, "restore a backup that carries no verifiable manifest signature (no backup-key); only for files you made yourself and kept safe")
 		fs.BoolVar(&overwrite, "overwrite", false, "replace an existing database (a pre-restore backup is taken first)")
 		fs.BoolVar(&allowLegacyPlaintext, "allow-plaintext-legacy-restore", false, "restore a plaintext backup taken before encryption was required while a backup-encryption-key is configured (SEC-028); logged in the restore record")
@@ -312,6 +313,9 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	ctx, stop := withInterrupt(ctx)
 	defer stop()
 	src := rest[0]
+	if dryRun {
+		return runRestoreDryRun(ctx, cfg, src, overwrite, allowUnsigned, allowLegacyPlaintext, allowRollback, stdout, stderr)
+	}
 	m, err := readManifest(src + ".manifest.json")
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
@@ -396,7 +400,11 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	}
 
 	partial := cfg.Database + ".restore-partial"
-	removeDBFiles(partial)
+	rmPartial := removeDBFiles
+	if m.Encrypted {
+		rmPartial = secureRemoveDB
+	}
+	rmPartial(partial)
 	if m.Encrypted {
 		sum, size, err := decryptFile(src, partial, cfg.BackupEncryptionKey)
 		if err == nil && (sum != m.PlaintextSHA256 || size != m.PlaintextBytes) {
@@ -423,7 +431,7 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		}
 	}
 	fail := func(format string, a ...any) int {
-		removeDBFiles(partial)
+		rmPartial(partial)
 		fmt.Fprintf(stderr, "circula: restore refused: "+format+"; the current database was not touched\n", a...)
 		return exitFailure
 	}
@@ -445,7 +453,7 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		return fail("ledger verification of the backup could not run: %v", err)
 	}
 	if !printChecks(stdout, checks) {
-		removeDBFiles(partial)
+		rmPartial(partial)
 		fmt.Fprintln(stderr, "circula: restore refused: the backup FAILS ledger or audit-chain verification; the current database was not touched (OPS-020)")
 		return exitLedgerFailed
 	}
@@ -486,7 +494,7 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		// Incomplete rollback/cleanup retains the staged file as recovery evidence.
 		// A completed rollback removes its marker and permits ordinary cleanup.
 		if checkInterruptedRestore(ctx, cfg.Database) == nil {
-			removeDBFiles(partial)
+			rmPartial(partial)
 		}
 		fmt.Fprintf(stderr, "circula: restore failed: %v\n", err)
 		return exitFailure
