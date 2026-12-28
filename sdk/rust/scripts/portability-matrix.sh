@@ -174,11 +174,16 @@ sha256_file() {
   fi
 }
 
-# toolchain_installed TOOLCHAIN: fixed-string prefix match (avoids regex dot wildcard in version numbers).
+# toolchain_installed TOOLCHAIN: exact or hyphen-delimited prefix match (handles hyphenated toolchains).
 toolchain_installed() {
-  local tc="$1" installed
+  local tc="$1" installed name _rest
   installed="$(rustup toolchain list 2>/dev/null)" || return 1
-  printf '%s\n' "$installed" | awk '{print $1}' | cut -d'-' -f1 | grep -Fxq "$tc"
+  while read -r name _rest; do
+    if [[ "$name" == "$tc" || "$name" == "$tc-"* ]]; then
+      return 0
+    fi
+  done <<<"$installed"
+  return 1
 }
 
 # run_msrv_check ID DESCRIPTION TOOLCHAIN CARGO_ARGS...
@@ -254,6 +259,37 @@ else
 fi
 
 # (c2) wasm32 reproducible-build check across two independent CARGO_TARGET_DIRs
+build_repro_encoded_rustflags() {
+  local target_dir="$1"
+  local sep=$'\x1f'
+  local out=""
+  if [ -n "${CARGO_ENCODED_RUSTFLAGS:-}" ]; then
+    out="$CARGO_ENCODED_RUSTFLAGS"
+  elif [ -n "${RUSTFLAGS:-}" ]; then
+    local -a existing=()
+    local f
+    # Split RUSTFLAGS on ASCII whitespace without pathname expansion, matching Cargo.
+    set -f
+    for f in $RUSTFLAGS; do
+      existing+=("$f")
+    done
+    set +f
+    if [ "${#existing[@]}" -gt 0 ]; then
+      local old_ifs="$IFS"
+      IFS="$sep"
+      out="${existing[*]}"
+      IFS="$old_ifs"
+    fi
+  fi
+  local remap_src="--remap-path-prefix=$PWD=/src"
+  local remap_target="--remap-path-prefix=$target_dir=/target"
+  if [ -n "$out" ]; then
+    printf '%s' "${out}${sep}${remap_src}${sep}${remap_target}"
+  else
+    printf '%s' "${remap_src}${sep}${remap_target}"
+  fi
+}
+
 if [ "$run_repro" -ne 1 ]; then
   record SKIP c2 "wasm32 reproducible build of circula-wasm" "disabled via --no-repro"
 elif ! ensure_target "$WASM_TARGET"; then
@@ -263,14 +299,15 @@ elif ! command -v sha256sum >/dev/null 2>&1 && ! command -v shasum >/dev/null 2>
 else
   repro_dir1="$logdir/repro-1"
   repro_dir2="$logdir/repro-2"
-  repro_flags="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$PWD=/src"
+  repro_flags1="$(build_repro_encoded_rustflags "$repro_dir1")"
+  repro_flags2="$(build_repro_encoded_rustflags "$repro_dir2")"
   repro_ok=1
-  if ! CARGO_TARGET_DIR="$repro_dir1" RUSTFLAGS="$repro_flags" \
+  if ! env -u RUSTFLAGS CARGO_TARGET_DIR="$repro_dir1" CARGO_ENCODED_RUSTFLAGS="$repro_flags1" \
     cargo build --locked --release --target "$WASM_TARGET" -p circula-wasm >"$logdir/c2-1.log" 2>&1; then
     repro_ok=0
     record FAIL c2 "wasm32 reproducible build of circula-wasm" "first build failed"
     tail -n 15 "$logdir/c2-1.log" | sed 's/^/        /'
-  elif ! CARGO_TARGET_DIR="$repro_dir2" RUSTFLAGS="$repro_flags" \
+  elif ! env -u RUSTFLAGS CARGO_TARGET_DIR="$repro_dir2" CARGO_ENCODED_RUSTFLAGS="$repro_flags2" \
     cargo build --locked --release --target "$WASM_TARGET" -p circula-wasm >"$logdir/c2-2.log" 2>&1; then
     repro_ok=0
     record FAIL c2 "wasm32 reproducible build of circula-wasm" "second build failed"
@@ -302,8 +339,12 @@ elif ! command -v node >/dev/null 2>&1; then
   record SKIP c3 "wasm32 Node.js runtime smoke test" "node not found in PATH"
 elif [ ! -f "$smoke_script" ]; then
   record SKIP c3 "wasm32 Node.js runtime smoke test" "$smoke_script not present"
-elif [ ! -f "$default_wasm" ]; then
-  record SKIP c3 "wasm32 Node.js runtime smoke test" "smoke test expects $default_wasm (custom CARGO_TARGET_DIR set)"
+elif [ ! -f "$wasm_file" ]; then
+  record SKIP c3 "wasm32 Node.js runtime smoke test" "built artifact not found at $wasm_file"
+elif grep -Fq "CARGO_TARGET_DIR" "$smoke_script"; then
+  run_check c3 "wasm32 Node.js runtime smoke test" node "$smoke_script" "$wasm_file"
+elif [ -n "${CARGO_TARGET_DIR:-}" ] && [ ! "$wasm_file" -ef "$default_wasm" ]; then
+  record SKIP c3 "wasm32 Node.js runtime smoke test" "$smoke_script does not support custom CARGO_TARGET_DIR ($CARGO_TARGET_DIR)"
 else
   run_check c3 "wasm32 Node.js runtime smoke test" node "$smoke_script"
 fi
