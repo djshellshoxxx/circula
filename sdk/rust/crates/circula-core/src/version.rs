@@ -285,8 +285,7 @@ impl fmt::Display for VersionError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for VersionError {}
+impl core::error::Error for VersionError {}
 
 /// Negotiates the effective protocol version between `local` and `peer`.
 ///
@@ -328,6 +327,26 @@ pub fn negotiate(
 mod tests {
     use super::*;
     use alloc::string::ToString;
+
+    #[test]
+    fn version_error_is_core_error() {
+        let errors = [
+            VersionError::InvalidFormat,
+            VersionError::Incompatible {
+                local: ProtocolVersion::new(1, 0, 0),
+                peer: ProtocolVersion::new(2, 0, 0),
+            },
+            VersionError::MissingRequiredCapabilities {
+                required: Capabilities::CORE_V1,
+                negotiated: Capabilities::NONE,
+            },
+        ];
+        for e in errors {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert!(!dyn_err.to_string().is_empty());
+            assert!(dyn_err.source().is_none());
+        }
+    }
 
     #[test]
     fn current_version_is_1_0_0() {

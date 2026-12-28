@@ -4,7 +4,8 @@
 //! CPS-005 (activity weighting), CPS-006 (adaptive controller + `econ.input.v2`
 //! canonical replay hash), CPS-007 (exact reward math), CPS-011/012 (trusted
 //! dual-control and dispute preflight), CPS-013 (audit hash and
-//! chain verification, audit-anchor v2), OPS-017/SEC-028 (v2 HMAC-SHA256 backup
+//! chain verification, audit-anchor v2), CPS-014 (authorized-export decision),
+//! CPS-015 (network access preflight), OPS-017/SEC-028 (v2 HMAC-SHA256 backup
 //! manifests), OPS-019/SEC-028 (`CIRCBK1` backup header inspection), and strict
 //! Ed25519 signed checkpoints.
 //!
@@ -131,6 +132,56 @@ impl EvalResponse {
     }
 }
 
+/// Parses `raw` as a canonical base-10 signed 64-bit integer.
+///
+/// Canonical means the value re-encodes to exactly the same text: no `+` sign,
+/// no leading zeros, no `-0`, no whitespace and no digit grouping. This is the
+/// `signed` profile of `docs/protocols/minor-unit-vectors.json` (CPS-017
+/// section 2.1). `str::parse` alone also accepts `+5`, `007` and `-0`.
+pub(crate) fn canonical_i64(raw: &str) -> Option<i64> {
+    let value = raw.parse::<i64>().ok()?;
+    (value.to_string() == raw).then_some(value)
+}
+
+/// Parses `raw` as a canonical base-10 unsigned 64-bit integer.
+///
+/// Same rule as [`canonical_i64`]: the controller policy version is a canonical
+/// decimal string over `0..=u64::MAX` (`controller-vector.schema.json`).
+pub(crate) fn canonical_u64(raw: &str) -> Option<u64> {
+    let value = raw.parse::<u64>().ok()?;
+    (value.to_string() == raw).then_some(value)
+}
+
+// Integer string forms
+//
+// A 64-bit integer field accepts a JSON integer, or a decimal string whose rule
+// depends on whether the protocol specifies a string form for that field:
+//
+// * `de_i64_flexible` is for fields with no specified string form (sequence
+//   numbers, timestamps in milliseconds, basis points, `decimals`). They are
+//   JSON integers in the shared vectors and in CPS-013. A string is parsed with
+//   `str::parse`, exactly as before the canonical rule existed.
+// * `de_money_i64`, `de_opt_money_i64`, `de_vec_money_i64` and
+//   `de_u64_flexible` are for fields whose string form is specified as
+//   canonical decimal text. The spec-backed fields, with their sources:
+//   - CPS-001 `money-model.json` (`format.a`, `checked.a/b`, `bounded.a/b`:
+//     "signed int64 decimal string") and CPS-017 section 2.1 `signed` profile
+//     (`minor-unit-vectors.json`): `format_amount.amount`,
+//     `add_bounded.balance` and `add_bounded.delta`, and the elements of
+//     `sum_saturating.values`, which are the same minor-unit amounts.
+//   - CPS-004 `capacity-model.json` ("canonical decimal strings", `integer`
+//     pattern `^(0|-?[1-9][0-9]{0,18})$`): every numeric `evaluate_capacity`
+//     input (`balance`, `payee_balance`, `default_limit`, `limit_override`,
+//     `expiry`, `now`, `reserved`, `amount`, `request_sum`).
+//   - CPS-007 `reward-vectors.json` and `reward-boundary-vectors.json`:
+//     `calculate_reward` `base`, `member_remaining`, `category_remaining` and
+//     `budget_remaining`. Its `weight_bp`, `privacy_bp` and `quality_bp` are
+//     JSON integers there, so they stay on `de_i64_flexible`.
+//   - CPS-006 `controller-vector.schema.json` (`version` pattern): the policy
+//     `version` and the prior state `policy_version`, as `u64`.
+// * The CPS-011/012/014/015 preflight money strings are checked separately in
+//   `preflight.rs` (`units`) and also require non-negative values.
+
 fn de_i64_flexible<'de, D>(deserializer: D) -> Result<i64, D::Error>
 where
     D: Deserializer<'de>,
@@ -161,17 +212,50 @@ where
     deserializer.deserialize_any(I64FlexibleVisitor)
 }
 
-fn de_opt_i64_flexible<'de, D>(deserializer: D) -> Result<Option<i64>, D::Error>
+/// Signed minor-unit amount: a JSON integer or a canonical decimal string.
+///
+/// Used only for the fields listed under "Integer string forms" above.
+fn de_money_i64<'de, D>(deserializer: D) -> Result<i64, D::Error>
 where
     D: Deserializer<'de>,
 {
-    struct OptI64Visitor;
+    struct MoneyVisitor;
 
-    impl<'de> Visitor<'de> for OptI64Visitor {
+    impl Visitor<'_> for MoneyVisitor {
+        type Value = i64;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("a signed 64-bit integer or canonical decimal string")
+        }
+
+        fn visit_i64<E: de::Error>(self, v: i64) -> Result<Self::Value, E> {
+            Ok(v)
+        }
+
+        fn visit_u64<E: de::Error>(self, v: u64) -> Result<Self::Value, E> {
+            i64::try_from(v).map_err(|_| E::custom("integer exceeds i64::MAX"))
+        }
+
+        fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+            canonical_i64(v).ok_or_else(|| E::custom("invalid canonical i64 decimal string"))
+        }
+    }
+
+    deserializer.deserialize_any(MoneyVisitor)
+}
+
+/// Optional form of [`de_money_i64`]: `null` is `None`.
+fn de_opt_money_i64<'de, D>(deserializer: D) -> Result<Option<i64>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    struct OptMoneyVisitor;
+
+    impl<'de> Visitor<'de> for OptMoneyVisitor {
         type Value = Option<i64>;
 
         fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-            formatter.write_str("null, a signed 64-bit integer, or a decimal string")
+            formatter.write_str("null, a signed 64-bit integer, or a canonical decimal string")
         }
 
         fn visit_none<E: de::Error>(self) -> Result<Self::Value, E> {
@@ -183,7 +267,7 @@ where
         }
 
         fn visit_some<D2: Deserializer<'de>>(self, d: D2) -> Result<Self::Value, D2::Error> {
-            de_i64_flexible(d).map(Some)
+            de_money_i64(d).map(Some)
         }
 
         fn visit_i64<E: de::Error>(self, v: i64) -> Result<Self::Value, E> {
@@ -197,21 +281,22 @@ where
         }
 
         fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
-            v.parse::<i64>()
+            canonical_i64(v)
                 .map(Some)
-                .map_err(|_| E::custom("invalid i64 decimal string"))
+                .ok_or_else(|| E::custom("invalid canonical i64 decimal string"))
         }
     }
 
-    deserializer.deserialize_option(OptI64Visitor)
+    deserializer.deserialize_option(OptMoneyVisitor)
 }
 
-fn de_vec_i64_flexible<'de, D>(deserializer: D) -> Result<Vec<i64>, D::Error>
+/// Array form of [`de_money_i64`].
+fn de_vec_money_i64<'de, D>(deserializer: D) -> Result<Vec<i64>, D::Error>
 where
     D: Deserializer<'de>,
 {
     #[derive(Deserialize)]
-    struct Item(#[serde(deserialize_with = "de_i64_flexible")] i64);
+    struct Item(#[serde(deserialize_with = "de_money_i64")] i64);
 
     struct VecVisitor;
 
@@ -219,7 +304,7 @@ where
         type Value = Vec<i64>;
 
         fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-            formatter.write_str("an array of signed 64-bit integers or decimal strings")
+            formatter.write_str("an array of signed 64-bit integers or canonical decimal strings")
         }
 
         fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
@@ -234,6 +319,7 @@ where
     deserializer.deserialize_seq(VecVisitor)
 }
 
+/// Controller policy version: a JSON integer or a canonical decimal string.
 fn de_u64_flexible<'de, D>(deserializer: D) -> Result<u64, D::Error>
 where
     D: Deserializer<'de>,
@@ -256,8 +342,7 @@ where
         }
 
         fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
-            v.parse::<u64>()
-                .map_err(|_| E::custom("invalid u64 decimal string"))
+            canonical_u64(v).ok_or_else(|| E::custom("invalid canonical u64 decimal string"))
         }
     }
 
@@ -509,11 +594,66 @@ impl fmt::Debug for RedactedSecretString {
 }
 
 impl<'de> Deserialize<'de> for RedactedSecretString {
+    /// Accepts only a JSON string. Any other JSON type fails with the fixed text
+    /// `expected a string`, which never echoes the offending value (the stock
+    /// `String` deserializer would print it, for example a numeric key).
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: Deserializer<'de>,
     {
-        String::deserialize(deserializer).map(Self::new)
+        const NOT_A_STRING: &str = "expected a string";
+
+        struct SecretStringVisitor;
+
+        impl Visitor<'_> for SecretStringVisitor {
+            type Value = RedactedSecretString;
+
+            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.write_str("a string")
+            }
+
+            fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+                Ok(RedactedSecretString::new(v.to_owned()))
+            }
+
+            fn visit_string<E: de::Error>(self, v: String) -> Result<Self::Value, E> {
+                Ok(RedactedSecretString::new(v))
+            }
+
+            fn visit_bool<E: de::Error>(self, _: bool) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_i64<E: de::Error>(self, _: i64) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_u64<E: de::Error>(self, _: u64) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_i128<E: de::Error>(self, _: i128) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_u128<E: de::Error>(self, _: u128) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_f64<E: de::Error>(self, _: f64) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_bytes<E: de::Error>(self, _: &[u8]) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+        }
+
+        // `deserialize_any` hands the visitor the JSON type, so the mismatch
+        // above is reported with fixed text. `deserialize_string` would let the
+        // deserializer build its own `invalid type: ..., expected a string`
+        // error that quotes the value.
+        deserializer.deserialize_any(SecretStringVisitor)
     }
 }
 
@@ -525,6 +665,11 @@ pub enum EvalRequest {
     DualControlPreflight(preflight::DualControlInput),
     /// CPS-012 fresh dispute decision on trusted facts, without ledger writes.
     DisputePreflight(preflight::DisputeInput),
+    /// CPS-014 export admission, quota and snapshot recheck on trusted facts,
+    /// or live download reauthorization, without writes.
+    ExportPreflight(preflight::ExportInput),
+    /// CPS-015 network access preflight on trusted facts, without writes.
+    NetworkAccessPreflight(preflight::NetworkAccessInput),
     /// CPS-001: parse a decimal amount string into signed 64-bit integer minor units.
     ParseAmount {
         /// Decimal amount text.
@@ -536,7 +681,7 @@ pub enum EvalRequest {
     /// CPS-001: format signed 64-bit integer minor units into a decimal string.
     FormatAmount {
         /// Signed integer minor units (`i64` or decimal string).
-        #[serde(alias = "a", alias = "value", deserialize_with = "de_i64_flexible")]
+        #[serde(alias = "a", alias = "value", deserialize_with = "de_money_i64")]
         amount: i64,
         /// Currency decimal precision (`0..=4`).
         #[serde(deserialize_with = "de_i64_flexible")]
@@ -545,16 +690,16 @@ pub enum EvalRequest {
     /// CPS-001: checked addition bounded to `[-MAX_BALANCE, MAX_BALANCE]`.
     AddBounded {
         /// Current balance (`i64` or decimal string).
-        #[serde(alias = "a", deserialize_with = "de_i64_flexible")]
+        #[serde(alias = "a", deserialize_with = "de_money_i64")]
         balance: i64,
         /// Signed delta (`i64` or decimal string).
-        #[serde(alias = "b", deserialize_with = "de_i64_flexible")]
+        #[serde(alias = "b", deserialize_with = "de_money_i64")]
         delta: i64,
     },
     /// CPS-001: exact `i128` sum clamped to `[i64::MIN, i64::MAX]` at completion.
     SumSaturating {
         /// Signed 64-bit values (integers or decimal strings).
-        #[serde(deserialize_with = "de_vec_i64_flexible")]
+        #[serde(deserialize_with = "de_vec_money_i64")]
         values: Vec<i64>,
     },
     /// CPS-003: apply a transaction command to a transaction status.
@@ -583,31 +728,31 @@ pub enum EvalRequest {
     /// CPS-004: evaluate the portable capacity profile.
     EvaluateCapacity {
         /// Payer current balance.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         balance: i64,
         /// Payee current balance.
-        #[serde(default, deserialize_with = "de_i64_flexible")]
+        #[serde(default, deserialize_with = "de_money_i64")]
         payee_balance: i64,
         /// Network default credit limit magnitude.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         default_limit: i64,
         /// Optional credit limit override.
-        #[serde(default, alias = "override", deserialize_with = "de_opt_i64_flexible")]
+        #[serde(default, alias = "override", deserialize_with = "de_opt_money_i64")]
         limit_override: Option<i64>,
         /// Optional override expiry tick.
-        #[serde(default, deserialize_with = "de_opt_i64_flexible")]
+        #[serde(default, deserialize_with = "de_opt_money_i64")]
         expiry: Option<i64>,
         /// Current evaluation tick.
-        #[serde(default, deserialize_with = "de_i64_flexible")]
+        #[serde(default, deserialize_with = "de_money_i64")]
         now: i64,
         /// Sum of active outgoing reservations on payer.
-        #[serde(default, deserialize_with = "de_i64_flexible")]
+        #[serde(default, deserialize_with = "de_money_i64")]
         reserved: i64,
         /// Transfer amount (must be positive).
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         amount: i64,
         /// Sum of open requests from the same proposer to this payer.
-        #[serde(default, deserialize_with = "de_i64_flexible")]
+        #[serde(default, deserialize_with = "de_money_i64")]
         request_sum: i64,
         /// Proposal direction (`"pay"` or `"request"`).
         direction: ProposalDirection,
@@ -627,7 +772,7 @@ pub enum EvalRequest {
     /// CPS-007: compute exact floor reward and binding cap precedence.
     CalculateReward {
         /// Non-negative base amount.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         base: i64,
         /// Category weight multiplier in basis points.
         #[serde(deserialize_with = "de_i64_flexible")]
@@ -639,13 +784,13 @@ pub enum EvalRequest {
         #[serde(deserialize_with = "de_i64_flexible")]
         quality_bp: i64,
         /// Remaining member allowance.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         member_remaining: i64,
         /// Remaining category allowance.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         category_remaining: i64,
         /// Remaining period budget allowance.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         budget_remaining: i64,
     },
     /// CPS-005: score member activity under an explicit activity policy.
@@ -890,7 +1035,12 @@ fn manifest_error_to_eval(err: ManifestError) -> EvalError {
         ManifestError::MissingSignature => "missing_signature",
         ManifestError::InvalidSignature => "invalid_signature",
     };
-    EvalError::new(code, err.to_string())
+    // `InvalidJson` carries serde text that quotes the offending value.
+    let message = match err {
+        ManifestError::InvalidJson(_) => "invalid manifest JSON".to_string(),
+        _ => err.to_string(),
+    };
+    EvalError::new(code, message)
 }
 
 fn checkpoint_error_to_eval(err: CheckpointError) -> EvalError {
@@ -920,7 +1070,13 @@ fn anchor_error_to_eval(err: AnchorError) -> EvalError {
         AnchorError::EmptyKey => "empty_key",
         AnchorError::MacMismatch => "mac_mismatch",
     };
-    EvalError::new(code, err.to_string())
+    // `InvalidJson` carries serde text that quotes the offending value, such as
+    // a key placed in the wrong anchor field.
+    let message = match err {
+        AnchorError::InvalidJson(_) => "invalid audit anchor JSON".to_string(),
+        _ => err.to_string(),
+    };
+    EvalError::new(code, message)
 }
 
 fn backup_error_to_eval(err: BackupError) -> EvalError {
@@ -943,6 +1099,8 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
     match req {
         EvalRequest::DualControlPreflight(input) => input.evaluate(),
         EvalRequest::DisputePreflight(input) => input.evaluate(),
+        EvalRequest::ExportPreflight(input) => input.evaluate(),
+        EvalRequest::NetworkAccessPreflight(input) => input.evaluate(),
         EvalRequest::ParseAmount { text, decimals } => {
             let Ok(dec_u8) = u8::try_from(decimals) else {
                 return EvalResponse::failure(money_error_to_eval(MoneyError::DecimalsOutOfRange));
@@ -1376,10 +1534,40 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
     }
 }
 
+/// Builds the `invalid_request` error for a request that failed to deserialize.
+///
+/// The message is fixed text chosen from the error category. It never contains
+/// the `serde_json` error text, which quotes caller-supplied values (for example
+/// `invalid type: string "..."`) and so could carry a key, passphrase or private
+/// text into a host log. Only syntax and end-of-input errors add a line and
+/// column; for schema mismatches the parser position is the end of the request
+/// and says nothing about the offending field.
+fn invalid_request_error(err: &serde_json::Error) -> EvalError {
+    use serde_json::error::Category;
+    let message = match err.classify() {
+        Category::Syntax => format!(
+            "request is not valid JSON (line {}, column {})",
+            err.line(),
+            err.column()
+        ),
+        Category::Eof => format!(
+            "request JSON ended unexpectedly (line {}, column {})",
+            err.line(),
+            err.column()
+        ),
+        Category::Data => "request does not match the schema of a supported operation".to_string(),
+        Category::Io => "request could not be read".to_string(),
+    };
+    EvalError::new("invalid_request", message)
+}
+
 /// Parses a JSON protocol request string, evaluates it, and serializes the JSON response.
 ///
 /// Rejects payloads larger than [`crate::ffi::MAX_FFI_BYTES`] with a structured
 /// `input_too_large` error. Never panics on malformed JSON or invalid protocol inputs.
+///
+/// A request that fails to deserialize returns the `invalid_request` code with a
+/// fixed message that never quotes the request.
 pub fn eval_json(input: &str) -> String {
     if input.len() > crate::ffi::MAX_FFI_BYTES {
         let response = EvalResponse::failure(EvalError::new(
@@ -1393,7 +1581,7 @@ pub fn eval_json(input: &str) -> String {
     }
     let response = match serde_json::from_str::<EvalRequest>(input) {
         Ok(req) => eval_request(req),
-        Err(e) => EvalResponse::failure(EvalError::new("invalid_request", e.to_string())),
+        Err(e) => EvalResponse::failure(invalid_request_error(&e)),
     };
     serde_json::to_string(&response).unwrap_or_else(|_| {
         r#"{"ok":false,"error":{"code":"serialization_error","message":"failed to encode response"}}"#

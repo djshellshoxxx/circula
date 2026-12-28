@@ -426,12 +426,18 @@ pub fn parse_api_response<T: DeserializeOwned>(
         });
     }
 
-    if resp.is_problem_json() {
-        let problem = ProblemDetails::from_http_response(resp.status, &resp.headers, &resp.body)?;
-        return Err(ClientError::Problem(Box::new(problem)));
-    }
-
-    let preview = truncate_utf8_preview(&resp.body, MAX_ERROR_BODY_PREVIEW_CHARS);
+    let preview = if resp.is_problem_json() {
+        if let Ok(problem) =
+            ProblemDetails::from_http_response(resp.status, &resp.headers, &resp.body)
+        {
+            return Err(ClientError::Problem(Box::new(problem)));
+        }
+        // An undecodable problem keeps the HTTP status. The preview stays empty
+        // because sensitive operations only zeroize non-problem bodies.
+        String::new()
+    } else {
+        truncate_utf8_preview(&resp.body, MAX_ERROR_BODY_PREVIEW_CHARS)
+    };
     Err(ClientError::UnexpectedStatus {
         status: resp.status,
         body_preview: preview,

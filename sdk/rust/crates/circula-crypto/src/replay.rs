@@ -1,6 +1,47 @@
 //! Domain-separated canonical idempotency fingerprinting and constant-time
 //! replay / payload-mismatch verification.
+//!
+//! # Examples
+//!
+//! ```
+//! use circula_crypto::replay::{
+//!     check_idempotency_request, compute_idempotency_fingerprint, ReplayError,
+//! };
+//!
+//! let fp = compute_idempotency_fingerprint(
+//!     "net-1",
+//!     "member-7",
+//!     "transaction.propose",
+//!     "idem-001",
+//!     br#"{"amount":500}"#,
+//! )
+//! .expect("fingerprint");
+//!
+//! assert_eq!(
+//!     check_idempotency_request(
+//!         &fp.to_hex(),
+//!         "net-1",
+//!         "member-7",
+//!         "transaction.propose",
+//!         "idem-001",
+//!         br#"{"amount":500}"#,
+//!     ),
+//!     Ok(())
+//! );
+//! assert_eq!(
+//!     check_idempotency_request(
+//!         &fp.to_hex(),
+//!         "net-1",
+//!         "member-7",
+//!         "transaction.propose",
+//!         "idem-001",
+//!         br#"{"amount":999}"#,
+//!     ),
+//!     Err(ReplayError::PayloadMismatch)
+//! );
+//! ```
 
+use crate::framing::{push_len_prefixed, update_len_prefixed};
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::fmt;
@@ -9,7 +50,7 @@ use sha2::{Digest, Sha256};
 use subtle::{Choice, ConstantTimeEq};
 
 /// Proposal direction in a Go service idempotency payload.
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ServiceDirection {
     /// The proposing member pays.
@@ -62,7 +103,7 @@ impl ServicePayload {
     /// must separately scope storage by network, actor, operation and key.
     /// This does not validate business rules or authorize a command.
     pub fn fingerprint(&self) -> Result<IdempotencyFingerprint, serde_json::Error> {
-        let payload = crate::go_json::go_escape_json_bytes(serde_json::to_vec(self)?);
+        let payload = crate::go_json::to_go_json_vec(self)?;
         Ok(IdempotencyFingerprint::from_bytes(
             Sha256::digest(payload).into(),
         ))
@@ -191,16 +232,6 @@ fn validate_scope(operation: &str, key: &str) -> Result<(), ReplayError> {
         return Err(ReplayError::EmptyOperation);
     }
     Ok(())
-}
-
-fn push_len_prefixed(buf: &mut Vec<u8>, bytes: &[u8]) {
-    buf.extend_from_slice(&(bytes.len() as u64).to_be_bytes());
-    buf.extend_from_slice(bytes);
-}
-
-fn update_len_prefixed(hasher: &mut Sha256, bytes: &[u8]) {
-    hasher.update((bytes.len() as u64).to_be_bytes());
-    hasher.update(bytes);
 }
 
 /// Builds the canonical domain-separated, length-prefixed preimage bytes for
@@ -504,5 +535,13 @@ mod tests {
             ),
             Err(ReplayError::InvalidFingerprintHex)
         );
+    }
+
+    #[test]
+    fn service_direction_derives_debug_and_eq() {
+        assert_eq!(ServiceDirection::Pay, ServiceDirection::Pay);
+        assert_ne!(ServiceDirection::Pay, ServiceDirection::Request);
+        let debug = alloc::format!("{:?}", ServiceDirection::Pay);
+        assert_eq!(debug, "Pay");
     }
 }

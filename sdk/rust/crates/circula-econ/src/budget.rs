@@ -41,8 +41,7 @@ impl fmt::Display for BudgetError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for BudgetError {}
+impl core::error::Error for BudgetError {}
 
 /// In-memory model of one period's incentive budget (CPS-007).
 ///
@@ -130,7 +129,21 @@ impl Budget {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::ToString;
     use proptest::prelude::*;
+
+    #[test]
+    fn budget_error_is_core_error() {
+        for e in [
+            BudgetError::Input,
+            BudgetError::Exhausted,
+            BudgetError::State,
+        ] {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert!(!dyn_err.to_string().is_empty());
+            assert!(dyn_err.source().is_none());
+        }
+    }
 
     #[test]
     fn budget_lifecycle_and_invalid_repair() {
