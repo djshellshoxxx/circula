@@ -18,57 +18,43 @@
 pub mod cli;
 mod export;
 pub mod report;
+mod snapshot;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
-use circula_crypto::anchor::{verify_anchor_json, AnchorAuthStatus};
-use circula_crypto::audit::{verify_audit_chain, AuditEventRecord};
+use circula_crypto::anchor::{
+    anchor_db_id_from_events, verify_anchor_against_chains, verify_anchor_json, AnchorAuthStatus,
+};
+use circula_crypto::audit::{
+    verify_audit_chain_with_options, AuditEventRecord, AuditVerifyOptions,
+};
 use circula_crypto::backup::{verify_backup, verify_backup_digest, verify_backup_digest_reader};
 use circula_crypto::checkpoint::{
-    verify_monotonic_progression, CheckpointPayload, CheckpointVerifier, Ed25519CheckpointVerifier,
-    Ed25519PublicKey, Ed25519QuorumVerifier, MultiKeyCheckpointVerifier, QuorumCheckpoint,
-    SignedCheckpoint,
+    validate_payload_invariants, verify_checkpoint_against_audit_chain,
+    verify_monotonic_progression, verify_quorum_checkpoint_against_audit_chain,
+    CheckpointChainError, CheckpointVerifier, Ed25519CheckpointVerifier, Ed25519PublicKey,
+    Ed25519QuorumVerifier, MultiKeyCheckpointVerifier, QuorumCheckpoint, SignedCheckpoint,
 };
 use circula_crypto::manifest::{
-    parse_manifest_json, verify_manifest_auth, ManifestAuthStatus, ManifestHmacVersion,
+    parse_manifest_json, sign_manifest_v2, verify_manifest_auth, BackupManifest,
+    ManifestAuthStatus, ManifestHmacVersion, MANIFEST_FORMAT,
 };
+use circula_crypto::rollback::{verify_anchored_manifest, RollbackError};
 use circula_crypto::secret::{ct_eq_slices, SecretBytes};
+use serde::Deserialize;
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
 pub use export::verify_export_files;
 pub use report::VerifyReport;
+pub use snapshot::verify_snapshot_bytes;
 
 const KIND_MANIFEST: &str = "manifest";
 const KIND_BACKUP: &str = "backup";
 const KIND_ANCHOR: &str = "anchor";
+const KIND_ROLLBACK_ANCHOR: &str = "rollback-anchor";
 const KIND_CHECKPOINT: &str = "checkpoint";
 const KIND_AUDIT_CHAIN: &str = "audit-chain";
-
-fn validate_checkpoint_payload(payload: &CheckpointPayload) -> Result<(), String> {
-    if payload.audit_seq < 0 {
-        return Err(format!(
-            "checkpoint has negative audit_seq: {}",
-            payload.audit_seq
-        ));
-    }
-    if payload.ledger_seq < 0 {
-        return Err(format!(
-            "checkpoint has negative ledger_seq: {}",
-            payload.ledger_seq
-        ));
-    }
-    if payload.backup_seq < 0 {
-        return Err(format!(
-            "checkpoint has negative backup_seq: {}",
-            payload.backup_seq
-        ));
-    }
-    if (payload.audit_seq == 0) != payload.audit_hash.is_empty() {
-        return Err("checkpoint audit_hash must be empty iff audit_seq == 0".to_string());
-    }
-    Ok(())
-}
 
 /// Verifies a backup manifest JSON document (v2 or legacy v1 HMAC-SHA256) and
 /// optionally compares its recorded `sha256` against `expected_sha256`.
@@ -440,6 +426,335 @@ pub fn verify_anchor_bytes(anchor_json: &[u8], key: Option<&[u8]>) -> VerifyRepo
     }
 }
 
+/// Verifies an off-host audit-chain anchor JSON file (v1 or v2), authenticates
+/// its optional HMAC-SHA256 tag first (failing closed on `MissingMac` or
+/// `KeyMissingForMac`), and cross-checks its `db_id` and covered scope heads
+/// against supplied live audit event chains (`CPS-013 §4.1`).
+///
+/// `chains_json` must be a JSON object mapping scope/network IDs (and optionally
+/// `"platform"` or `""` for platform scope, not both) to ordered arrays of
+/// [`AuditEventRecord`]. The `key` bytes are never included in the returned
+/// [`VerifyReport`].
+pub fn verify_anchor_against_chains_bytes(
+    anchor_json: &[u8],
+    key: Option<&[u8]>,
+    chains_json: &[u8],
+) -> VerifyReport {
+    let (anchor, status) = match verify_anchor_json(anchor_json, key) {
+        Ok(res) => res,
+        Err(err) => {
+            return VerifyReport::fail_one(KIND_ANCHOR, json!({}), err.to_string());
+        }
+    };
+
+    let platform_seq = anchor.platform.as_ref().map(|p| p.seq);
+    let auth_label = match status {
+        AnchorAuthStatus::Verified => "verified",
+        AnchorAuthStatus::Unauthenticated => "unauthenticated",
+        AnchorAuthStatus::MissingMac => {
+            return VerifyReport::fail_one(
+                KIND_ANCHOR,
+                json!({
+                    "version": anchor.version,
+                    "created_at": anchor.created_at,
+                    "db_id": anchor.db_id,
+                    "network_count": anchor.networks.len(),
+                    "has_platform": anchor.platform.is_some(),
+                    "platform_seq": platform_seq,
+                    "auth": "missing_mac",
+                    "chains_checked": false,
+                }),
+                "anchor carries no MAC while a verification key was provided",
+            );
+        }
+        AnchorAuthStatus::KeyMissingForMac => {
+            return VerifyReport::fail_one(
+                KIND_ANCHOR,
+                json!({
+                    "version": anchor.version,
+                    "created_at": anchor.created_at,
+                    "db_id": anchor.db_id,
+                    "network_count": anchor.networks.len(),
+                    "has_platform": anchor.platform.is_some(),
+                    "platform_seq": platform_seq,
+                    "auth": "key_missing_for_mac",
+                    "chains_checked": false,
+                }),
+                "anchor carries a MAC but no verification key was provided, so it is unauthenticated",
+            );
+        }
+    };
+
+    let scopes = match deserialize_unique_scope_chains(chains_json) {
+        Ok(map) => map,
+        Err(err) => {
+            return VerifyReport::fail_one(
+                KIND_ANCHOR,
+                json!({
+                    "version": anchor.version,
+                    "auth": auth_label,
+                    "chains_checked": false,
+                }),
+                format!("invalid audit chains JSON: {err}"),
+            );
+        }
+    };
+
+    if scopes.contains_key("platform") && scopes.contains_key("") {
+        return VerifyReport::fail_one(
+            KIND_ANCHOR,
+            json!({
+                "version": anchor.version,
+                "auth": auth_label,
+                "chains_checked": false,
+            }),
+            "audit chains JSON cannot specify both \"platform\" and \"\" keys",
+        );
+    }
+
+    let platform_events: &[AuditEventRecord] = scopes
+        .get("platform")
+        .or_else(|| scopes.get(""))
+        .map(Vec::as_slice)
+        .unwrap_or(&[]);
+    let mut network_events: BTreeMap<&str, &[AuditEventRecord]> = BTreeMap::new();
+    for (scope, events) in &scopes {
+        if scope == "platform" || scope.is_empty() {
+            continue;
+        }
+        network_events.insert(scope.as_str(), events.as_slice());
+    }
+
+    let live_db_id = anchor_db_id_from_events(scopes.values().flat_map(|v| v.iter()));
+
+    let chain_report = match verify_anchor_against_chains(
+        &anchor,
+        &live_db_id,
+        platform_events,
+        &network_events,
+    ) {
+        Ok(rep) => rep,
+        Err(err) => {
+            return VerifyReport::fail_one(
+                KIND_ANCHOR,
+                json!({
+                    "version": anchor.version,
+                    "auth": auth_label,
+                    "chains_checked": false,
+                }),
+                err.to_string(),
+            );
+        }
+    };
+
+    let details = json!({
+        "version": anchor.version,
+        "created_at": anchor.created_at,
+        "db_id": anchor.db_id,
+        "live_db_id": live_db_id,
+        "network_count": anchor.networks.len(),
+        "has_platform": anchor.platform.is_some(),
+        "platform_seq": platform_seq,
+        "auth": auth_label,
+        "chains_checked": true,
+        "scopes_checked": chain_report.scopes_checked,
+    });
+
+    if chain_report.ok {
+        VerifyReport::pass(KIND_ANCHOR, details)
+    } else {
+        let findings = chain_report
+            .findings
+            .iter()
+            .map(ToString::to_string)
+            .collect();
+        VerifyReport::fail(KIND_ANCHOR, details, findings)
+    }
+}
+
+fn deserialize_unique_scope_chains(
+    chains_json: &[u8],
+) -> Result<BTreeMap<String, Vec<AuditEventRecord>>, serde_json::Error> {
+    use serde::Deserializer as _;
+
+    struct UniqueScopeChainsVisitor;
+
+    impl<'de> serde::de::Visitor<'de> for UniqueScopeChainsVisitor {
+        type Value = BTreeMap<String, Vec<AuditEventRecord>>;
+
+        fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            formatter.write_str("a JSON object mapping audit scope IDs to audit event arrays")
+        }
+
+        fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+        where
+            A: serde::de::MapAccess<'de>,
+        {
+            let mut out = BTreeMap::new();
+            while let Some((key, value)) = map.next_entry::<String, Vec<AuditEventRecord>>()? {
+                if out.contains_key(&key) {
+                    return Err(serde::de::Error::custom(format!(
+                        "duplicate audit chain scope key {key:?}"
+                    )));
+                }
+                out.insert(key, value);
+            }
+            Ok(out)
+        }
+    }
+
+    let mut de = serde_json::Deserializer::from_slice(chains_json);
+    let scopes = de.deserialize_map(UniqueScopeChainsVisitor)?;
+    de.end()?;
+    Ok(scopes)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RollbackAnchorView {
+    version: i32,
+    backup_seq: i64,
+    created_at: String,
+    schema_version: i32,
+    backup_sha256: String,
+    #[allow(dead_code)]
+    hmac_sha256: String,
+}
+
+/// Verifies a standalone signed backup rollback anchor v1 (`circula-rollback-anchor-v1\n`,
+/// CPS-013) under `manifest_key`, and optionally checks a candidate v2 backup
+/// manifest against it for sequence/timestamp regression or equivocation.
+///
+/// The `manifest_key` bytes are never included in the returned [`VerifyReport`].
+pub fn verify_rollback_anchor_bytes(
+    anchor_json: &[u8],
+    manifest_key: &[u8],
+    manifest_json: Option<&[u8]>,
+) -> VerifyReport {
+    let manifest_checked = manifest_json.is_some();
+    if manifest_key.is_empty() {
+        return VerifyReport::fail_one(
+            KIND_ROLLBACK_ANCHOR,
+            json!({ "manifest_checked": manifest_checked }),
+            "backup signing key must not be empty",
+        );
+    }
+    if anchor_json.len() > 64 * 1024
+        || anchor_json.iter().find(|b| !b.is_ascii_whitespace()) != Some(&b'{')
+    {
+        return VerifyReport::fail_one(
+            KIND_ROLLBACK_ANCHOR,
+            json!({ "manifest_checked": manifest_checked }),
+            RollbackError::InvalidAnchor.to_string(),
+        );
+    }
+
+    let mut de = serde_json::Deserializer::from_slice(anchor_json);
+    let anchor = match RollbackAnchorView::deserialize(&mut de) {
+        Ok(a) => a,
+        Err(_) => {
+            return VerifyReport::fail_one(
+                KIND_ROLLBACK_ANCHOR,
+                json!({ "manifest_checked": manifest_checked }),
+                RollbackError::InvalidAnchor.to_string(),
+            );
+        }
+    };
+    if de.end().is_err() {
+        return VerifyReport::fail_one(
+            KIND_ROLLBACK_ANCHOR,
+            json!({ "manifest_checked": manifest_checked }),
+            RollbackError::InvalidAnchor.to_string(),
+        );
+    }
+
+    let key = SecretBytes::new(manifest_key);
+
+    if let Some(manifest_raw) = manifest_json {
+        if manifest_raw.len() > 1 << 20 {
+            return VerifyReport::fail_one(
+                KIND_ROLLBACK_ANCHOR,
+                json!({ "manifest_checked": true }),
+                "manifest exceeds 1 MiB",
+            );
+        }
+        let manifest = match parse_manifest_json(manifest_raw) {
+            Ok(m) => m,
+            Err(_) => {
+                return VerifyReport::fail_one(
+                    KIND_ROLLBACK_ANCHOR,
+                    json!({ "manifest_checked": true }),
+                    RollbackError::InvalidManifest.to_string(),
+                );
+            }
+        };
+        if let Err(err) = verify_anchored_manifest(&manifest, anchor_json, &key) {
+            return VerifyReport::fail_one(
+                KIND_ROLLBACK_ANCHOR,
+                json!({ "manifest_checked": true }),
+                err.to_string(),
+            );
+        }
+        return VerifyReport::pass(
+            KIND_ROLLBACK_ANCHOR,
+            json!({
+                "version": anchor.version,
+                "backup_seq": anchor.backup_seq,
+                "created_at": anchor.created_at,
+                "schema_version": anchor.schema_version,
+                "backup_sha256": anchor.backup_sha256,
+                "auth": "verified",
+                "manifest_checked": true,
+                "manifest_backup_seq": manifest.backup_seq,
+            }),
+        );
+    }
+
+    if anchor.version != 1
+        || anchor.backup_seq <= 0
+        || anchor.schema_version < 0
+        || anchor.backup_sha256.trim().is_empty()
+        || anchor.backup_sha256.trim() != anchor.backup_sha256
+    {
+        return VerifyReport::fail_one(
+            KIND_ROLLBACK_ANCHOR,
+            json!({ "manifest_checked": false }),
+            RollbackError::InvalidAnchor.to_string(),
+        );
+    }
+
+    let mut synthetic = BackupManifest {
+        format: MANIFEST_FORMAT,
+        created_at: anchor.created_at.clone(),
+        schema_version: anchor.schema_version,
+        sha256: anchor.backup_sha256.clone(),
+        backup_seq: anchor.backup_seq,
+        ..Default::default()
+    };
+    if sign_manifest_v2(&mut synthetic, &key).is_err()
+        || verify_anchored_manifest(&synthetic, anchor_json, &key).is_err()
+    {
+        return VerifyReport::fail_one(
+            KIND_ROLLBACK_ANCHOR,
+            json!({ "manifest_checked": false }),
+            RollbackError::InvalidAnchor.to_string(),
+        );
+    }
+
+    VerifyReport::pass(
+        KIND_ROLLBACK_ANCHOR,
+        json!({
+            "version": anchor.version,
+            "backup_seq": anchor.backup_seq,
+            "created_at": anchor.created_at,
+            "schema_version": anchor.schema_version,
+            "backup_sha256": anchor.backup_sha256,
+            "auth": "verified",
+            "manifest_checked": false,
+        }),
+    )
+}
+
 fn parse_pubkey_entry(entry: &str) -> Result<(Option<String>, Ed25519PublicKey), String> {
     let trimmed = entry.trim();
     if let Some((signer_id, hex_str)) = trimmed.split_once('=') {
@@ -454,6 +769,32 @@ fn parse_pubkey_entry(entry: &str) -> Result<(Option<String>, Ed25519PublicKey),
             .map_err(|err| format!("invalid Ed25519 public key: {err}"))?;
         Ok((None, pk))
     }
+}
+
+fn parse_trusted_pubkeys(
+    pubkeys_hex: &[String],
+) -> Result<Vec<(Option<String>, Ed25519PublicKey)>, String> {
+    if pubkeys_hex.is_empty() {
+        return Err("at least one Ed25519 public key is required".to_string());
+    }
+    let mut entries = Vec::with_capacity(pubkeys_hex.len());
+    let mut seen_keys = BTreeSet::new();
+    for raw in pubkeys_hex {
+        let (id, pk) = parse_pubkey_entry(raw)?;
+        if !seen_keys.insert(*pk.as_bytes()) {
+            return Err("duplicate Ed25519 public key in trusted signer set".to_string());
+        }
+        entries.push((id, pk));
+    }
+    Ok(entries)
+}
+
+fn checkpoint_chain_error_findings(err: &CheckpointChainError) -> Vec<String> {
+    let mut findings = vec![err.to_string()];
+    if let CheckpointChainError::AuditChainInvalid(inner) = err {
+        findings.extend(inner.iter().map(ToString::to_string));
+    }
+    findings
 }
 
 fn verify_single_checkpoint(
@@ -510,7 +851,7 @@ fn verify_single_checkpoint(
                 err.to_string(),
             );
         }
-        if let Err(err) = validate_checkpoint_payload(&candidate.payload) {
+        if let Err(err) = validate_payload_invariants(&candidate.payload) {
             return VerifyReport::fail_one(
                 KIND_CHECKPOINT,
                 json!({
@@ -518,7 +859,7 @@ fn verify_single_checkpoint(
                     "signer_id": candidate.signer_id,
                     "rollback_checked": false,
                 }),
-                err,
+                err.to_string(),
             );
         }
     }
@@ -587,7 +928,7 @@ fn verify_multikey_single_checkpoint(
                 err.to_string(),
             );
         }
-        if let Err(err) = validate_checkpoint_payload(&candidate.payload) {
+        if let Err(err) = validate_payload_invariants(&candidate.payload) {
             return VerifyReport::fail_one(
                 KIND_CHECKPOINT,
                 json!({
@@ -595,7 +936,7 @@ fn verify_multikey_single_checkpoint(
                     "signer_id": candidate.signer_id,
                     "rollback_checked": false,
                 }),
-                err,
+                err.to_string(),
             );
         }
     }
@@ -688,7 +1029,7 @@ fn verify_quorum(
     };
 
     if !rollback_checked {
-        if let Err(err) = validate_checkpoint_payload(&candidate.payload) {
+        if let Err(err) = validate_payload_invariants(&candidate.payload) {
             return VerifyReport::fail_one(
                 KIND_CHECKPOINT,
                 json!({
@@ -697,7 +1038,7 @@ fn verify_quorum(
                     "total_trusted": verification.total_trusted,
                     "rollback_checked": false,
                 }),
-                err,
+                err.to_string(),
             );
         }
     }
@@ -748,22 +1089,10 @@ pub fn verify_checkpoint_bytes(
         );
     }
 
-    let mut entries = Vec::with_capacity(pubkeys_hex.len());
-    let mut seen_keys = BTreeSet::new();
-    for raw in pubkeys_hex {
-        let (id, pk) = match parse_pubkey_entry(raw) {
-            Ok(pair) => pair,
-            Err(err) => return VerifyReport::fail_one(KIND_CHECKPOINT, json!({}), err),
-        };
-        if !seen_keys.insert(*pk.as_bytes()) {
-            return VerifyReport::fail_one(
-                KIND_CHECKPOINT,
-                json!({}),
-                "duplicate Ed25519 public key in trusted signer set",
-            );
-        }
-        entries.push((id, pk));
-    }
+    let entries = match parse_trusted_pubkeys(pubkeys_hex) {
+        Ok(entries) => entries,
+        Err(err) => return VerifyReport::fail_one(KIND_CHECKPOINT, json!({}), err),
+    };
 
     if entries.len() == 1 && threshold == 1 {
         if let Ok(single) = serde_json::from_slice::<SignedCheckpoint>(checkpoint_json) {
@@ -802,12 +1131,254 @@ pub fn verify_checkpoint_bytes(
     )
 }
 
+/// Verifies a single-signer [`SignedCheckpoint`] cryptographically FIRST and
+/// then cross-checks its payload against a live audit event chain and live
+/// `ledger_seq` (`CPS-013 §6.4(4)`).
+pub fn verify_checkpoint_against_audit_chain_bytes(
+    checkpoint_json: &[u8],
+    pubkeys_hex: &[String],
+    events_json: &[u8],
+    expected_head: Option<(i64, &str)>,
+    live_ledger_seq: i64,
+) -> VerifyReport {
+    let entries = match parse_trusted_pubkeys(pubkeys_hex) {
+        Ok(entries) => entries,
+        Err(err) => return VerifyReport::fail_one(KIND_CHECKPOINT, json!({}), err),
+    };
+    let checkpoint: SignedCheckpoint = match serde_json::from_slice(checkpoint_json) {
+        Ok(c) => c,
+        Err(err) => {
+            return VerifyReport::fail_one(
+                KIND_CHECKPOINT,
+                json!({ "audit_chain_checked": false }),
+                format!("invalid checkpoint JSON: {err}"),
+            );
+        }
+    };
+    let events: Vec<AuditEventRecord> = match serde_json::from_slice(events_json) {
+        Ok(e) => e,
+        Err(err) => {
+            return VerifyReport::fail_one(
+                KIND_CHECKPOINT,
+                json!({ "audit_chain_checked": false }),
+                format!("invalid audit events JSON: {err}"),
+            );
+        }
+    };
+
+    let (mode, res) = if entries.len() == 1 {
+        let (ref explicit_id, pk) = entries[0];
+        let verifier = match explicit_id {
+            Some(id) => match Ed25519CheckpointVerifier::with_signer_id(pk, id) {
+                Ok(v) => v,
+                Err(err) => {
+                    return VerifyReport::fail_one(KIND_CHECKPOINT, json!({}), err.to_string());
+                }
+            },
+            None => Ed25519CheckpointVerifier::any_signer_id(pk),
+        };
+        (
+            "single",
+            verify_checkpoint_against_audit_chain(
+                &checkpoint,
+                &verifier,
+                &events,
+                expected_head,
+                live_ledger_seq,
+            ),
+        )
+    } else {
+        let mut keyring = MultiKeyCheckpointVerifier::new();
+        for (explicit_id, pk) in &entries {
+            let id = explicit_id.clone().unwrap_or_else(|| pk.to_hex());
+            if let Err(err) = keyring.try_insert(id, *pk) {
+                return VerifyReport::fail_one(KIND_CHECKPOINT, json!({}), err.to_string());
+            }
+        }
+        (
+            "multi-key-single",
+            verify_checkpoint_against_audit_chain(
+                &checkpoint,
+                &keyring,
+                &events,
+                expected_head,
+                live_ledger_seq,
+            ),
+        )
+    };
+
+    match res {
+        Ok(audit_report) => VerifyReport::pass(
+            KIND_CHECKPOINT,
+            json!({
+                "mode": mode,
+                "signer_id": checkpoint.signer_id,
+                "network_id": checkpoint.payload.network_id,
+                "audit_seq": checkpoint.payload.audit_seq,
+                "audit_hash": checkpoint.payload.audit_hash,
+                "ledger_seq": checkpoint.payload.ledger_seq,
+                "backup_seq": checkpoint.payload.backup_seq,
+                "audit_chain_checked": true,
+                "live_ledger_seq": live_ledger_seq,
+                "events_checked": audit_report.events_checked,
+                "chain_last_seq": audit_report.last_seq,
+                "chain_last_hash": audit_report.last_hash,
+            }),
+        ),
+        Err(err) => VerifyReport::fail(
+            KIND_CHECKPOINT,
+            json!({
+                "mode": mode,
+                "signer_id": checkpoint.signer_id,
+                "network_id": checkpoint.payload.network_id,
+                "audit_seq": checkpoint.payload.audit_seq,
+                "ledger_seq": checkpoint.payload.ledger_seq,
+                "backup_seq": checkpoint.payload.backup_seq,
+                "audit_chain_checked": true,
+                "live_ledger_seq": live_ledger_seq,
+            }),
+            checkpoint_chain_error_findings(&err),
+        ),
+    }
+}
+
+/// Verifies an M-of-N threshold [`QuorumCheckpoint`] cryptographically FIRST
+/// and then cross-checks its payload against a live audit event chain and live
+/// `ledger_seq` (`CPS-013 §6.4(4)`).
+pub fn verify_quorum_checkpoint_against_audit_chain_bytes(
+    checkpoint_json: &[u8],
+    pubkeys_hex: &[String],
+    threshold: usize,
+    events_json: &[u8],
+    expected_head: Option<(i64, &str)>,
+    live_ledger_seq: i64,
+) -> VerifyReport {
+    let entries = match parse_trusted_pubkeys(pubkeys_hex) {
+        Ok(entries) => entries,
+        Err(err) => return VerifyReport::fail_one(KIND_CHECKPOINT, json!({}), err),
+    };
+    if threshold == 0 || threshold > entries.len() {
+        return VerifyReport::fail_one(
+            KIND_CHECKPOINT,
+            json!({ "mode": "quorum", "threshold": threshold, "total_trusted": entries.len() }),
+            format!(
+                "invalid quorum threshold {threshold} for {} trusted signers",
+                entries.len()
+            ),
+        );
+    }
+
+    let trusted: Vec<(String, Ed25519PublicKey)> = entries
+        .iter()
+        .map(|(explicit_id, pk)| {
+            let id = explicit_id.clone().unwrap_or_else(|| pk.to_hex());
+            (id, *pk)
+        })
+        .collect();
+    let quorum = match Ed25519QuorumVerifier::new(trusted, threshold) {
+        Ok(q) => q,
+        Err(err) => {
+            return VerifyReport::fail_one(
+                KIND_CHECKPOINT,
+                json!({ "mode": "quorum", "threshold": threshold }),
+                err.to_string(),
+            );
+        }
+    };
+
+    let checkpoint: QuorumCheckpoint = match serde_json::from_slice(checkpoint_json) {
+        Ok(c) => c,
+        Err(err) => {
+            return VerifyReport::fail_one(
+                KIND_CHECKPOINT,
+                json!({ "mode": "quorum", "threshold": threshold, "audit_chain_checked": false }),
+                format!("invalid quorum checkpoint JSON: {err}"),
+            );
+        }
+    };
+    let events: Vec<AuditEventRecord> = match serde_json::from_slice(events_json) {
+        Ok(e) => e,
+        Err(err) => {
+            return VerifyReport::fail_one(
+                KIND_CHECKPOINT,
+                json!({ "mode": "quorum", "threshold": threshold, "audit_chain_checked": false }),
+                format!("invalid audit events JSON: {err}"),
+            );
+        }
+    };
+
+    match verify_quorum_checkpoint_against_audit_chain(
+        &checkpoint,
+        &quorum,
+        &events,
+        expected_head,
+        live_ledger_seq,
+    ) {
+        Ok((verification, audit_report)) => VerifyReport::pass(
+            KIND_CHECKPOINT,
+            json!({
+                "mode": "quorum",
+                "verified_signers": verification.verified_signers,
+                "threshold": verification.threshold,
+                "total_trusted": verification.total_trusted,
+                "network_id": checkpoint.payload.network_id,
+                "audit_seq": checkpoint.payload.audit_seq,
+                "audit_hash": checkpoint.payload.audit_hash,
+                "ledger_seq": checkpoint.payload.ledger_seq,
+                "backup_seq": checkpoint.payload.backup_seq,
+                "audit_chain_checked": true,
+                "live_ledger_seq": live_ledger_seq,
+                "events_checked": audit_report.events_checked,
+                "chain_last_seq": audit_report.last_seq,
+                "chain_last_hash": audit_report.last_hash,
+            }),
+        ),
+        Err(err) => VerifyReport::fail(
+            KIND_CHECKPOINT,
+            json!({
+                "mode": "quorum",
+                "threshold": threshold,
+                "total_trusted": entries.len(),
+                "network_id": checkpoint.payload.network_id,
+                "audit_seq": checkpoint.payload.audit_seq,
+                "ledger_seq": checkpoint.payload.ledger_seq,
+                "backup_seq": checkpoint.payload.backup_seq,
+                "audit_chain_checked": true,
+                "live_ledger_seq": live_ledger_seq,
+            }),
+            checkpoint_chain_error_findings(&err),
+        ),
+    }
+}
+
 /// Verifies an ordered JSON array of [`AuditEventRecord`] entries against the
 /// CPS-013 hash-chain specification and optional recorded `audit_heads` state.
 pub fn verify_audit_chain_bytes(
     events_json: &[u8],
     expected_head_seq: Option<i64>,
     expected_head_hash: Option<&str>,
+) -> VerifyReport {
+    let expected_head = match (expected_head_seq, expected_head_hash) {
+        (Some(seq), Some(hash)) => Some((seq, hash)),
+        (None, None) => None,
+        _ => {
+            return VerifyReport::fail_one(
+                KIND_AUDIT_CHAIN,
+                json!({}),
+                "expected_head_seq and expected_head_hash must both be provided or both omitted",
+            );
+        }
+    };
+    verify_audit_chain_bytes_with_options(events_json, expected_head, AuditVerifyOptions::default())
+}
+
+/// Verifies an ordered JSON array of [`AuditEventRecord`] entries with explicit
+/// [`AuditVerifyOptions`] (supporting SA-13 pre-migration-0002 legacy
+/// verification when `options.legacy_audit_without_head` is `true`).
+pub fn verify_audit_chain_bytes_with_options(
+    events_json: &[u8],
+    expected_head: Option<(i64, &str)>,
+    options: AuditVerifyOptions,
 ) -> VerifyReport {
     let events: Vec<AuditEventRecord> = match serde_json::from_slice(events_json) {
         Ok(e) => e,
@@ -820,23 +1391,12 @@ pub fn verify_audit_chain_bytes(
         }
     };
 
-    let expected_head = match (expected_head_seq, expected_head_hash) {
-        (Some(seq), Some(hash)) => Some((seq, hash)),
-        (None, None) => None,
-        _ => {
-            return VerifyReport::fail_one(
-                KIND_AUDIT_CHAIN,
-                json!({}),
-                "expected_head_seq and expected_head_hash must both be provided or both omitted",
-            );
-        }
-    };
-
-    let report = verify_audit_chain(&events, expected_head);
+    let report = verify_audit_chain_with_options(&events, expected_head, options);
     let details = json!({
         "events_checked": report.events_checked,
         "last_seq": report.last_seq,
         "last_hash": report.last_hash,
+        "legacy_audit_without_head": options.legacy_audit_without_head,
     });
 
     if report.is_valid() {

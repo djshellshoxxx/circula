@@ -30,13 +30,19 @@ pub use capacity::{
     ReservationRow,
 };
 pub use ledger::{
-    AcceptTransferRequest, AcceptanceGuards, Account, Entry, LedgerConfig, LedgerError,
-    LedgerFinding, LedgerKernel, LedgerVerificationReport, PostingCreditCheck,
-    ProposeTransferRequest, ReverseTransferRequest, Transaction,
+    AcceptTransferRequest, AcceptanceGuards, Account, Entry, ExitTransferRequest, LedgerConfig,
+    LedgerError, LedgerFinding, LedgerKernel, LedgerVerificationReport, PostingCreditCheck,
+    ProposalGuards, ProposeTransferRequest, ReverseTransferRequest, Transaction,
+    DEFAULT_MAX_OPEN_PROPOSALS_PER_MEMBER, DEFAULT_MAX_OPEN_REQUESTS_PER_PAIR,
 };
 pub use money::{
     add_bounded, add_checked, format_amount, parse_amount, sum_saturating, MoneyError, MAX_BALANCE,
     MAX_DECIMALS, MAX_POLICY_AMOUNT,
+};
+pub use snapshot::{
+    verify_snapshot, AccountRow, CreditCheckRow, CreditCoverage, CreditEvidence, CreditProblem,
+    CreditWitness, EntryRow, LedgerSnapshot, LimitOverride, PolicyRow, SnapshotError,
+    SnapshotFinding, SnapshotReport, SnapshotTable, TransactionRow,
 };
 pub use state::{
     account_state_for, check_member_transition, next_dispute_status, next_tx_status, AccountState,

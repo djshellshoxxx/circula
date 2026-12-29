@@ -57,8 +57,9 @@ pub use error::{
 };
 pub use paging::{collect_all, pages, Pages};
 pub use request::{
-    parse_api_response, validate_path_segment, ApiResult, HttpMethod, HttpRequest, HttpResponse,
-    RequestBuilder, API_V1_PREFIX, MAX_PAGE_LIMIT, MAX_REQUEST_BODY_BYTES,
+    parse_api_response, parse_empty_response, validate_path_segment, ApiResult, HttpMethod,
+    HttpRequest, HttpResponse, RequestBuilder, API_V1_PREFIX, MAX_PAGE_LIMIT,
+    MAX_REQUEST_BODY_BYTES,
 };
 pub use retry::RetryPolicy;
 pub use transport::{

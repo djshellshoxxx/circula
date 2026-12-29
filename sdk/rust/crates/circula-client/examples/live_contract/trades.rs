@@ -23,6 +23,7 @@ pub(super) fn exercise(
                 kind: Some(ListingKind::Offer),
                 query: Some("Bicycle"),
                 member_id: Some(&bob_id),
+                ..Default::default()
             },
             None,
             None,

@@ -5,6 +5,7 @@ use core::fmt;
 
 use serde::de::DeserializeOwned;
 use serde::Serialize;
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 use crate::error::{ClientError, ProblemDetails, WireFormatError, PROBLEM_CONTENT_TYPE};
 use crate::types::{BearerToken, IdempotencyKey, NetworkId, StrongEtag};
@@ -80,7 +81,9 @@ impl fmt::Display for HttpMethod {
 /// Transport-agnostic HTTP request built by [`RequestBuilder`].
 ///
 /// [`fmt::Debug`] omits the request target, headers and body to protect credentials
-/// and private case data (`SEC-020`).
+/// and private case data (`SEC-020`). On drop, `target`, all header values, and
+/// `body` are zeroized so in-flight bearer tokens, session/CSRF headers, and
+/// invitation paths are scrubbed from memory.
 #[derive(Clone, PartialEq, Eq)]
 pub struct HttpRequest {
     /// HTTP method.
@@ -99,6 +102,18 @@ impl HttpRequest {
         find_header_ci(&self.headers, name)
     }
 }
+
+impl Drop for HttpRequest {
+    fn drop(&mut self) {
+        self.target.zeroize();
+        for (_, value) in &mut self.headers {
+            value.zeroize();
+        }
+        self.body.zeroize();
+    }
+}
+
+impl ZeroizeOnDrop for HttpRequest {}
 
 impl fmt::Debug for HttpRequest {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -147,6 +162,21 @@ impl HttpResponse {
         self.header("x-request-id")
     }
 
+    /// Returns the `Location` response header value, if present (`API-048`, `API-056`).
+    pub fn location(&self) -> Option<&str> {
+        self.header("location")
+    }
+
+    /// Returns the RFC 9745 `Deprecation` response header value, if present (`API-076`).
+    pub fn deprecation(&self) -> Option<&str> {
+        self.header("deprecation")
+    }
+
+    /// Returns the RFC 8594 `Sunset` response header value, if present (`API-076`).
+    pub fn sunset(&self) -> Option<&str> {
+        self.header("sunset")
+    }
+
     /// Reports whether the server signaled an in-memory idempotency replay via
     /// `Idempotent-Replayed: true` (CPS-017 §2.3).
     pub fn idempotent_replayed(&self) -> bool {
@@ -161,6 +191,13 @@ impl HttpResponse {
             media_type.eq_ignore_ascii_case(PROBLEM_CONTENT_TYPE)
         })
     }
+
+    pub(crate) fn trimmed_header(&self, name: &str) -> Option<String> {
+        self.header(name)
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .map(str::to_owned)
+    }
 }
 
 /// Successful decoded API response accompanied by CPS-017 response metadata.
@@ -174,6 +211,12 @@ pub struct ApiResult<T> {
     pub idempotent_replayed: bool,
     /// Correlation identifier echoed in `X-Request-Id`, if present.
     pub request_id: Option<String>,
+    /// Resource URL returned in `Location` (e.g. HTTP 201/202, `API-048`/`API-056`).
+    pub location: Option<String>,
+    /// RFC 9745 `Deprecation` header value when an operation is deprecated (`API-076`).
+    pub deprecation: Option<String>,
+    /// RFC 8594 `Sunset` header value indicating scheduled removal time (`API-076`).
+    pub sunset: Option<String>,
 }
 
 /// Builder enforcing CPS-017 path, header, query, body, and idempotency invariants.
@@ -186,6 +229,21 @@ pub struct RequestBuilder {
     body: Option<Vec<u8>>,
     require_idempotency_key: bool,
 }
+
+impl Drop for RequestBuilder {
+    fn drop(&mut self) {
+        self.path.zeroize();
+        for (_, value) in &mut self.query {
+            value.zeroize();
+        }
+        for (_, value) in &mut self.headers {
+            value.zeroize();
+        }
+        self.body.zeroize();
+    }
+}
+
+impl ZeroizeOnDrop for RequestBuilder {}
 
 impl fmt::Debug for RequestBuilder {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -281,7 +339,7 @@ impl RequestBuilder {
 
     /// Sets `Authorization: Bearer <token>`.
     pub fn bearer_token(mut self, token: &BearerToken) -> Self {
-        let header_val = format!("Bearer {}", token.expose_secret());
+        let header_val = Zeroizing::new(format!("Bearer {}", token.expose_secret()));
         self.set_header_unchecked("Authorization", &header_val);
         self
     }
@@ -308,8 +366,9 @@ impl RequestBuilder {
     /// CPS-017 `Content-Type` header (`application/merge-patch+json; charset=utf-8` for `PATCH`,
     /// `application/json; charset=utf-8` otherwise).
     pub fn json_body<T: Serialize>(mut self, payload: &T) -> Result<Self, ClientError> {
-        let bytes =
-            serde_json::to_vec(payload).map_err(|e| ClientError::Serialization(e.to_string()))?;
+        let mut bytes = Zeroizing::new(
+            serde_json::to_vec(payload).map_err(|e| ClientError::Serialization(e.to_string()))?,
+        );
         if bytes.len() > MAX_REQUEST_BODY_BYTES {
             return Err(ClientError::WireFormat(
                 WireFormatError::InvalidHeaderValue("request body exceeds 64 KiB CPS-017 limit"),
@@ -320,7 +379,10 @@ impl RequestBuilder {
             _ => "application/json; charset=utf-8",
         };
         self.set_header_unchecked("Content-Type", content_type);
-        self.body = Some(bytes);
+        if let Some(prev) = self.body.as_mut() {
+            prev.zeroize();
+        }
+        self.body = Some(std::mem::take(&mut *bytes));
         Ok(self)
     }
 
@@ -340,7 +402,7 @@ impl RequestBuilder {
                 .push(("Accept".to_owned(), "application/json".to_owned()));
         }
         let target = if self.query.is_empty() {
-            self.path
+            std::mem::take(&mut self.path)
         } else {
             let mut full = String::with_capacity(self.path.len() + 32);
             full.push_str(&self.path);
@@ -358,8 +420,8 @@ impl RequestBuilder {
         Ok(HttpRequest {
             method: self.method,
             target,
-            headers: self.headers,
-            body: self.body,
+            headers: std::mem::take(&mut self.headers),
+            body: self.body.take(),
         })
     }
 
@@ -369,7 +431,7 @@ impl RequestBuilder {
             .iter_mut()
             .find(|(k, _)| k.eq_ignore_ascii_case(name))
         {
-            existing.clear();
+            existing.zeroize();
             existing.push_str(value);
         } else {
             self.headers.push((name.to_owned(), value.to_owned()));
@@ -413,6 +475,9 @@ pub fn parse_api_response<T: DeserializeOwned>(
     let request_id = resp.request_id().map(str::to_owned);
     let idempotent_replayed = resp.idempotent_replayed();
     let etag = resp.etag().and_then(|raw| StrongEtag::new(raw.trim()).ok());
+    let location = resp.trimmed_header("location");
+    let deprecation = resp.trimmed_header("deprecation");
+    let sunset = resp.trimmed_header("sunset");
 
     if (200..=299).contains(&resp.status) {
         let data = serde_json::from_slice::<T>(&resp.body).map_err(|e| {
@@ -423,6 +488,9 @@ pub fn parse_api_response<T: DeserializeOwned>(
             etag,
             idempotent_replayed,
             request_id,
+            location,
+            deprecation,
+            sunset,
         });
     }
 
@@ -442,6 +510,29 @@ pub fn parse_api_response<T: DeserializeOwned>(
         status: resp.status,
         body_preview: preview,
         request_id,
+    })
+}
+
+/// Parses an empty HTTP `204 No Content` [`HttpResponse`] into [`ApiResult<()>`],
+/// preserving CPS-017 response headers (`ETag`, `X-Request-Id`, `Idempotent-Replayed`,
+/// `Location`, `Deprecation`, `Sunset`) and decoding non-2xx errors via [`parse_api_response`].
+pub fn parse_empty_response(resp: HttpResponse) -> Result<ApiResult<()>, ClientError> {
+    if !(200..300).contains(&resp.status) {
+        return parse_api_response(resp);
+    }
+    if resp.status != 204 || !resp.body.is_empty() {
+        return Err(ClientError::InvalidResponse(
+            "expected empty HTTP 204".into(),
+        ));
+    }
+    Ok(ApiResult {
+        data: (),
+        etag: resp.etag().and_then(|raw| StrongEtag::new(raw.trim()).ok()),
+        idempotent_replayed: resp.idempotent_replayed(),
+        request_id: resp.request_id().map(str::to_owned),
+        location: resp.trimmed_header("location"),
+        deprecation: resp.trimmed_header("deprecation"),
+        sunset: resp.trimmed_header("sunset"),
     })
 }
 

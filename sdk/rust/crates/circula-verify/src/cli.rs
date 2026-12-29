@@ -11,15 +11,21 @@ use circula_crypto::secret::SecretBytes;
 
 const MAX_KEY_FILE_BYTES: u64 = 64 * 1024;
 const MAX_JSON_FILE_BYTES: u64 = 16 * 1024 * 1024;
+const MAX_SNAPSHOT_FILE_BYTES: u64 = 64 * 1024 * 1024;
 const MAX_BACKUP_FILE_BYTES: u64 = 512 * 1024 * 1024;
 const MAX_EXPORT_BYTES: u64 = 256 * 1024 * 1024;
 const MAX_EXPORT_FILES: usize = 64;
 
+use circula_crypto::audit::AuditVerifyOptions;
+use circula_crypto::checkpoint::{QuorumCheckpoint, SignedCheckpoint};
+
 use crate::report::VerifyReport;
 use crate::{
-    verify_anchor_bytes, verify_anchored_backup_reader, verify_audit_chain_bytes,
-    verify_backup_reader, verify_checkpoint_bytes, verify_export_files, verify_manifest_bytes,
-    verify_signed_backup_reader,
+    verify_anchor_against_chains_bytes, verify_anchor_bytes, verify_anchored_backup_reader,
+    verify_audit_chain_bytes_with_options, verify_backup_reader,
+    verify_checkpoint_against_audit_chain_bytes, verify_checkpoint_bytes, verify_export_files,
+    verify_manifest_bytes, verify_quorum_checkpoint_against_audit_chain_bytes,
+    verify_rollback_anchor_bytes, verify_signed_backup_reader, verify_snapshot_bytes,
 };
 
 /// Source of optional or required secret key material.
@@ -65,12 +71,23 @@ pub enum Command {
         /// Optional independently retained signed rollback anchor.
         rollback_anchor: Option<PathBuf>,
     },
-    /// Verify an audit-anchor JSON file.
+    /// Verify an audit-anchor JSON file and optionally cross-check against live audit chains.
     VerifyAnchor {
         /// Path to the audit-anchor JSON file.
         file: PathBuf,
         /// Optional HMAC key source.
         key: Option<KeySource>,
+        /// Optional JSON file mapping scope/network IDs (or `"platform"`) to audit event arrays.
+        chains: Option<PathBuf>,
+    },
+    /// Verify a standalone signed backup rollback anchor v1, optionally against a v2 manifest.
+    VerifyRollbackAnchor {
+        /// Path to the rollback anchor JSON file.
+        file: PathBuf,
+        /// Required backup manifest signing key source.
+        key: KeySource,
+        /// Optional candidate v2 manifest JSON file to compare for rollback/equivocation.
+        manifest: Option<PathBuf>,
     },
     /// Verify a single-signer or M-of-N quorum checkpoint JSON file.
     VerifyCheckpoint {
@@ -82,6 +99,14 @@ pub enum Command {
         threshold: usize,
         /// Optional path to a previous checkpoint JSON file for rollback/equivocation checks.
         prev: Option<PathBuf>,
+        /// Optional path to an audit event chain JSON array for CPS-013 §6.4(4) cross-checks.
+        audit_chain: Option<PathBuf>,
+        /// Live ledger sequence number paired with `audit_chain`.
+        ledger_seq: Option<i64>,
+        /// Optional expected `audit_heads` sequence paired with `audit_chain`.
+        expected_head_seq: Option<i64>,
+        /// Optional expected `audit_heads` hash paired with `audit_chain`.
+        expected_head_hash: Option<String>,
     },
     /// Verify an unpacked export package directory.
     VerifyExport {
@@ -96,6 +121,13 @@ pub enum Command {
         head_seq: Option<i64>,
         /// Optional expected `audit_heads` hash.
         head_hash: Option<String>,
+        /// Opt-in SA-13 legacy mode for pre-migration-0002 databases lacking `audit_heads`.
+        legacy_without_head: bool,
+    },
+    /// Verify an offline single-network ledger snapshot JSON file (CPS-002 §9.1 checks 1–5).
+    VerifySnapshot {
+        /// Path to the snapshot JSON file.
+        file: PathBuf,
     },
 }
 
@@ -103,10 +135,12 @@ pub enum Command {
 pub const USAGE: &str = "\
 Usage:
   circula-verify verify-manifest --file <path> [--key-file <path> | --key-env <VAR>] [--expect-sha256 <hex>]
-  circula-verify verify-backup --file <path> (--key-file <path> | --key-env <VAR>) [--manifest <path> --manifest-key-file <path> [--rollback-anchor <path>]]
-  circula-verify verify-anchor --file <path> [--key-file <path> | --key-env <VAR>]
-  circula-verify verify-checkpoint --file <path> --pubkey <hex> [--pubkey <hex> ...] [--threshold <N>] [--prev <path>]
-  circula-verify verify-audit-chain --file <path> [--head-seq <N>] [--head-hash <hex>]
+  circula-verify verify-backup --file <path> (--key-file <path> | --key-env <VAR>) [--manifest <path> (--manifest-key-file <path> | --manifest-key-env <VAR>) [--rollback-anchor <path>]]
+  circula-verify verify-anchor --file <path> [--key-file <path> | --key-env <VAR>] [--chains <json-file>]
+  circula-verify verify-rollback-anchor --file <anchor.json> (--key-file <path> | --key-env <VAR>) [--manifest <manifest.json>]
+  circula-verify verify-checkpoint --file <path> --pubkey <hex> [--pubkey <hex> ...] [--threshold <N>] [--prev <path>] [--audit-chain <events.json> --ledger-seq <N> [--expected-head-seq <N> --expected-head-hash <hex>]]
+  circula-verify verify-audit-chain --file <path> ([--head-seq <N> --head-hash <hex>] | [--legacy-without-head])
+  circula-verify verify-snapshot --file <path>
   circula-verify verify-export --dir <unpacked export directory>
   circula-verify --help | -h
 
@@ -137,8 +171,10 @@ where
         "verify-manifest" => parse_verify_manifest(rest),
         "verify-backup" => parse_verify_backup(rest),
         "verify-anchor" => parse_verify_anchor(rest),
+        "verify-rollback-anchor" => parse_verify_rollback_anchor(rest),
         "verify-checkpoint" => parse_verify_checkpoint(rest),
         "verify-audit-chain" => parse_verify_audit_chain(rest),
+        "verify-snapshot" => parse_verify_snapshot(rest),
         "verify-export" => parse_verify_export(rest),
         other => Err(format!(
             "unknown subcommand '{other}'; run with --help for usage"
@@ -156,6 +192,14 @@ fn next_value(args: &[String], idx: &mut usize, flag: &str) -> Result<String, St
 fn set_key_source(slot: &mut Option<KeySource>, source: KeySource) -> Result<(), String> {
     if slot.is_some() {
         return Err("specify only one of --key-file or --key-env".to_string());
+    }
+    *slot = Some(source);
+    Ok(())
+}
+
+fn set_manifest_key_source(slot: &mut Option<KeySource>, source: KeySource) -> Result<(), String> {
+    if slot.is_some() {
+        return Err("specify only one of --manifest-key-file or --manifest-key-env".to_string());
     }
     *slot = Some(source);
     Ok(())
@@ -240,11 +284,11 @@ fn parse_verify_backup(args: &[String]) -> Result<Command, String> {
             }
             "--manifest-key-file" => {
                 let v = next_value(args, &mut i, "--manifest-key-file")?;
-                set_once(
-                    &mut manifest_key,
-                    KeySource::File(PathBuf::from(v)),
-                    "--manifest-key-file",
-                )?;
+                set_manifest_key_source(&mut manifest_key, KeySource::File(PathBuf::from(v)))?;
+            }
+            "--manifest-key-env" => {
+                let v = next_value(args, &mut i, "--manifest-key-env")?;
+                set_manifest_key_source(&mut manifest_key, KeySource::Env(v))?;
             }
             other => return Err(format!("unknown flag '{other}' for verify-backup")),
         }
@@ -263,13 +307,17 @@ fn parse_verify_backup(args: &[String]) -> Result<Command, String> {
             manifest_key,
             rollback_anchor,
         }),
-        _ => Err("verify-backup requires --manifest and --manifest-key-file together".into()),
+        _ => Err(
+            "verify-backup requires --manifest and (--manifest-key-file or --manifest-key-env) together"
+                .into(),
+        ),
     }
 }
 
 fn parse_verify_anchor(args: &[String]) -> Result<Command, String> {
     let mut file: Option<PathBuf> = None;
     let mut key: Option<KeySource> = None;
+    let mut chains: Option<PathBuf> = None;
     let mut i = 0;
 
     while i < args.len() {
@@ -287,13 +335,58 @@ fn parse_verify_anchor(args: &[String]) -> Result<Command, String> {
                 let v = next_value(args, &mut i, "--key-env")?;
                 set_key_source(&mut key, KeySource::Env(v))?;
             }
+            "--chains" => {
+                let v = next_value(args, &mut i, "--chains")?;
+                set_once(&mut chains, PathBuf::from(v), "--chains")?;
+            }
             other => return Err(format!("unknown flag '{other}' for verify-anchor")),
         }
         i += 1;
     }
 
     let file = file.ok_or_else(|| "verify-anchor requires --file <path>".to_string())?;
-    Ok(Command::VerifyAnchor { file, key })
+    Ok(Command::VerifyAnchor { file, key, chains })
+}
+
+fn parse_verify_rollback_anchor(args: &[String]) -> Result<Command, String> {
+    let mut file: Option<PathBuf> = None;
+    let mut key: Option<KeySource> = None;
+    let mut manifest: Option<PathBuf> = None;
+    let mut i = 0;
+
+    while i < args.len() {
+        match args[i].as_str() {
+            "--help" | "-h" => return Ok(Command::Help),
+            "--file" => {
+                let v = next_value(args, &mut i, "--file")?;
+                set_once(&mut file, PathBuf::from(v), "--file")?;
+            }
+            "--key-file" => {
+                let v = next_value(args, &mut i, "--key-file")?;
+                set_key_source(&mut key, KeySource::File(PathBuf::from(v)))?;
+            }
+            "--key-env" => {
+                let v = next_value(args, &mut i, "--key-env")?;
+                set_key_source(&mut key, KeySource::Env(v))?;
+            }
+            "--manifest" => {
+                let v = next_value(args, &mut i, "--manifest")?;
+                set_once(&mut manifest, PathBuf::from(v), "--manifest")?;
+            }
+            other => return Err(format!("unknown flag '{other}' for verify-rollback-anchor")),
+        }
+        i += 1;
+    }
+
+    let file = file.ok_or_else(|| "verify-rollback-anchor requires --file <path>".to_string())?;
+    let key = key.ok_or_else(|| {
+        "verify-rollback-anchor requires --key-file <path> or --key-env <VAR>".to_string()
+    })?;
+    Ok(Command::VerifyRollbackAnchor {
+        file,
+        key,
+        manifest,
+    })
 }
 
 fn parse_verify_checkpoint(args: &[String]) -> Result<Command, String> {
@@ -301,6 +394,10 @@ fn parse_verify_checkpoint(args: &[String]) -> Result<Command, String> {
     let mut pubkeys: Vec<String> = Vec::new();
     let mut threshold: Option<usize> = None;
     let mut prev: Option<PathBuf> = None;
+    let mut audit_chain: Option<PathBuf> = None;
+    let mut ledger_seq: Option<i64> = None;
+    let mut expected_head_seq: Option<i64> = None;
+    let mut expected_head_hash: Option<String> = None;
     let mut i = 0;
 
     while i < args.len() {
@@ -325,6 +422,28 @@ fn parse_verify_checkpoint(args: &[String]) -> Result<Command, String> {
                 let v = next_value(args, &mut i, "--prev")?;
                 set_once(&mut prev, PathBuf::from(v), "--prev")?;
             }
+            "--audit-chain" => {
+                let v = next_value(args, &mut i, "--audit-chain")?;
+                set_once(&mut audit_chain, PathBuf::from(v), "--audit-chain")?;
+            }
+            "--ledger-seq" => {
+                let v = next_value(args, &mut i, "--ledger-seq")?;
+                let parsed = v
+                    .parse::<i64>()
+                    .map_err(|_| format!("invalid --ledger-seq value '{v}': expected integer"))?;
+                set_once(&mut ledger_seq, parsed, "--ledger-seq")?;
+            }
+            "--expected-head-seq" => {
+                let v = next_value(args, &mut i, "--expected-head-seq")?;
+                let parsed = v.parse::<i64>().map_err(|_| {
+                    format!("invalid --expected-head-seq value '{v}': expected integer")
+                })?;
+                set_once(&mut expected_head_seq, parsed, "--expected-head-seq")?;
+            }
+            "--expected-head-hash" => {
+                let v = next_value(args, &mut i, "--expected-head-hash")?;
+                set_once(&mut expected_head_hash, v, "--expected-head-hash")?;
+            }
             other => return Err(format!("unknown flag '{other}' for verify-checkpoint")),
         }
         i += 1;
@@ -338,11 +457,32 @@ fn parse_verify_checkpoint(args: &[String]) -> Result<Command, String> {
     if threshold == 0 {
         return Err("--threshold must be at least 1".to_string());
     }
+    if audit_chain.is_some() != ledger_seq.is_some() {
+        return Err(
+            "verify-checkpoint requires --audit-chain and --ledger-seq together".to_string(),
+        );
+    }
+    if expected_head_seq.is_some() != expected_head_hash.is_some() {
+        return Err(
+            "verify-checkpoint requires --expected-head-seq and --expected-head-hash together"
+                .to_string(),
+        );
+    }
+    if expected_head_seq.is_some() && audit_chain.is_none() {
+        return Err(
+            "verify-checkpoint --expected-head-seq/--expected-head-hash require --audit-chain"
+                .to_string(),
+        );
+    }
     Ok(Command::VerifyCheckpoint {
         file,
         pubkeys,
         threshold,
         prev,
+        audit_chain,
+        ledger_seq,
+        expected_head_seq,
+        expected_head_hash,
     })
 }
 
@@ -350,6 +490,7 @@ fn parse_verify_audit_chain(args: &[String]) -> Result<Command, String> {
     let mut file: Option<PathBuf> = None;
     let mut head_seq: Option<i64> = None;
     let mut head_hash: Option<String> = None;
+    let mut legacy_without_head = false;
     let mut i = 0;
 
     while i < args.len() {
@@ -370,6 +511,12 @@ fn parse_verify_audit_chain(args: &[String]) -> Result<Command, String> {
                 let v = next_value(args, &mut i, "--head-hash")?;
                 set_once(&mut head_hash, v, "--head-hash")?;
             }
+            "--legacy-without-head" => {
+                if legacy_without_head {
+                    return Err("duplicate flag --legacy-without-head".to_string());
+                }
+                legacy_without_head = true;
+            }
             other => return Err(format!("unknown flag '{other}' for verify-audit-chain")),
         }
         i += 1;
@@ -379,11 +526,38 @@ fn parse_verify_audit_chain(args: &[String]) -> Result<Command, String> {
     if head_seq.is_some() != head_hash.is_some() {
         return Err("verify-audit-chain requires --head-seq and --head-hash together".to_string());
     }
+    if legacy_without_head && head_seq.is_some() {
+        return Err(
+            "verify-audit-chain cannot combine --legacy-without-head with --head-seq/--head-hash"
+                .to_string(),
+        );
+    }
     Ok(Command::VerifyAuditChain {
         file,
         head_seq,
         head_hash,
+        legacy_without_head,
     })
+}
+
+fn parse_verify_snapshot(args: &[String]) -> Result<Command, String> {
+    let mut file: Option<PathBuf> = None;
+    let mut i = 0;
+
+    while i < args.len() {
+        match args[i].as_str() {
+            "--help" | "-h" => return Ok(Command::Help),
+            "--file" => {
+                let v = next_value(args, &mut i, "--file")?;
+                set_once(&mut file, PathBuf::from(v), "--file")?;
+            }
+            other => return Err(format!("unknown flag '{other}' for verify-snapshot")),
+        }
+        i += 1;
+    }
+
+    let file = file.ok_or_else(|| "verify-snapshot requires --file <path>".to_string())?;
+    Ok(Command::VerifySnapshot { file })
 }
 
 fn parse_verify_export(args: &[String]) -> Result<Command, String> {
@@ -533,9 +707,18 @@ pub fn load_secret(source: &KeySource) -> Result<SecretBytes, String> {
         KeySource::File(path) => {
             read_bounded_regular_file(path, MAX_KEY_FILE_BYTES, "key file", true)?
         }
-        KeySource::Env(var) => env::var(var)
-            .map(String::into_bytes)
-            .map_err(|_| format!("environment variable '{var}' is not set or not valid UTF-8"))?,
+        KeySource::Env(var) => {
+            let bytes = env::var(var).map(String::into_bytes).map_err(|_| {
+                format!("environment variable '{var}' is not set or not valid UTF-8")
+            })?;
+            if bytes.len() as u64 > MAX_KEY_FILE_BYTES {
+                drop(SecretBytes::from_vec(bytes));
+                return Err(format!(
+                    "environment variable '{var}' exceeds maximum size of {MAX_KEY_FILE_BYTES} bytes"
+                ));
+            }
+            bytes
+        }
     };
     let trimmed = trim_trailing_newlines(raw);
     Ok(SecretBytes::from_vec(trimmed))
@@ -611,14 +794,41 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
             let report = verify_backup_reader(reader, secret.expose_secret());
             Ok(Some(report))
         }
-        Command::VerifyAnchor { file, key } => {
+        Command::VerifyAnchor { file, key, chains } => {
             let bytes = read_input_file(&file, "anchor file", MAX_JSON_FILE_BYTES)?;
             let secret = match key {
                 Some(ref src) => Some(load_secret(src)?),
                 None => None,
             };
-            let report =
-                verify_anchor_bytes(&bytes, secret.as_ref().map(SecretBytes::expose_secret));
+            let report = if let Some(chains_path) = chains {
+                let chains_bytes =
+                    read_input_file(&chains_path, "audit chains file", MAX_JSON_FILE_BYTES)?;
+                verify_anchor_against_chains_bytes(
+                    &bytes,
+                    secret.as_ref().map(SecretBytes::expose_secret),
+                    &chains_bytes,
+                )
+            } else {
+                verify_anchor_bytes(&bytes, secret.as_ref().map(SecretBytes::expose_secret))
+            };
+            Ok(Some(report))
+        }
+        Command::VerifyRollbackAnchor {
+            file,
+            key,
+            manifest,
+        } => {
+            let anchor_bytes = read_input_file(&file, "rollback anchor", 64 * 1024)?;
+            let signing = load_secret(&key)?;
+            let manifest_bytes = match manifest {
+                Some(ref m_path) => Some(read_input_file(m_path, "manifest file", 1 << 20)?),
+                None => None,
+            };
+            let report = verify_rollback_anchor_bytes(
+                &anchor_bytes,
+                signing.expose_secret(),
+                manifest_bytes.as_deref(),
+            );
             Ok(Some(report))
         }
         Command::VerifyCheckpoint {
@@ -626,6 +836,10 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
             pubkeys,
             threshold,
             prev,
+            audit_chain,
+            ledger_seq,
+            expected_head_seq,
+            expected_head_hash,
         } => {
             let bytes = read_input_file(&file, "checkpoint file", MAX_JSON_FILE_BYTES)?;
             let prev_bytes = match prev {
@@ -636,6 +850,72 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
                 )?),
                 None => None,
             };
+
+            if let (Some(chain_path), Some(live_ledger_seq)) = (audit_chain, ledger_seq) {
+                let rollback_checked = if prev_bytes.is_some() {
+                    let prev_report =
+                        verify_checkpoint_bytes(&bytes, &pubkeys, threshold, prev_bytes.as_deref());
+                    if !prev_report.ok {
+                        return Ok(Some(prev_report));
+                    }
+                    true
+                } else {
+                    false
+                };
+
+                let events_bytes =
+                    read_input_file(&chain_path, "audit chain file", MAX_JSON_FILE_BYTES)?;
+                let expected_head = match (expected_head_seq, expected_head_hash.as_deref()) {
+                    (Some(seq), Some(hash)) => Some((seq, hash)),
+                    _ => None,
+                };
+                let is_single = if pubkeys.len() == 1 && threshold == 1 {
+                    if serde_json::from_slice::<SignedCheckpoint>(&bytes).is_ok() {
+                        Some(true)
+                    } else if serde_json::from_slice::<QuorumCheckpoint>(&bytes).is_ok() {
+                        Some(false)
+                    } else {
+                        None
+                    }
+                } else if serde_json::from_slice::<QuorumCheckpoint>(&bytes).is_ok() {
+                    Some(false)
+                } else if threshold == 1
+                    && serde_json::from_slice::<SignedCheckpoint>(&bytes).is_ok()
+                {
+                    Some(true)
+                } else {
+                    None
+                };
+                let mut report = match is_single {
+                    Some(true) => verify_checkpoint_against_audit_chain_bytes(
+                        &bytes,
+                        &pubkeys,
+                        &events_bytes,
+                        expected_head,
+                        live_ledger_seq,
+                    ),
+                    Some(false) => verify_quorum_checkpoint_against_audit_chain_bytes(
+                        &bytes,
+                        &pubkeys,
+                        threshold,
+                        &events_bytes,
+                        expected_head,
+                        live_ledger_seq,
+                    ),
+                    None => VerifyReport::fail_one(
+                        "checkpoint",
+                        serde_json::json!({ "threshold": threshold, "total_trusted": pubkeys.len() }),
+                        "invalid checkpoint JSON for audit-chain cross-verification",
+                    ),
+                };
+                if rollback_checked {
+                    if let Some(obj) = report.details.as_object_mut() {
+                        obj.insert("rollback_checked".to_string(), serde_json::json!(true));
+                    }
+                }
+                return Ok(Some(report));
+            }
+
             let report =
                 verify_checkpoint_bytes(&bytes, &pubkeys, threshold, prev_bytes.as_deref());
             Ok(Some(report))
@@ -644,10 +924,25 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
             file,
             head_seq,
             head_hash,
+            legacy_without_head,
         } => {
             let bytes = read_input_file(&file, "audit chain file", MAX_JSON_FILE_BYTES)?;
-            let report = verify_audit_chain_bytes(&bytes, head_seq, head_hash.as_deref());
+            let expected_head = match (head_seq, head_hash.as_deref()) {
+                (Some(seq), Some(hash)) => Some((seq, hash)),
+                _ => None,
+            };
+            let report = verify_audit_chain_bytes_with_options(
+                &bytes,
+                expected_head,
+                AuditVerifyOptions {
+                    legacy_audit_without_head: legacy_without_head,
+                },
+            );
             Ok(Some(report))
+        }
+        Command::VerifySnapshot { file } => {
+            let bytes = read_input_file(&file, "snapshot file", MAX_SNAPSHOT_FILE_BYTES)?;
+            Ok(Some(verify_snapshot_bytes(&bytes)))
         }
     }
 }

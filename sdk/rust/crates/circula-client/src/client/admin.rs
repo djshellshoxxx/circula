@@ -1,15 +1,17 @@
 //! API-058–061 and GOV-002/003/009. The server remains authoritative for
 //! authorization, notice periods, credit capacity and permissible transitions.
 
+use core::fmt;
+
 use super::{apply_pagination, CirculaClient};
 use crate::{
-    validate_path_segment, ApiResult, BalanceResponse, ClientError, HttpMethod, IdempotencyKey,
-    JoinMode, MemberRole, MembershipView, MinorWireAmount, Page, PageCursor, StrongEtag, Transport,
-    WireFormatError,
+    parse_api_response, validate_path_segment, ApiResult, BalanceResponse, ClientError, HttpMethod,
+    IdempotencyKey, JoinMode, MemberRole, MembershipView, MinorWireAmount, Page, PageCursor,
+    StrongEtag, Transport, WireFormatError,
 };
 use circula_core::MemberStatus;
 use serde::{Deserialize, Serialize};
-use zeroize::{Zeroize, ZeroizeOnDrop};
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 /// Departure rule in the current policy.
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
@@ -272,6 +274,12 @@ pub struct CreditLimitRequest {
 #[serde(transparent)]
 pub struct InvitationToken(String);
 
+impl fmt::Debug for InvitationToken {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("InvitationToken([REDACTED])")
+    }
+}
+
 impl InvitationToken {
     /// Validates a token received from the inviter before it enters a URL.
     pub fn new(raw: String) -> Result<Self, WireFormatError> {
@@ -286,7 +294,7 @@ impl InvitationToken {
 }
 
 /// Invitation created by an administrator. Store no plaintext copy.
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct InvitationCreated {
     /// Invitation record identifier.
     pub id: String,
@@ -466,11 +474,34 @@ impl<T: Transport> CirculaClient<T> {
                 "invitation lifetime must be zero or 60 through 7776000 seconds".into(),
             ));
         }
-        self.post_keyed(
-            "/admin/invitations",
-            &serde_json::json!({"ttl_seconds":ttl_seconds}),
-            key,
-        )
+        let request = self
+            .scoped_builder(HttpMethod::Post, "/admin/invitations")?
+            .require_idempotency_key()
+            .idempotency_key(key)
+            .json_body(&serde_json::json!({"ttl_seconds": ttl_seconds}))?
+            .build()?;
+        let mut response = self.transport.send(&request)?;
+        if !(200..=299).contains(&response.status) {
+            if !response.is_problem_json() {
+                response.body.zeroize();
+            }
+            return parse_api_response(response);
+        }
+        let bytes = Zeroizing::new(std::mem::take(&mut response.body));
+        let data: InvitationCreated = serde_json::from_slice(&bytes).map_err(|_| {
+            ClientError::InvalidResponse("invalid invitation creation response".into())
+        })?;
+        Ok(ApiResult {
+            data,
+            etag: response
+                .etag()
+                .and_then(|raw| StrongEtag::new(raw.trim()).ok()),
+            idempotent_replayed: response.idempotent_replayed(),
+            request_id: response.request_id().map(str::to_owned),
+            location: response.trimmed_header("location"),
+            deprecation: response.trimmed_header("deprecation"),
+            sunset: response.trimmed_header("sunset"),
+        })
     }
 
     /// Redeems a token without X-Network. Pass a terms version only after consent.
@@ -481,10 +512,10 @@ impl<T: Transport> CirculaClient<T> {
         terms_version: Option<u64>,
         key: &IdempotencyKey,
     ) -> Result<ApiResult<MembershipView>, ClientError> {
-        let path = format!(
+        let path = Zeroizing::new(format!(
             "/invitations/{}/accept",
             validate_path_segment(token.expose_secret())?
-        );
+        ));
         let mut body = serde_json::json!({"display_name":display_name});
         if let Some(version) = terms_version {
             body["terms_version"] = version.into();

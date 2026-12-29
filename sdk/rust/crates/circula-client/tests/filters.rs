@@ -44,6 +44,7 @@ fn filters_use_encoded_scoped_queries_and_pagination() {
                 kind: Some(ListingKind::Offer),
                 query: Some("tea & coffee"),
                 member_id: Some("abc"),
+                ..Default::default()
             },
             Some(&PageCursor::new("a+b").unwrap()),
             Some(10),
