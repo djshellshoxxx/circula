@@ -596,7 +596,9 @@ code {
 .op-badge {
   font-size: 0.82rem;
   color: var(--text-muted);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
 }
 
 .subgrid-2 {

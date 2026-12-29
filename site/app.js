@@ -3,7 +3,11 @@
 
 import { verifyCheckpointQuorum } from "./quorum.js";
 import { SAMPLES } from "./samples.js";
-import { classifyOpResult, validateCanonicalInt64 } from "./status.js";
+import {
+  classifyOpResult,
+  parseJsonObjectField,
+  validateCanonicalInt64,
+} from "./status.js";
 import { evalCircula, loadCirculaWasm } from "./wasm-loader.js";
 
 const THEME_KEY = "circula-site-theme";
@@ -468,11 +472,12 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-evaluate-capacity");
     try {
-      const payload = parseJsonField(
+      const req = parseJsonObjectField(
         document.getElementById("capacity-json").value,
-        "capacity profile JSON"
+        "capacity profile JSON",
+        "evaluate_capacity"
       );
-      await runOp(out, { op: "evaluate_capacity", ...payload }, "Capacity Allowed");
+      await runOp(out, req, "Capacity Allowed");
     } catch (err) {
       renderClientError(out, err.message);
     }
@@ -483,11 +488,12 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-dual-control");
     try {
-      const payload = parseJsonField(
+      const req = parseJsonObjectField(
         document.getElementById("dual-control-json").value,
-        "dual-control JSON"
+        "dual-control JSON",
+        "dual_control_preflight"
       );
-      await runOp(out, { op: "dual_control_preflight", ...payload }, "Dual Control: Pass");
+      await runOp(out, req, "Dual Control: Pass");
     } catch (err) {
       renderClientError(out, err.message);
     }
@@ -498,11 +504,12 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-dispute-preflight");
     try {
-      const payload = parseJsonField(
+      const req = parseJsonObjectField(
         document.getElementById("dispute-preflight-json").value,
-        "dispute preflight JSON"
+        "dispute preflight JSON",
+        "dispute_preflight"
       );
-      await runOp(out, { op: "dispute_preflight", ...payload }, "Dispute Decision Allowed");
+      await runOp(out, req, "Dispute Decision Allowed");
     } catch (err) {
       renderClientError(out, err.message);
     }
@@ -513,11 +520,12 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-export-preflight");
     try {
-      const payload = parseJsonField(
+      const req = parseJsonObjectField(
         document.getElementById("export-preflight-json").value,
-        "export preflight JSON"
+        "export preflight JSON",
+        "export_preflight"
       );
-      await runOp(out, { op: "export_preflight", ...payload }, "Export Allowed");
+      await runOp(out, req, "Export Allowed");
     } catch (err) {
       renderClientError(out, err.message);
     }
@@ -528,11 +536,12 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-network-access");
     try {
-      const payload = parseJsonField(
+      const req = parseJsonObjectField(
         document.getElementById("network-access-json").value,
-        "network access preflight JSON"
+        "network access preflight JSON",
+        "network_access_preflight"
       );
-      await runOp(out, { op: "network_access_preflight", ...payload }, "Access Permitted");
+      await runOp(out, req, "Access Permitted");
     } catch (err) {
       renderClientError(out, err.message);
     }
@@ -543,7 +552,7 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-audit-hash");
     try {
-      const event = parseJsonField(
+      const event = parseJsonObjectField(
         document.getElementById("audit-event-json").value,
         "audit event JSON"
       );
@@ -558,7 +567,7 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-verify-chain");
     try {
-      const payload = parseJsonField(
+      const payload = parseJsonObjectField(
         document.getElementById("audit-chain-json").value,
         "audit chain JSON"
       );
@@ -577,7 +586,7 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-manifest-v2");
     try {
-      const manifest = parseJsonField(
+      const manifest = parseJsonObjectField(
         document.getElementById("manifest-json").value,
         "manifest JSON"
       );
@@ -602,7 +611,7 @@ function wireForms() {
     try {
       const public_key_hex = document.getElementById("cp-pubkey-hex").value.trim();
       const expectedSigner = document.getElementById("cp-expected-signer").value.trim();
-      const checkpoint = parseJsonField(
+      const checkpoint = parseJsonObjectField(
         document.getElementById("cp-json").value,
         "checkpoint JSON"
       );
@@ -630,7 +639,7 @@ function wireForms() {
         document.getElementById("quorum-trusted-json").value,
         "trusted signers JSON"
       );
-      const checkpoint = parseJsonField(
+      const checkpoint = parseJsonObjectField(
         document.getElementById("quorum-checkpoint-json").value,
         "quorum checkpoint JSON"
       );
@@ -682,9 +691,10 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-controller");
     try {
-      const body = parseJsonField(
+      const body = parseJsonObjectField(
         document.getElementById("controller-json").value,
-        "controller JSON"
+        "controller JSON",
+        "controller_step"
       );
       const req = {
         op: "controller_step",
@@ -703,11 +713,12 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-calculate-reward");
     try {
-      const body = parseJsonField(
+      const req = parseJsonObjectField(
         document.getElementById("reward-json").value,
-        "reward JSON"
+        "reward JSON",
+        "calculate_reward"
       );
-      await runOp(out, { op: "calculate_reward", ...body }, "Reward Calculated (Pure / Unwired)");
+      await runOp(out, req, "Reward Calculated (Pure / Unwired)");
     } catch (err) {
       renderClientError(out, err.message);
     }
@@ -718,11 +729,12 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-score-activity");
     try {
-      const body = parseJsonField(
+      const req = parseJsonObjectField(
         document.getElementById("activity-json").value,
-        "activity JSON"
+        "activity JSON",
+        "score_activity"
       );
-      await runOp(out, { op: "score_activity", ...body }, "Activity Scored (Pure / Unwired)");
+      await runOp(out, req, "Activity Scored (Pure / Unwired)");
     } catch (err) {
       renderClientError(out, err.message);
     }

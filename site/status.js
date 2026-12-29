@@ -123,7 +123,15 @@ export function classifyManifestResult(resp) {
   }
 
   const result = resp.result;
-  if (result && Object.prototype.hasOwnProperty.call(result, "auth_status")) {
+  if (result?.valid !== true || result?.hmac_version !== 2) {
+    return {
+      tone: "error",
+      authenticated: false,
+      label: "Manifest Not Authenticated",
+    };
+  }
+
+  if (Object.prototype.hasOwnProperty.call(result, "auth_status")) {
     const authClass = classifyAuthStatus(result.auth_status);
     if (!authClass.authenticated) {
       return {
@@ -134,18 +142,10 @@ export function classifyManifestResult(resp) {
     }
   }
 
-  if (result?.valid === true && result?.hmac_version === 2) {
-    return {
-      tone: "ok",
-      authenticated: true,
-      label: "Manifest Authenticated (HMAC-v2)",
-    };
-  }
-
   return {
-    tone: "error",
-    authenticated: false,
-    label: "Manifest Not Authenticated",
+    tone: "ok",
+    authenticated: true,
+    label: "Manifest Authenticated (HMAC-v2)",
   };
 }
 
@@ -223,6 +223,9 @@ export function classifyOpResult(op, resp, defaultOkLabel = "OK") {
       if (resp.result?.proposal === true && resp.result?.posting === "allow") {
         return { tone: "ok", label: defaultOkLabel || "Capacity Allowed" };
       }
+      if (resp.result?.proposal === false && resp.result?.posting === "allow") {
+        return { tone: "warn", label: "Proposal Blocked (Posting Allowed)" };
+      }
       return {
         tone: "warn",
         label: `Capacity Constrained (${resp.result?.posting || "blocked"})`,
@@ -249,6 +252,48 @@ export function classifyOpResult(op, resp, defaultOkLabel = "OK") {
     default:
       return { tone: "ok", label: defaultOkLabel || "OK" };
   }
+}
+
+/**
+ * Parses a JSON object textarea input, rejecting null, arrays, and primitives.
+ * When `expectedOp` is provided, rejects any foreign `"op"` property and pins
+ * `op: expectedOp` AFTER spreading the parsed object so pasted payloads can
+ * never hijack a different WASM operation.
+ *
+ * @param {string} raw
+ * @param {string} fieldName
+ * @param {string} [expectedOp]
+ * @returns {Record<string, any>}
+ */
+export function parseJsonObjectField(raw, fieldName, expectedOp) {
+  if (typeof raw !== "string") {
+    throw new Error(`${fieldName} must not be empty.`);
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new Error(`${fieldName} must not be empty.`);
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch (err) {
+    throw new Error(`Invalid JSON in ${fieldName}: ${err.message}`);
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`${fieldName} must be a JSON object.`);
+  }
+  if (expectedOp !== undefined) {
+    if (
+      Object.prototype.hasOwnProperty.call(parsed, "op") &&
+      parsed.op !== expectedOp
+    ) {
+      throw new Error(
+        `Unexpected "op" in ${fieldName}: expected "${expectedOp}" (or omit "op").`
+      );
+    }
+    return { ...parsed, op: expectedOp };
+  }
+  return parsed;
 }
 
 /**

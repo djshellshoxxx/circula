@@ -16,6 +16,7 @@ import {
   classifyAuthStatus,
   classifyManifestResult,
   classifyOpResult,
+  parseJsonObjectField,
   validateCanonicalInt64,
 } from "../site/status.js";
 import { verifyCheckpointQuorum } from "../site/quorum.js";
@@ -228,6 +229,14 @@ test("classifyManifestResult requires authenticated v2 MAC and fails closed othe
   assert.equal(notValid.tone, "error");
   assert.equal(notValid.authenticated, false);
 
+  // Invalid manifest with Unauthenticated auth_status must remain error, never warn.
+  const invalidUnauth = classifyManifestResult({
+    ok: true,
+    result: { valid: false, hmac_version: 2, auth_status: "Unauthenticated" },
+  });
+  assert.equal(invalidUnauth.tone, "error");
+  assert.equal(invalidUnauth.authenticated, false);
+
   const wrongVersion = classifyManifestResult({
     ok: true,
     result: { valid: true, hmac_version: 0 },
@@ -269,6 +278,13 @@ test("classifyAuditChainResult and classifyOpResult catch non-passing ok:true pa
   });
   assert.equal(capacityBlocked.tone, "warn");
 
+  const proposalBlockedPostingAllowed = classifyOpResult("evaluate_capacity", {
+    ok: true,
+    result: { proposal: false, posting: "allow" },
+  });
+  assert.equal(proposalBlockedPostingAllowed.tone, "warn");
+  assert.equal(proposalBlockedPostingAllowed.label, "Proposal Blocked (Posting Allowed)");
+
   const dualPending = classifyOpResult("dual_control_preflight", {
     ok: true,
     result: { route: "pending" },
@@ -280,6 +296,41 @@ test("classifyAuditChainResult and classifyOpResult catch non-passing ok:true pa
     result: { amount: "0", uncapped: "100", binding: "budget", denied: true },
   });
   assert.equal(rewardDenied.tone, "warn");
+});
+
+test("parseJsonObjectField rejects foreign op keys and non-object JSON while pinning expectedOp", () => {
+  const okNoOp = parseJsonObjectField('{"scope":"ledger"}', "export preflight JSON", "export_preflight");
+  assert.deepEqual(okNoOp, { scope: "ledger", op: "export_preflight" });
+
+  const okSameOp = parseJsonObjectField(
+    '{"op":"export_preflight","scope":"ledger"}',
+    "export preflight JSON",
+    "export_preflight"
+  );
+  assert.deepEqual(okSameOp, { op: "export_preflight", scope: "ledger" });
+
+  // Foreign "op" key must be rejected so pasted payloads cannot hijack another WASM op.
+  assert.throws(
+    () =>
+      parseJsonObjectField(
+        '{"op":"parse_amount","text":"1","decimals":2}',
+        "export preflight JSON",
+        "export_preflight"
+      ),
+    /Unexpected "op"/
+  );
+  assert.throws(
+    () => parseJsonObjectField('{"op":null}', "dual-control JSON", "dual_control_preflight"),
+    /Unexpected "op"/
+  );
+
+  // Non-object JSON values must be rejected.
+  for (const raw of ["null", "[]", '"text"', "42", "true", "   "]) {
+    assert.throws(
+      () => parseJsonObjectField(raw, "test JSON", "export_preflight"),
+      /must be a JSON object|must not be empty/
+    );
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -411,13 +462,26 @@ test("site/index.html preserves strict CSP, zero-CDN, CDL identity, accurate met
     assert.ok(html.includes(`id="${formId}"`), `data-clear="${formId}" target missing`);
   }
 
-  // Stylesheet defines distinct ok, warn, and err result styles.
+  // Stylesheet defines distinct ok, warn, and err result styles and allows .op-badge wrapping.
   assert.match(css, /\.result-ok\b/);
   assert.match(css, /\.result-warn\b/);
   assert.match(css, /\.result-err\b/);
+  const opBadgeBlock = css.match(/\.op-badge\s*\{[^}]*\}/);
+  assert.ok(opBadgeBlock, "missing .op-badge CSS block");
+  assert.equal(
+    /white-space\s*:\s*nowrap/i.test(opBadgeBlock[0]),
+    false,
+    ".op-badge must allow wrapping on narrow viewports"
+  );
 
-  // Every DOM element ID referenced in site/app.js must exist in site/index.html.
+  // Every DOM element ID referenced in site/app.js must exist in site/index.html,
+  // and no form handler may spread user JSON after setting `op`.
   const appJs = fs.readFileSync(path.join(siteDir, "app.js"), "utf8");
+  assert.equal(
+    /\{\s*op\s*:\s*["'][^"']+["']\s*,\s*\.\.\./.test(appJs),
+    false,
+    "site/app.js must never place untrusted spread after `op:`"
+  );
   const referencedIds = new Set([
     ...[...appJs.matchAll(/document\.getElementById\("([^"]+)"\)/g)].map((m) => m[1]),
     ...[...appJs.matchAll(/\bsetVal\("([^"]+)"/g)].map((m) => m[1]),
@@ -754,4 +818,130 @@ test("M-of-N Quorum Checkpoint verifier passes valid 2-of-3 and rejects shortfal
   );
   assert.equal(forged.ok, false);
   assert.equal(forged.error.code, "invalid_signature");
+
+  // (a) Non-attesting 3rd trusted signer with weak torsion key ("00".repeat(32))
+  // MUST be rejected upfront as invalid_public_key even when 2 valid signers attest.
+  const weakUnusedKey = await verifyCheckpointQuorum(
+    {
+      ...sample,
+      trusted_signers: [
+        sample.trusted_signers[0],
+        sample.trusted_signers[1],
+        { signer_id: "operator-gamma", public_key_hex: "00".repeat(32) },
+      ],
+    },
+    evalWasm
+  );
+  assert.equal(weakUnusedKey.ok, false);
+  assert.equal(weakUnusedKey.error.code, "invalid_public_key");
+
+  // (a2) Non-attesting 3rd trusted signer with non-canonical y >= 2^255 - 19
+  // MUST also be rejected as invalid_public_key.
+  const nonCanonicalUnusedKey = await verifyCheckpointQuorum(
+    {
+      ...sample,
+      trusted_signers: [
+        sample.trusted_signers[0],
+        sample.trusted_signers[1],
+        { signer_id: "operator-gamma", public_key_hex: "ff".repeat(31) + "7f" },
+      ],
+    },
+    evalWasm
+  );
+  assert.equal(nonCanonicalUnusedKey.ok, false);
+  assert.equal(nonCanonicalUnusedKey.error.code, "invalid_public_key");
+
+  // (b) Forged 3rd *trusted* attestation AFTER threshold M=2 is met MUST be rejected.
+  const forgedThirdTrusted = await verifyCheckpointQuorum(
+    {
+      ...sample,
+      checkpoint: {
+        ...sample.checkpoint,
+        attestations: [
+          ...sample.checkpoint.attestations,
+          {
+            signer_id: "operator-gamma",
+            signature_hex: sample.checkpoint.attestations[0].signature_hex,
+          },
+        ],
+      },
+    },
+    evalWasm
+  );
+  assert.equal(forgedThirdTrusted.ok, false);
+  assert.equal(forgedThirdTrusted.error.code, "invalid_signature");
+  assert.equal(forgedThirdTrusted.error.signer_id, "operator-gamma");
+
+  // (c) Attestation carrying a mismatched att.payload MUST be rejected as payload_mismatch.
+  const mismatchedAttPayload = await verifyCheckpointQuorum(
+    {
+      ...sample,
+      checkpoint: {
+        ...sample.checkpoint,
+        attestations: [
+          {
+            ...sample.checkpoint.attestations[0],
+            payload: {
+              ...sample.checkpoint.payload,
+              audit_seq: sample.checkpoint.payload.audit_seq + 1,
+            },
+          },
+          sample.checkpoint.attestations[1],
+        ],
+      },
+    },
+    evalWasm
+  );
+  assert.equal(mismatchedAttPayload.ok, false);
+  assert.equal(mismatchedAttPayload.error.code, "payload_mismatch");
+
+  // (d) Whitespace-padded public_key_hex or signature_hex inside JSON must NOT be silently trimmed.
+  const paddedPubKey = await verifyCheckpointQuorum(
+    {
+      ...sample,
+      trusted_signers: [
+        {
+          ...sample.trusted_signers[0],
+          public_key_hex: ` ${sample.trusted_signers[0].public_key_hex} `,
+        },
+        sample.trusted_signers[1],
+        sample.trusted_signers[2],
+      ],
+    },
+    evalWasm
+  );
+  assert.equal(paddedPubKey.ok, false);
+  assert.equal(paddedPubKey.error.code, "invalid_public_key");
+
+  const paddedSig = await verifyCheckpointQuorum(
+    {
+      ...sample,
+      checkpoint: {
+        ...sample.checkpoint,
+        attestations: [
+          {
+            ...sample.checkpoint.attestations[0],
+            signature_hex: ` ${sample.checkpoint.attestations[0].signature_hex} `,
+          },
+          sample.checkpoint.attestations[1],
+        ],
+      },
+    },
+    evalWasm
+  );
+  assert.equal(paddedSig.ok, false);
+  assert.equal(paddedSig.error.code, "invalid_signature_encoding");
+
+  // (e) Non-plain-object checkpoint.payload (array / primitive) MUST be rejected.
+  for (const badPayload of [[], "not-an-object", 42]) {
+    const bad = await verifyCheckpointQuorum(
+      {
+        ...sample,
+        checkpoint: { ...sample.checkpoint, payload: badPayload },
+      },
+      evalWasm
+    );
+    assert.equal(bad.ok, false);
+    assert.equal(bad.error.code, "invalid_request");
+  }
 });
