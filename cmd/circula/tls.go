@@ -105,7 +105,8 @@ func checkServeFiles(cfg *Config) error {
 			errs = append(errs, &settingError{key: "tls-cert-file", msg: err.Error()})
 		}
 	}
-	if p := cfg.AuditMirrorFile; p != "" {
+	if cfg.AuditMirrorFile != "" {
+		p := filepath.Clean(cfg.AuditMirrorFile)
 		dir := filepath.Dir(p)
 		dirFi, dirErr := os.Stat(dir) // #nosec G703 -- operator-configured audit mirror path
 		if dirErr != nil || !dirFi.IsDir() {
@@ -125,8 +126,8 @@ func checkServeFiles(cfg *Config) error {
 				}
 			}
 		} else if errors.Is(err, os.ErrNotExist) {
-			if runtime.GOOS != "windows" && dirFi.Mode().Perm()&0o222 == 0 {
-				errs = append(errs, &settingError{key: "audit-mirror-file", msg: fmt.Sprintf("directory %s is not writable (mode %o)", dir, dirFi.Mode().Perm())})
+			if werr := checkDirWritable(dir, dirFi); werr != nil {
+				errs = append(errs, &settingError{key: "audit-mirror-file", msg: werr.Error()})
 			}
 		} else {
 			errs = append(errs, &settingError{key: "audit-mirror-file", msg: err.Error()})

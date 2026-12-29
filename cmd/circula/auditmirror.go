@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -96,7 +97,7 @@ type mirrorLine struct {
 }
 
 func openAuditMirror(path string, logger *slog.Logger) (*auditMirror, error) {
-	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600) //nolint:gosec // operator-supplied path
+	f, err := os.OpenFile(filepath.Clean(path), os.O_APPEND|os.O_CREATE|os.O_WRONLY|auditMirrorOpenFlags, 0o600) //nolint:gosec // operator-supplied path; O_NOFOLLOW refuses a final-component symlink
 	if err != nil {
 		return nil, err
 	}

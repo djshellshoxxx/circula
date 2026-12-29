@@ -867,6 +867,20 @@ func TestOpsReadinessCheckConfigSecurityBoundaries(t *testing.T) {
 			t.Fatalf("read-only mirror dir: code=%d stdout=%q stderr=%q", code, stdout, stderr)
 		}
 		assertDBUntouched(t, dbRODir)
+
+		// Owner-restricted parent directory (e.g. 0755 root:root where Perm()&0o222 != 0
+		// but effective write access is denied to non-root).
+		for _, candidate := range []string{"/", "/etc", "/usr"} {
+			if fi, err := os.Stat(candidate); err == nil && fi.IsDir() && fi.Mode().Perm()&0o200 != 0 && fi.Mode().Perm()&0o002 == 0 {
+				dbRootDir := filepath.Join(t.TempDir(), "never.db")
+				code, stdout, stderr = runOpsSplit(append(baseArgs(t, dbRootDir), "-audit-mirror-file", filepath.Join(candidate, "circula-never-created-audit.jsonl"))...)
+				if code != exitUsage || !strings.Contains(stderr, "audit-mirror-file") {
+					t.Fatalf("owner-restricted mirror dir %s (mode %o): code=%d stdout=%q stderr=%q", candidate, fi.Mode().Perm(), code, stdout, stderr)
+				}
+				assertDBUntouched(t, dbRootDir)
+				break
+			}
+		}
 	})
 
 	t.Run("invalid_config_flags_and_inline_secret", func(t *testing.T) {
@@ -923,4 +937,45 @@ func TestOpsReadinessCheckConfigSecurityBoundaries(t *testing.T) {
 			t.Fatalf("check-config created audit mirror file: %v", err)
 		}
 	})
+}
+
+// OPS-007 / RB-012: openAuditMirror refuses final-component symlinks directly
+// (O_NOFOLLOW) so a symlink race after checkServeFiles cannot append to or
+// create an attacker-chosen target.
+func TestAuditMirrorRefusesSymlinkDirect(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("O_NOFOLLOW symlink refusal is Unix-only")
+	}
+	dir := t.TempDir()
+
+	// Existing target behind symlink.
+	victim := filepath.Join(dir, "victim.txt")
+	if err := os.WriteFile(victim, []byte("untouched\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "mirror.jsonl")
+	if err := os.Symlink(victim, link); err != nil {
+		t.Fatal(err)
+	}
+	if m, err := openAuditMirror(link, discardLogger()); err == nil {
+		_ = m.close(context.Background())
+		t.Fatal("openAuditMirror followed a symlink to an existing file")
+	}
+	if got, err := os.ReadFile(victim); err != nil || string(got) != "untouched\n" {
+		t.Fatalf("symlink victim modified: %q err=%v", got, err)
+	}
+
+	// Dangling symlink must not create the target either.
+	missingTarget := filepath.Join(dir, "never-created.jsonl")
+	dangling := filepath.Join(dir, "dangling.jsonl")
+	if err := os.Symlink(missingTarget, dangling); err != nil {
+		t.Fatal(err)
+	}
+	if m, err := openAuditMirror(dangling, discardLogger()); err == nil {
+		_ = m.close(context.Background())
+		t.Fatal("openAuditMirror followed a dangling symlink")
+	}
+	if _, err := os.Lstat(missingTarget); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("openAuditMirror created dangling symlink target: err=%v", err)
+	}
 }

@@ -2,7 +2,10 @@
 
 package main
 
-import "os"
+import (
+	"fmt"
+	"os"
+)
 
 // privateParent has no portable owner/mode test outside Unix; Windows
 // directories are protected by ACLs, which this program does not change.
@@ -19,3 +22,15 @@ func singleLink(os.FileInfo) bool { return true }
 // overwriteOpenFlags adds nothing where O_NOFOLLOW/O_NONBLOCK do not exist;
 // the identity check in zeroFile still applies.
 const overwriteOpenFlags = 0
+
+// auditMirrorOpenFlags adds nothing where O_NOFOLLOW does not exist.
+const auditMirrorOpenFlags = 0
+
+// checkDirWritable falls back to permission bits outside Unix where access(2)
+// and Unix UID/GID ownership are unavailable.
+func checkDirWritable(dir string, fi os.FileInfo) error {
+	if fi.Mode().Perm()&0o222 == 0 {
+		return fmt.Errorf("directory %s is not writable (mode %o)", dir, fi.Mode().Perm())
+	}
+	return nil
+}

@@ -429,12 +429,21 @@ func TestUX007HelpTextExplainsSignConvention(t *testing.T) {
 // (WCAG 2.5.7) and zero multi-point/path or pointer-down action triggers
 // (WCAG 2.5.1, 2.5.2).
 func TestUX042UX043NoDragOrPointerDownGestureInteractions(t *testing.T) {
-	dragRe := regexp.MustCompile(`(?i)\b(draggable\s*=\s*["']?true|ondrag\w*|dragstart|dragover|dragleave|drop)\b`)
+	dragRe := regexp.MustCompile(`(?i)\b(draggable\s*=\s*["']?true|ondrag\w*|ondrop|dragstart|dragover|dragleave)\b|addEventListener\s*\([^)]*['"]drop['"]`)
 	gestureRe := regexp.MustCompile(`(?i)\b(touchstart|touchmove|touchend|gesturestart|gesturechange|pointerdown|mousedown|onmousedown|ontouchstart)\b`)
 
-	// Self-test both regexes so they cannot pass tautologically.
-	if !dragRe.MatchString(`<div draggable="true" ondragstart="x()">`) {
-		t.Fatal("UX-042 drag regex failed self-test")
+	// Self-test both regexes so they cannot pass tautologically or false-positive on prose.
+	for _, sample := range []string{
+		`<div draggable="true" ondragstart="x()">`,
+		`<div ondrop="handleDrop(event)">`,
+		`el.addEventListener('drop', handleDrop)`,
+	} {
+		if !dragRe.MatchString(sample) {
+			t.Fatalf("UX-042 drag regex failed positive self-test on %q", sample)
+		}
+	}
+	if dragRe.MatchString(`<p>Your balance will not drop below your credit limit.</p>`) {
+		t.Fatal("UX-042 drag regex false-positived on prose containing 'drop'")
 	}
 	if !gestureRe.MatchString(`el.addEventListener('pointerdown', fn)`) {
 		t.Fatal("UX-043 gesture regex failed self-test")
