@@ -13,7 +13,9 @@
   {{end}}
 {{else if .D.Enrol}}
   <ol>
-    <li>{{msg "auth.enrol.step_key"}}
+    <li>{{if .D.QRSVG}}<p>{{msg "auth.enrol.qr_intro"}}</p>
+      <div class="qr-wrap">{{.D.QRSVG}}</div>
+      {{end}}<p>{{msg "auth.enrol.step_key"}}</p>
       <p><code>{{.D.Enrol.Secret}}</code></p>
       {{$uri := msgAround "auth.enrol.uri_note"}}<p>{{$uri.Before}}<code>{{.D.Enrol.URI}}</code>{{$uri.After}}</p>
     </li>

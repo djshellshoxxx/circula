@@ -269,6 +269,9 @@
   "security.centre.sessions": {
     "other": "Signed-in sessions"
   },
+  "security.centre.tokens": {
+    "other": "API tokens"
+  },
   "security.centre.codes": {
     "other": "Recovery codes left"
   },
@@ -1000,6 +1003,12 @@
   },
   "auth.enrol.back": {
     "other": "Back to account security"
+  },
+  "auth.enrol.qr_intro": {
+    "other": "Scan this QR code with your authenticator app, or enter the setup key below."
+  },
+  "auth.enrol.qr_label": {
+    "other": "QR code for setting up your authenticator app"
   },
   "auth.save.lead": {
     "other": "Save these codes now."
@@ -5174,5 +5183,152 @@
   },
   "health.back": {
     "other": "Back to the administrator overview"
+  },
+  "security.tokens.heading": {
+    "other": "API tokens"
+  },
+  "security.tokens.explain": {
+    "other": "Create and revoke personal API tokens for scripts or external tools."
+  },
+  "security.tokens.link": {
+    "other": "Manage API tokens"
+  },
+  "tokens.title": {
+    "other": "API tokens"
+  },
+  "tokens.intro": {
+    "other": "API tokens let scripts and tools act on your account over the JSON API. Each API token is shown once when created and can be revoked at any time."
+  },
+  "tokens.create.heading": {
+    "other": "Create a new API token"
+  },
+  "tokens.field.name": {
+    "other": "Name"
+  },
+  "tokens.field.name_hint": {
+    "other": "A short label to help you remember where this API token is used (1 to 80 characters)."
+  },
+  "tokens.field.scopes": {
+    "other": "Permissions"
+  },
+  "tokens.field.scopes_hint": {
+    "other": "Choose at least one permission."
+  },
+  "tokens.scope.read": {
+    "other": "Read"
+  },
+  "tokens.scope.read_label": {
+    "other": "Read (view balances, trades, listings and account details)"
+  },
+  "tokens.scope.write": {
+    "other": "Write"
+  },
+  "tokens.scope.write_label": {
+    "other": "Write (propose trades, manage listings and make changes)"
+  },
+  "tokens.field.network": {
+    "other": "Network (optional)"
+  },
+  "tokens.field.network_hint": {
+    "other": "Optional. Leave as all networks unless you want this API token restricted to one network."
+  },
+  "tokens.network.all": {
+    "other": "All networks"
+  },
+  "tokens.field.expires_days": {
+    "other": "Expires in (days)"
+  },
+  "tokens.field.expires_days_hint": {
+    "other": "Enter a whole number of days from 1 to 365."
+  },
+  "tokens.create.submit": {
+    "other": "Create API token"
+  },
+  "tokens.list.heading": {
+    "other": "Your API tokens"
+  },
+  "tokens.list.empty": {
+    "other": "You have no API tokens yet."
+  },
+  "tokens.col.scopes": {
+    "other": "Permissions"
+  },
+  "tokens.col.network": {
+    "other": "Network"
+  },
+  "tokens.col.status": {
+    "other": "Status"
+  },
+  "tokens.col.created": {
+    "other": "Created"
+  },
+  "tokens.col.last_used": {
+    "other": "Last used"
+  },
+  "tokens.col.expires": {
+    "other": "Expires"
+  },
+  "tokens.col.revoked": {
+    "other": "Revoked"
+  },
+  "tokens.status.active": {
+    "other": "Active"
+  },
+  "tokens.status.expired": {
+    "other": "Expired"
+  },
+  "tokens.status.revoked": {
+    "other": "Revoked"
+  },
+  "tokens.never_used": {
+    "other": "Never"
+  },
+  "tokens.no_expiry": {
+    "other": "No expiry"
+  },
+  "tokens.revoke.button": {
+    "other": "Revoke API token"
+  },
+  "tokens.flash.revoked": {
+    "other": "API token revoked. It can no longer be used."
+  },
+  "tokens.err.summary": {
+    "other": "Not created. Check the fields below. Nothing changed."
+  },
+  "tokens.err.name": {
+    "other": "Name: enter 1 to 80 characters."
+  },
+  "tokens.err.scopes_required": {
+    "other": "Permissions: select at least one permission (Read or Write)."
+  },
+  "tokens.err.scopes_invalid": {
+    "other": "Permissions: choose only Read or Write."
+  },
+  "tokens.err.network": {
+    "other": "Network: choose one of your networks or leave as All networks."
+  },
+  "tokens.err.expires_days": {
+    "other": "Expires in (days): enter a whole number from 1 to 365."
+  },
+  "tokens.created.title": {
+    "other": "API token created"
+  },
+  "tokens.created.warn_lead": {
+    "other": "Copy this API token now."
+  },
+  "tokens.created.warn_body": {
+    "other": "It is shown only once and cannot be viewed again. If you lose it, revoke it and create a new API token."
+  },
+  "tokens.created.value_label": {
+    "other": "API token"
+  },
+  "tokens.created.details_heading": {
+    "other": "API token details"
+  },
+  "tokens.created.back": {
+    "other": "Back to API tokens"
+  },
+  "tokens.back_security": {
+    "other": "Back to account security"
   }
 }
