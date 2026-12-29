@@ -165,6 +165,9 @@ fn wrap<T>(
         etag: result.etag,
         idempotent_replayed: result.idempotent_replayed,
         request_id: result.request_id,
+        location: result.location,
+        deprecation: result.deprecation,
+        sunset: result.sunset,
     }
 }
 

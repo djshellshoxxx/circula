@@ -4,7 +4,7 @@ use super::{apply_pagination, CirculaClient};
 use crate::{
     parse_api_response, validate_path_segment, ApiResult, AuditEventView, ClientError, HttpMethod,
     IdempotencyKey, ListingKind, ListingView, Page, PageCursor, StrongEtag, TransactionView,
-    Transport,
+    Transport, WireFormatError,
 };
 use circula_core::TxStatus;
 
@@ -17,6 +17,10 @@ pub struct ListingFilter<'a> {
     pub query: Option<&'a str>,
     /// Restrict results to the given owner.
     pub member_id: Option<&'a str>,
+    /// Optional inclusive minimum price in minor units (`>= 0`, E13).
+    pub min_price_minor: Option<i64>,
+    /// Optional inclusive maximum price in minor units (`>= 0`, E13).
+    pub max_price_minor: Option<i64>,
 }
 
 /// The caller's role in the transfer.
@@ -76,6 +80,25 @@ impl<T: Transport> CirculaClient<T> {
         }
         if let Some(id) = filter.member_id {
             req = req.query_param("member_id", validate_path_segment(id)?)?;
+        }
+        if let Some(min) = filter.min_price_minor {
+            if min < 0 {
+                return Err(WireFormatError::NegativeAmount.into());
+            }
+            req = req.query_param("min_price_minor", &min.to_string())?;
+        }
+        if let Some(max) = filter.max_price_minor {
+            if max < 0 {
+                return Err(WireFormatError::NegativeAmount.into());
+            }
+            if let Some(min) = filter.min_price_minor {
+                if max < min {
+                    return Err(ClientError::InvalidRequest(
+                        "max_price_minor must not be below min_price_minor".into(),
+                    ));
+                }
+            }
+            req = req.query_param("max_price_minor", &max.to_string())?;
         }
         self.execute(apply_pagination(req, cursor, limit)?)
     }
@@ -181,6 +204,9 @@ impl<T: Transport> CirculaClient<T> {
                 etag: Some(cached.clone()),
                 request_id: resp.request_id().map(str::to_owned),
                 idempotent_replayed: resp.idempotent_replayed(),
+                location: resp.trimmed_header("location"),
+                deprecation: resp.trimmed_header("deprecation"),
+                sunset: resp.trimmed_header("sunset"),
             });
         }
         let result = parse_api_response::<ListingView>(resp)?;
@@ -189,6 +215,9 @@ impl<T: Transport> CirculaClient<T> {
             etag: result.etag,
             request_id: result.request_id,
             idempotent_replayed: result.idempotent_replayed,
+            location: result.location,
+            deprecation: result.deprecation,
+            sunset: result.sunset,
         })
     }
 }

@@ -1,11 +1,13 @@
 //! Typed high-level [`CirculaClient`] over any [`Transport`] implementation.
 
+use core::fmt;
+
 use serde::de::DeserializeOwned;
 
 use crate::error::{ClientError, WireFormatError};
 use crate::request::{
-    parse_api_response, validate_path_segment, ApiResult, HttpMethod, RequestBuilder,
-    MAX_PAGE_LIMIT,
+    parse_api_response, parse_empty_response, validate_path_segment, ApiResult, HttpMethod,
+    RequestBuilder, MAX_PAGE_LIMIT,
 };
 use crate::transport::Transport;
 use crate::types::{
@@ -24,6 +26,16 @@ pub struct CirculaClient<T: Transport> {
     bearer_token: Option<BearerToken>,
     network: Option<NetworkId>,
     user_agent: String,
+}
+
+impl<T: Transport> fmt::Debug for CirculaClient<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CirculaClient")
+            .field("has_bearer_token", &self.bearer_token.is_some())
+            .field("network", &self.network)
+            .field("user_agent", &self.user_agent)
+            .finish()
+    }
 }
 
 impl<T: Transport> CirculaClient<T> {
@@ -375,22 +387,7 @@ impl<T: Transport> CirculaClient<T> {
     }
 
     fn decode_empty(response: crate::HttpResponse) -> Result<ApiResult<()>, ClientError> {
-        if !(200..300).contains(&response.status) {
-            return parse_api_response(response);
-        }
-        if response.status != 204 || !response.body.is_empty() {
-            return Err(ClientError::InvalidResponse(
-                "expected empty HTTP 204".into(),
-            ));
-        }
-        Ok(ApiResult {
-            data: (),
-            etag: response
-                .etag()
-                .and_then(|raw| StrongEtag::new(raw.trim()).ok()),
-            request_id: response.request_id().map(str::to_owned),
-            idempotent_replayed: response.idempotent_replayed(),
-        })
+        parse_empty_response(response)
     }
 
     fn execute<R: DeserializeOwned>(

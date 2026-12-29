@@ -5,11 +5,13 @@
 //! a password using the development HTTP transport. Transport implementations
 //! must protect and clear their own copies of secret-bearing buffers.
 
+use core::fmt;
+
 use super::{apply_pagination, CirculaClient};
 use crate::{
     parse_api_response, validate_path_segment, ApiResult, BalanceResponse, BearerToken,
-    ClientError, HttpMethod, HttpRequest, IdempotencyKey, Page, PageCursor, RequestBuilder,
-    Transport, WireFormatError, MAX_REQUEST_BODY_BYTES,
+    ClientError, HttpMethod, IdempotencyKey, Page, PageCursor, RequestBuilder, Transport,
+    WireFormatError, MAX_REQUEST_BODY_BYTES,
 };
 use circula_core::MemberStatus;
 use serde::{Deserialize, Deserializer, Serialize};
@@ -30,6 +32,12 @@ pub struct ChangePasswordRequest {
     current_password: String,
     new_password: String,
     revoke_tokens: bool,
+}
+
+impl fmt::Debug for ChangePasswordRequest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("ChangePasswordRequest([REDACTED])")
+    }
 }
 
 impl ChangePasswordRequest {
@@ -119,7 +127,7 @@ pub enum TokenScope {
 }
 
 /// Metadata for an API credential. Does not contain the credential value.
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct TokenView {
     /// Revocation identifier.
     pub id: String,
@@ -156,7 +164,7 @@ pub struct CreateTokenRequest {
 }
 
 /// One-time token creation response. Never printed or serialized by the SDK.
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct TokenCreated {
     /// One-time, zeroize-on-drop bearer credential.
     #[serde(deserialize_with = "issued_token")]
@@ -172,18 +180,6 @@ fn issued_token<'de, D: Deserializer<'de>>(d: D) -> Result<BearerToken, D::Error
         return Err(serde::de::Error::custom("invalid issued token"));
     }
     Ok(token)
-}
-
-// Clear owned header and body copies even on transport failure.
-struct SensitiveRequest(HttpRequest);
-
-impl Drop for SensitiveRequest {
-    fn drop(&mut self) {
-        self.0.body.zeroize();
-        for (_, value) in &mut self.0.headers {
-            value.zeroize();
-        }
-    }
 }
 
 impl<T: Transport> CirculaClient<T> {
@@ -213,11 +209,10 @@ impl<T: Transport> CirculaClient<T> {
         &self,
         change: ChangePasswordRequest,
     ) -> Result<ApiResult<()>, ClientError> {
-        let mut req = SensitiveRequest(
-            self.session_builder(HttpMethod::Post, "/me/password")?
-                .header("Content-Type", "application/json; charset=utf-8")?
-                .build()?,
-        );
+        let mut req = self
+            .session_builder(HttpMethod::Post, "/me/password")?
+            .header("Content-Type", "application/json; charset=utf-8")?
+            .build()?;
         // A fixed-size writer avoids reallocation and clears partial JSON on error.
         let mut bytes = Zeroizing::new(vec![0u8; MAX_REQUEST_BODY_BYTES]);
         let mut writer = std::io::Cursor::new(bytes.as_mut_slice());
@@ -240,8 +235,8 @@ impl<T: Transport> CirculaClient<T> {
         })?;
         let len = writer.position() as usize;
         bytes.truncate(len);
-        req.0.body = Some(std::mem::take(&mut *bytes));
-        let response = self.transport.send(&req.0)?;
+        req.body = Some(std::mem::take(&mut *bytes));
+        let response = self.transport.send(&req)?;
         drop(req);
         Self::decode_empty(response)
     }
@@ -336,6 +331,9 @@ impl<T: Transport> CirculaClient<T> {
             etag: None,
             idempotent_replayed: false,
             request_id: response.request_id().map(str::to_owned),
+            location: response.trimmed_header("location"),
+            deprecation: response.trimmed_header("deprecation"),
+            sunset: response.trimmed_header("sunset"),
         })
     }
 

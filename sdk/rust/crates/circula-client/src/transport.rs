@@ -179,11 +179,11 @@ impl Http1Transport {
             )
             .into());
         }
-        let full_target = if self.base_path.is_empty() {
+        let full_target = Zeroizing::new(if self.base_path.is_empty() {
             req.target.clone()
         } else {
             format!("{}{}", self.base_path, req.target)
-        };
+        });
         let mut out = Vec::with_capacity(256 + req.body.as_ref().map_or(0, Vec::len));
         out.extend_from_slice(req.method.as_str().as_bytes());
         out.push(b' ');
