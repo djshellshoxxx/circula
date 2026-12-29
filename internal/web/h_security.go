@@ -2,6 +2,7 @@ package web
 
 import (
 	"errors"
+	"html/template"
 	"net/http"
 	"time"
 
@@ -138,6 +139,7 @@ func (s *server) mfaEnrolPage(w http.ResponseWriter, r *http.Request, c *rc) {
 type enrolData struct {
 	Status *service.MFAStatus
 	Enrol  *service.MFAEnrolment // set only on the response that shows the secret
+	QRSVG  template.HTML         // inline SVG QR code for Enrol.URI (UX-053)
 }
 
 // showEnrol renders the setup key. Enrolment needs the current password (A3-03),
@@ -156,6 +158,10 @@ func (s *server) showEnrol(w http.ResponseWriter, r *http.Request, c *rc, status
 		if d.Status, err = s.svc.MFAStatus(r.Context(), c.actor); err != nil {
 			s.fail(w, r, err)
 			return
+		}
+	} else if en != nil {
+		if svg, ok := qrSVG(en.URI, messages.Text("auth.enrol.qr_label")); ok {
+			d.QRSVG = svg
 		}
 	}
 	p.Title, p.D = messages.Text("auth.title.mfa_enrol"), d

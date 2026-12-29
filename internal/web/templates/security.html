@@ -3,6 +3,7 @@
 <h2 id="security-summary">{{msg "security.centre.heading"}}</h2>
 <ul class="rows">
   <li><a href="/account/sessions">{{msg "security.centre.sessions"}}</a></li>
+  <li><a href="/account/tokens">{{msg "security.centre.tokens"}}</a></li>
   <li><a href="/account/recovery-codes">{{msg "security.centre.codes"}}: {{msg "auth.codes.count" .D.MFA.RecoveryRemaining}}</a></li>
   <li><a href="#security-mfa">{{msg "security.centre.mfa"}}</a></li>
   <li><a href="/account/password">{{msg "security.centre.password"}}</a></li>
@@ -11,6 +12,9 @@
 
 <h2>{{msg "sessions.title"}}</h2>
 <p>{{msg "sessions.security_intro"}} <a href="/account/sessions">{{msg "sessions.manage_link"}}</a></p>
+
+<h2>{{msg "security.tokens.heading"}}</h2>
+<p>{{msg "security.tokens.explain"}} <a href="/account/tokens">{{msg "security.tokens.link"}}</a></p>
 
 <div id="security-mfa"><h2>{{msg "security.mfa.heading"}}</h2></div>
 {{$state := msgAround "security.mfa.state"}}

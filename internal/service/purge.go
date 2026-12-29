@@ -22,6 +22,10 @@ type PurgeReport struct {
 	Throttles       int64
 	IdempotencyKeys int64
 	Notifications   int64
+	// MFAChallenges counts expired or used login challenges removed (SEC-007).
+	MFAChallenges int64
+	// SecurityNotices counts acknowledged security notices removed past retention (SEC-012).
+	SecurityNotices int64
 	// ActivitySignals counts resolved activity signals deleted after their retention (SEC-026).
 	ActivitySignals int64
 }
@@ -30,8 +34,10 @@ type PurgeReport struct {
 // section 9 retention): sessions that are absolutely expired, idle past
 // Config.SessionIdle, or revoked more than a day ago; login throttle rows whose
 // lock (or last failure) ended more than 24 hours ago; idempotency records
-// past their expiry; and notifications read more than NotificationRetentionDays ago
-// (unread ones are kept); and activity signals resolved more than
+// past their expiry; notifications read more than NotificationRetentionDays ago
+// (unread ones are kept); expired or used MFA login challenges (SEC-007);
+// acknowledged security notices seen more than NotificationRetentionDays ago
+// (SEC-012; unseen notices are kept); and activity signals resolved more than
 // domain.SignalRetentionDays ago, with one system audit event per run and
 // network that carries the count only (SEC-026; unresolved signals are kept).
 // It never touches ledger, audit or membership data.
@@ -58,6 +64,12 @@ func (s *Service) Purge(ctx context.Context) (PurgeReport, error) {
 		}},
 		{&rep.Notifications, func(tx store.Tx, now time.Time) (int64, error) {
 			return tx.DeleteReadNotificationsBefore(now.Add(-NotificationRetentionDays*24*time.Hour), purgeBatch)
+		}},
+		{&rep.MFAChallenges, func(tx store.Tx, now time.Time) (int64, error) {
+			return tx.DeleteExpiredMFAChallenges(now, purgeBatch)
+		}},
+		{&rep.SecurityNotices, func(tx store.Tx, now time.Time) (int64, error) {
+			return tx.DeleteSeenSecurityNoticesBefore(now.Add(-NotificationRetentionDays*24*time.Hour), purgeBatch)
 		}},
 	}
 	for _, st := range steps {
