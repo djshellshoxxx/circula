@@ -5,6 +5,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"runtime"
 )
 
 // privateParent has no portable owner/mode test outside Unix; Windows
@@ -26,9 +27,13 @@ const overwriteOpenFlags = 0
 // auditMirrorOpenFlags adds nothing where O_NOFOLLOW does not exist.
 const auditMirrorOpenFlags = 0
 
-// checkDirWritable falls back to permission bits outside Unix where access(2)
-// and Unix UID/GID ownership are unavailable.
+// checkDirWritable falls back to permission bits on non-Unix, non-Windows
+// targets; Windows directories use NTFS ACLs and may report 0555 on writable
+// customized folders.
 func checkDirWritable(dir string, fi os.FileInfo) error {
+	if runtime.GOOS == "windows" {
+		return nil
+	}
 	if fi.Mode().Perm()&0o222 == 0 {
 		return fmt.Errorf("directory %s is not writable (mode %o)", dir, fi.Mode().Perm())
 	}
