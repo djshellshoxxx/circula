@@ -10,6 +10,9 @@ Machine-readable CPS conformance runner for the Circula Rust SDK. Verifies the n
 - `reward-vectors.json`, `reward-boundary-vectors.json`, `budget-traces.json`
 - `audit-chain-vectors.json`, `activity-vectors.json`, `acceptance-vectors.json`
 - `mutual-credit-vectors.json`
+- `minor-unit-vectors.json`, `dispute-vectors.json`, `dual-control-vectors.json`
+- `export-vectors.json`, `network-scope-vectors.json`, `signal-vectors.json`
+- `settlement-compatibility-vectors.json`, `atomicity-vectors.json`
 
 ## Run
 

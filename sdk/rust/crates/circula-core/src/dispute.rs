@@ -14,7 +14,7 @@ use crate::{next_dispute_status, DisputeCommand, DisputeOutcome, DisputeStatus};
 pub const RECOVERY_COOLDOWN_MS: i64 = 72 * 60 * 60 * 1000;
 
 /// Relevant roles held in the case's network.
-#[derive(Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Role {
     /// Administrator with lasting authority.
@@ -26,7 +26,7 @@ pub enum Role {
 }
 
 /// Participation established from the transaction, reversal and case records.
-#[derive(Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Participation {
     /// Either trade party.
@@ -306,5 +306,244 @@ mod tests {
             .expect("negative remaining amount is refused");
         assert_eq!(err, DecisionError::ValidationFailed);
         assert!(!err.to_string().contains(SECRET));
+    }
+
+    mod props {
+        use super::*;
+        use crate::DisputeOutcome;
+        use proptest::prelude::*;
+
+        fn arb_role() -> impl Strategy<Value = Role> {
+            prop_oneof![
+                Just(Role::Admin),
+                Just(Role::Reviewer),
+                Just(Role::BreakGlass)
+            ]
+        }
+
+        fn arb_participation() -> impl Strategy<Value = Participation> {
+            prop_oneof![
+                Just(Participation::Party),
+                Just(Participation::Creator),
+                Just(Participation::Acceptor),
+                Just(Participation::ReversalAuthor),
+                Just(Participation::Opener),
+                Just(Participation::OriginalReviewer),
+                Just(Participation::Requester),
+            ]
+        }
+
+        fn arb_resolve_outcome() -> impl Strategy<Value = DisputeOutcome> {
+            prop_oneof![
+                Just(DisputeOutcome::Dismissed),
+                Just(DisputeOutcome::Upheld),
+                Just(DisputeOutcome::PartiallyUpheld),
+            ]
+        }
+
+        fn arb_rereview_outcome() -> impl Strategy<Value = ReReviewOutcome> {
+            prop_oneof![
+                Just(ReReviewOutcome::Confirmed),
+                Just(ReReviewOutcome::Upheld),
+                Just(ReReviewOutcome::PartiallyUpheld),
+            ]
+        }
+
+        fn arb_recovery_age_ms() -> impl Strategy<Value = Option<i64>> {
+            prop_oneof![
+                2 => Just(None),
+                1 => (-10_i64..=0_i64).prop_map(Some),
+                2 => Just(Some(RECOVERY_COOLDOWN_MS - 1)),
+                2 => Just(Some(RECOVERY_COOLDOWN_MS)),
+                2 => Just(Some(RECOVERY_COOLDOWN_MS + 1)),
+                2 => ((RECOVERY_COOLDOWN_MS - 1_000)..=(RECOVERY_COOLDOWN_MS + 1_000)).prop_map(Some),
+                2 => (0_i64..RECOVERY_COOLDOWN_MS).prop_map(Some),
+                2 => (RECOVERY_COOLDOWN_MS..=(RECOVERY_COOLDOWN_MS * 2)).prop_map(Some),
+            ]
+        }
+
+        fn arb_remaining_and_amount() -> impl Strategy<Value = (i64, i64)> {
+            let remaining = prop_oneof![
+                1 => -5_i64..=-1_i64,
+                2 => Just(0_i64),
+                3 => 1_i64..=20_i64,
+                2 => 21_i64..=100_i64,
+            ];
+            remaining.prop_flat_map(|rem| {
+                let amt = prop_oneof![
+                    2 => Just(0_i64),
+                    2 => Just(rem),
+                    1 => Just(rem - 1),
+                    1 => Just(rem + 1),
+                    1 => -5_i64..=-1_i64,
+                    2 => 1_i64..=105_i64,
+                ];
+                (Just(rem), amt)
+            })
+        }
+
+        fn arb_waive_reason() -> impl Strategy<Value = Option<&'static str>> {
+            prop_oneof![
+                2 => Just(None),
+                1 => Just(Some(" \t ")),
+                2 => Just(Some(" urgent ")),
+            ]
+        }
+
+        proptest! {
+            #[test]
+            fn prop_access_gate_and_cooldown_enforced(
+                roles in prop::collection::vec(arb_role(), 0..4),
+                active in any::<bool>(),
+                mfa_satisfied in any::<bool>(),
+                recovery_age_ms in arb_recovery_age_ms(),
+            ) {
+                let reviewer = Reviewer {
+                    roles: &roles,
+                    active,
+                    mfa_satisfied,
+                    recovery_age_ms,
+                    participation: &[],
+                    resetter_participation: &[],
+                };
+                let has_lasting = roles.iter().any(|r| matches!(r, Role::Admin | Role::Reviewer));
+                let cooled = recovery_age_ms.is_none_or(|age| age >= RECOVERY_COOLDOWN_MS);
+                let allowed = active && mfa_satisfied && has_lasting && cooled;
+                prop_assert_eq!(reviewer.check_access().is_ok(), allowed);
+                if !allowed {
+                    prop_assert_eq!(reviewer.check_access(), Err(DecisionError::Forbidden));
+                }
+            }
+
+            #[test]
+            fn prop_resolve_plan_respects_reversal_and_waiver_invariants(
+                (remaining, amount) in arb_remaining_and_amount(),
+                responded in any::<bool>(),
+                response_due_ms in prop_oneof![Just(-1_i64), Just(0_i64), Just(1_i64), -10_i64..=10_i64],
+                waive_reason in arb_waive_reason(),
+                outcome in arb_resolve_outcome(),
+            ) {
+                let reviewer = Reviewer {
+                    roles: &[Role::Reviewer],
+                    active: true,
+                    mfa_satisfied: true,
+                    recovery_age_ms: None,
+                    participation: &[],
+                    resetter_participation: &[],
+                };
+                let decision = Decision::Resolve {
+                    status: DisputeStatus::UnderReview,
+                    responded,
+                    response_due_ms,
+                    waive_reason,
+                    outcome,
+                };
+                let res = plan_decision(&reviewer, decision, "valid rationale", remaining, amount);
+
+                let expected = if remaining < 0 {
+                    Err(DecisionError::ValidationFailed)
+                } else {
+                    let waiver = if !responded && response_due_ms > 0 {
+                        match waive_reason {
+                            None => Err(DecisionError::InvalidState),
+                            Some(w) if w.trim().is_empty() => Err(DecisionError::ValidationFailed),
+                            Some(w) => Ok(Some(w.trim())),
+                        }
+                    } else {
+                        Ok(None)
+                    };
+                    waiver.and_then(|expected_waiver| match outcome {
+                        DisputeOutcome::Dismissed => {
+                            if amount == 0 {
+                                Ok((0, expected_waiver))
+                            } else {
+                                Err(DecisionError::ValidationFailed)
+                            }
+                        }
+                        DisputeOutcome::Upheld => {
+                            if amount == 0 || amount == remaining {
+                                if remaining == 0 {
+                                    Err(DecisionError::InvalidState)
+                                } else {
+                                    Ok((remaining, expected_waiver))
+                                }
+                            } else {
+                                Err(DecisionError::ValidationFailed)
+                            }
+                        }
+                        DisputeOutcome::PartiallyUpheld => {
+                            if amount > 0 && amount <= remaining {
+                                Ok((amount, expected_waiver))
+                            } else {
+                                Err(DecisionError::ValidationFailed)
+                            }
+                        }
+                    })
+                };
+
+                match (res, expected) {
+                    (Ok(plan), Ok((expected_rev, expected_waiver))) => {
+                        prop_assert!(plan.reversal >= 0 && plan.reversal <= remaining);
+                        prop_assert_eq!(plan.reversal, expected_rev);
+                        prop_assert_eq!(plan.waiver_used, expected_waiver);
+                    }
+                    (Err(got_err), Err(want_err)) => {
+                        prop_assert_eq!(got_err, want_err);
+                    }
+                    (Ok(plan), Err(want_err)) => {
+                        prop_assert!(
+                            false,
+                            "expected Err({want_err:?}), got Ok(reversal={}, waiver={:?})",
+                            plan.reversal,
+                            plan.waiver_used
+                        );
+                    }
+                    (Err(got_err), Ok((want_rev, want_waiver))) => {
+                        prop_assert!(
+                            false,
+                            "expected Ok(reversal={want_rev}, waiver={want_waiver:?}), got Err({got_err:?})"
+                        );
+                    }
+                }
+            }
+
+            #[test]
+            fn prop_rereview_rejects_any_conflict_or_resetter_conflict(
+                participation in prop::collection::vec(arb_participation(), 0..4),
+                resetter_participation in prop::collection::vec(arb_participation(), 0..4),
+                outcome in arb_rereview_outcome(),
+                remaining in 1_i64..=100_i64,
+            ) {
+                let reviewer = Reviewer {
+                    roles: &[Role::Reviewer],
+                    active: true,
+                    mfa_satisfied: true,
+                    recovery_age_ms: None,
+                    participation: &participation,
+                    resetter_participation: &resetter_participation,
+                };
+                let amount = match outcome {
+                    ReReviewOutcome::Confirmed | ReReviewOutcome::Upheld => 0,
+                    ReReviewOutcome::PartiallyUpheld => remaining,
+                };
+                let res = plan_decision(
+                    &reviewer,
+                    Decision::ReReview {
+                        requested: true,
+                        network_active: true,
+                        competing_dispute: false,
+                        outcome,
+                    },
+                    "independent review",
+                    remaining,
+                    amount,
+                );
+                if !participation.is_empty() || !resetter_participation.is_empty() {
+                    prop_assert_eq!(res.err(), Some(DecisionError::Forbidden));
+                } else {
+                    prop_assert!(res.is_ok());
+                }
+            }
+        }
     }
 }

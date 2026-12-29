@@ -9,7 +9,7 @@
 use core::fmt;
 
 /// Rule evaluated by the host.
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     /// Count proposals by one member.
     Velocity,
@@ -18,7 +18,7 @@ pub enum Kind {
 }
 
 /// Effective network policy for the selected rule. No default is implied.
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rule {
     /// Whether activity signals are enabled.
     pub enabled: bool,
@@ -182,7 +182,7 @@ pub fn preflight<'a>(
     }
     let observed = forward + reverse;
     let candidate = rule.enabled
-        && observed > rule.threshold as usize
+        && (observed as u64) > u64::from(rule.threshold)
         && (kind == Kind::Velocity || (forward > 0 && reverse > 0))
         && !prior.contains(&key);
     Ok(Evaluation {
@@ -235,5 +235,155 @@ mod tests {
         .expect("identical members are refused");
         assert_eq!(err, Error::Identity);
         assert!(!err.to_string().contains(SECRET));
+    }
+
+    #[test]
+    fn kind_and_rule_support_debug_and_equality() {
+        let a = Rule {
+            enabled: true,
+            threshold: 5,
+            window_ms: 60_000,
+        };
+        let b = Rule {
+            enabled: true,
+            threshold: 5,
+            window_ms: 60_000,
+        };
+        assert_eq!(a, b);
+        assert_eq!(Kind::Velocity, Kind::Velocity);
+        assert_ne!(Kind::Velocity, Kind::Reciprocal);
+        assert!(!alloc::format!("{a:?}").is_empty());
+        assert!(!alloc::format!("{:?}", Kind::Reciprocal).is_empty());
+    }
+
+    mod props {
+        use super::*;
+        use alloc::vec::Vec;
+        use proptest::prelude::*;
+
+        const MINUTE: i64 = 60_000;
+        const DAY: i64 = 1440 * MINUTE;
+
+        proptest! {
+            #[test]
+            fn prop_epoch_floor_holds_for_negative_and_positive_timestamps(
+                now_ms in (i64::MIN + 7 * DAY)..=i64::MAX,
+                window_mins in 1_i64..=(7 * 1440),
+                threshold in 1_u32..=1000_u32,
+            ) {
+                let window_ms = window_mins * MINUTE;
+                let rule = Rule { enabled: true, threshold, window_ms };
+                let eval = preflight("net-1", now_ms, rule, Trigger::Proposal("mem-a"), &[], &[])
+                    .expect("in-range timestamp and policy must succeed");
+                let start = eval.key.period_start_ms;
+                prop_assert!(start <= now_ms);
+                prop_assert_eq!(start.rem_euclid(window_ms), 0);
+                let delta = i128::from(now_ms) - i128::from(start);
+                prop_assert!(delta >= 0 && delta < i128::from(window_ms));
+            }
+
+            #[test]
+            fn prop_reciprocal_is_symmetric_and_respects_window_boundaries(
+                now_ms in -10_000_000_000_i64..=10_000_000_000_i64,
+                window_days in 1_i64..=30_i64,
+                threshold in 1_u32..=10_u32,
+                enabled in any::<bool>(),
+                raw_events in prop::collection::vec(
+                    (
+                        any::<bool>(),
+                        any::<bool>(),
+                        0_u8..4_u8,
+                        prop_oneof![-10_i64..0_i64, 0_i64..2_i64, -1_i64..=1_i64],
+                        any::<bool>(),
+                    ),
+                    0..20,
+                ),
+            ) {
+                let window_ms = window_days * DAY;
+                let rule = Rule { enabled, threshold, window_ms };
+                let p_a = Party { member: "mem-a", account: "acc-1" };
+                let p_b = Party { member: "mem-b", account: "acc-2" };
+
+                let history: Vec<Event<'static>> = raw_events
+                    .iter()
+                    .map(|&(same_net, is_trade, dir, age_sel, completed)| {
+                        let (payer, payee) = match dir {
+                            0 => ("acc-1", "acc-2"),
+                            1 => ("acc-2", "acc-1"),
+                            2 => ("acc-1", "acc-3"),
+                            _ => ("acc-3", "acc-2"),
+                        };
+                        let age_ms = match age_sel {
+                            -1 => -1,
+                            0 => 0,
+                            1 => window_ms - 1,
+                            _ => window_ms,
+                        };
+                        Event {
+                            network: if same_net { "net-1" } else { "net-2" },
+                            trade: is_trade,
+                            creator: "mem-a",
+                            payer,
+                            payee,
+                            completed,
+                            age_ms,
+                        }
+                    })
+                    .collect();
+
+                let ab = preflight("net-1", now_ms, rule, Trigger::Completion(p_a, p_b), &history, &[])
+                    .expect("valid reciprocal evaluation");
+                let ba = preflight("net-1", now_ms, rule, Trigger::Completion(p_b, p_a), &history, &[])
+                    .expect("swapped reciprocal evaluation");
+
+                // Key ordering and outcomes must be completely symmetric.
+                prop_assert!(ab.key == ba.key);
+                prop_assert_eq!(ab.key.member, "mem-a");
+                prop_assert_eq!(ab.key.other, Some("mem-b"));
+                prop_assert_eq!(ab.observed, ba.observed);
+                prop_assert_eq!(ab.candidate, ba.candidate);
+
+                let fwd = history
+                    .iter()
+                    .filter(|e| {
+                        e.trade
+                            && e.network == "net-1"
+                            && e.completed
+                            && (0..window_ms).contains(&e.age_ms)
+                            && e.payer == "acc-1"
+                            && e.payee == "acc-2"
+                    })
+                    .count();
+                let rev = history
+                    .iter()
+                    .filter(|e| {
+                        e.trade
+                            && e.network == "net-1"
+                            && e.completed
+                            && (0..window_ms).contains(&e.age_ms)
+                            && e.payer == "acc-2"
+                            && e.payee == "acc-1"
+                    })
+                    .count();
+                prop_assert_eq!(ab.observed, fwd + rev);
+                let expected_candidate = enabled
+                    && ((fwd + rev) as u64) > u64::from(threshold)
+                    && fwd > 0
+                    && rev > 0;
+                prop_assert_eq!(ab.candidate, expected_candidate);
+
+                // Deduplication: passing the emitted key in `prior` always suppresses `candidate`.
+                let dedup = preflight(
+                    "net-1",
+                    now_ms,
+                    rule,
+                    Trigger::Completion(p_a, p_b),
+                    &history,
+                    &[ab.key],
+                )
+                .unwrap();
+                prop_assert!(!dedup.candidate);
+            }
+        }
     }
 }

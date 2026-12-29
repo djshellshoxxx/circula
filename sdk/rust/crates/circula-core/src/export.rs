@@ -12,7 +12,7 @@ use crate::MemberStatus;
 use serde::{Deserialize, Serialize};
 
 /// Requested data. Callers must choose a scope explicitly.
-#[derive(Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum ExportScope {
     /// The current member's own data.
@@ -28,7 +28,7 @@ pub enum ExportScope {
 }
 
 /// Format of the files inside the ZIP archive.
-#[derive(Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum ExportFormat {
     /// JSON documents.
@@ -38,7 +38,7 @@ pub enum ExportFormat {
 }
 
 /// Principal resolved under the selected network.
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Principal {
     /// Internal operator, never asserted by an external caller.
     System,
@@ -129,6 +129,18 @@ pub enum Projection {
     ExcludeViewerSignals,
     /// Full operator export, including all signals.
     OperatorFull,
+}
+
+impl Projection {
+    /// Canonical wire label matching `docs/protocols/export-vectors.json`.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Mine => "mine",
+            Self::Network => "network",
+            Self::ExcludeViewerSignals => "exclude-viewer-signals",
+            Self::OperatorFull => "operator-full",
+        }
+    }
 }
 
 /// Single-use admission for an audited creation. Persist the export audit
@@ -335,5 +347,106 @@ mod tests {
             .unwrap_err();
         assert_eq!(err, ExportError::Unauthenticated);
         assert!(!err.to_string().contains(SECRET));
+    }
+
+    mod props {
+        use super::*;
+        use proptest::prelude::*;
+
+        fn arb_scope() -> impl Strategy<Value = ExportScope> {
+            prop_oneof![
+                Just(ExportScope::Mine),
+                Just(ExportScope::Ledger),
+                Just(ExportScope::Members),
+                Just(ExportScope::Audit),
+                Just(ExportScope::Full),
+            ]
+        }
+
+        fn arb_principal() -> impl Strategy<Value = Principal> {
+            prop_oneof![
+                Just(Principal::System),
+                Just(Principal::Anonymous),
+                Just(Principal::Nonmember),
+                Just(Principal::Member(MemberStatus::Pending)),
+                Just(Principal::Member(MemberStatus::Active)),
+                Just(Principal::Member(MemberStatus::Suspended)),
+                Just(Principal::Member(MemberStatus::Departed)),
+            ]
+        }
+
+        proptest! {
+            #[test]
+            fn prop_export_authorization_invariants(
+                scope in arb_scope(),
+                actor in arb_principal(),
+                read in any::<bool>(),
+                network_visible in any::<bool>(),
+                admin in any::<bool>(),
+                mfa_missing in any::<bool>(),
+                erased in any::<bool>(),
+                report_conflict in any::<bool>(),
+                hour_limit in 0_u32..=5_u32,
+                prior_exports in 0_u32..=5_u32,
+            ) {
+                let facts = Authority {
+                    identity: Identity {
+                        network_id: "net-1",
+                        actor_id: "actor-1",
+                        member_id: (actor != Principal::System).then_some("mem-viewer"),
+                    },
+                    actor,
+                    read,
+                    network_visible,
+                    admin,
+                    mfa_missing,
+                    erased,
+                    report_conflict,
+                };
+
+                let dl = scope.authorize_download(&facts);
+                if actor != Principal::System && !read {
+                    prop_assert_eq!(dl, Err(ExportError::Forbidden));
+                } else if !network_visible {
+                    prop_assert_eq!(dl, Err(ExportError::NotFound));
+                } else if actor == Principal::Anonymous {
+                    prop_assert_eq!(dl, Err(ExportError::Unauthenticated));
+                } else if actor == Principal::Nonmember {
+                    prop_assert_eq!(dl, Err(ExportError::NotFound));
+                } else if actor == Principal::System && scope == ExportScope::Mine {
+                    prop_assert_eq!(dl, Err(ExportError::Forbidden));
+                } else if actor != Principal::System
+                    && matches!(scope, ExportScope::Audit | ExportScope::Full)
+                    && report_conflict
+                {
+                    prop_assert_eq!(dl, Err(ExportError::Forbidden));
+                }
+
+                let admitted = scope.admit(&facts, hour_limit, prior_exports);
+                if dl.is_err() {
+                    prop_assert_eq!(admitted.err(), dl.err());
+                } else if actor != Principal::System && hour_limit > 0 && prior_exports >= hour_limit {
+                    prop_assert_eq!(admitted.err(), Some(ExportError::RateLimited));
+                } else {
+                    let admission = admitted.expect("authorized within quota must admit");
+                    prop_assert_eq!(admission.scope(), scope);
+                    let snap = admission
+                        .authorize_snapshot(&facts)
+                        .expect("unchanged snapshot must authorize");
+                    // Cross-network signals are always excluded.
+                    prop_assert!(!snap.includes_signal("net-other", "mem-a", Some("mem-b")));
+                    // Non-system full export always excludes signals naming the viewer in either role.
+                    if snap.projection() == Projection::ExcludeViewerSignals {
+                        prop_assert!(!snap.includes_signal("net-1", "mem-viewer", Some("mem-b")));
+                        prop_assert!(!snap.includes_signal("net-1", "mem-a", Some("mem-viewer")));
+                        prop_assert!(snap.includes_signal("net-1", "mem-a", Some("mem-b")));
+                    } else if snap.projection() == Projection::OperatorFull {
+                        prop_assert!(snap.includes_signal("net-1", "mem-viewer", None));
+                    } else {
+                        prop_assert!(!snap.includes_signal("net-1", "mem-a", Some("mem-b")));
+                    }
+                }
+            }
+        }
     }
 }
