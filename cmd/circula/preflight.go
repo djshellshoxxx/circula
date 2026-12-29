@@ -28,12 +28,16 @@ func runMigratePreflight(ctx context.Context, cfg *Config, stdout, stderr io.Wri
 	if err := checkInterruptedRestore(ctx, cfg.Database); err != nil {
 		return blocked("%v", err)
 	}
-	if _, err := os.Stat(cfg.Database); errors.Is(err, fs.ErrNotExist) {
+	if fi, err := os.Lstat(cfg.Database); errors.Is(err, fs.ErrNotExist) { // #nosec G703 -- operator-configured database path; Lstat does not follow symlinks
 		fmt.Fprintf(stdout, "database %s does not exist; there is no data to migrate (it would be created at schema v%d)\n",
 			cfg.Database, binarySchemaVersion())
 		return exitOK
 	} else if err != nil {
 		return blocked("%v", err)
+	} else if fi.Mode()&os.ModeSymlink != 0 {
+		return blocked("database %s must not be a symlink", cfg.Database)
+	} else if !fi.Mode().IsRegular() {
+		return blocked("database %s is not a regular file", cfg.Database)
 	}
 	db, err := openReadOnly(cfg.Database)
 	if err != nil {
