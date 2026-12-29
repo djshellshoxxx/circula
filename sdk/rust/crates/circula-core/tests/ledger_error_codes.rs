@@ -67,3 +67,30 @@ fn ledger_error_is_a_core_error() {
     let error: &dyn core::error::Error = &LedgerError::SelfTransfer;
     assert_eq!(error.to_string(), "cannot transfer to the same account");
 }
+
+/// CPS-002 §10.1(2): capacity arithmetic overflow maps to internal-error, not validation.
+#[test]
+fn capacity_arithmetic_overflow_maps_to_credit_projection_overflow() {
+    use circula_core::CapacityError;
+
+    let mapped = LedgerError::from(CapacityError::ArithmeticOverflow);
+    assert_eq!(mapped, LedgerError::CreditProjectionOverflow);
+    assert_eq!(mapped.code(), "internal-error");
+
+    assert_eq!(
+        LedgerError::from(CapacityError::NonPositiveAmount).code(),
+        "validation-failed"
+    );
+    assert_eq!(
+        LedgerError::from(CapacityError::PayerBalanceBound),
+        LedgerError::BalanceBoundExceeded
+    );
+    assert_eq!(
+        LedgerError::from(CapacityError::PayeeBalanceBound),
+        LedgerError::BalanceBoundExceeded
+    );
+    assert_eq!(
+        LedgerError::from(CapacityError::InsufficientCredit { available: 42 }),
+        LedgerError::InsufficientCredit { available: 42 }
+    );
+}

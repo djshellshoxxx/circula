@@ -190,3 +190,61 @@ fn keyed_exits_do_not_share_keys_across_actors_or_operations() {
         Err(LedgerError::TransactionNotFound(first))
     );
 }
+
+/// Request direction (`proposer == payee`): payee cancels, payer declines, and TTL expiry works.
+#[test]
+fn request_direction_keyed_exits_and_expiry() {
+    let (mut kernel, _) = proposal();
+    let req_tx = |k: &mut LedgerKernel, key: &str, expires_at: Option<i64>| {
+        k.propose_transfer(ProposeTransferRequest {
+            proposer_account_id: "bob".into(),
+            payer_account_id: "alice".into(),
+            payee_account_id: "bob".into(),
+            amount: 25,
+            idempotency_key: key.into(),
+            now: 10,
+            expires_at,
+            note: None,
+        })
+        .unwrap()
+        .id
+    };
+
+    // Payer (alice) declines Bob's request; Bob cannot decline his own request.
+    let r1 = req_tx(&mut kernel, "req-1", Some(100));
+    assert!(matches!(
+        kernel.decline_transfer_keyed(exit(&r1, "bob", "d-bob", 20)),
+        Err(LedgerError::Forbidden(_))
+    ));
+    let declined = kernel
+        .decline_transfer_keyed(exit(&r1, "alice", "d-alice", 20))
+        .unwrap();
+    assert_eq!(declined.status, TxStatus::Declined);
+    assert_eq!(
+        kernel.decline_transfer_keyed(exit(&r1, "alice", "d-alice", 50)),
+        Ok(declined)
+    );
+
+    // Payee (bob) cancels his own request; payer (alice) cannot cancel it.
+    let r2 = req_tx(&mut kernel, "req-2", Some(100));
+    assert!(matches!(
+        kernel.cancel_transfer_keyed(exit(&r2, "alice", "c-alice", 20)),
+        Err(LedgerError::Forbidden(_))
+    ));
+    let cancelled = kernel
+        .cancel_transfer_keyed(exit(&r2, "bob", "c-bob", 20))
+        .unwrap();
+    assert_eq!(cancelled.status, TxStatus::Cancelled);
+
+    // Expiry requires now >= expires_at.
+    let r3 = req_tx(&mut kernel, "req-3", Some(100));
+    assert_eq!(
+        kernel.expire_transfer(&r3, 99).unwrap_err().code(),
+        "validation-failed"
+    );
+    assert_eq!(
+        kernel.expire_transfer(&r3, 100).unwrap().status,
+        TxStatus::Expired
+    );
+    assert!(kernel.verify_ledger().ok);
+}
