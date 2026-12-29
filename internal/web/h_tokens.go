@@ -90,16 +90,18 @@ func (s *server) callerNetworks(r *http.Request, a domain.Actor) ([]option, map[
 	return opts, labels, nil
 }
 
-func (s *server) renderTokens(w http.ResponseWriter, r *http.Request, c *rc, status int, p *page, readChecked, writeChecked bool) {
+func (s *server) renderTokens(w http.ResponseWriter, r *http.Request, c *rc, status int, p *page, readChecked, writeChecked bool, netOpts []option, netLabels map[string]string) {
 	rows, err := s.svc.ListAPITokens(r.Context(), c.actor)
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	netOpts, netLabels, err := s.callerNetworks(r, c.actor)
-	if err != nil {
-		s.fail(w, r, err)
-		return
+	if netOpts == nil {
+		netOpts, netLabels, err = s.callerNetworks(r, c.actor)
+		if err != nil {
+			s.fail(w, r, err)
+			return
+		}
 	}
 	now := s.opts.Clock.Now()
 	list := make([]tokenRow, 0, len(rows))
@@ -148,7 +150,7 @@ func (s *server) renderTokens(w http.ResponseWriter, r *http.Request, c *rc, sta
 
 func (s *server) tokensPage(w http.ResponseWriter, r *http.Request, c *rc) {
 	p := &page{V: map[string]string{"expires_days": strconv.Itoa(defaultTokenExpiryDays)}}
-	s.renderTokens(w, r, c, http.StatusOK, p, true, false)
+	s.renderTokens(w, r, c, http.StatusOK, p, true, false, nil, nil)
 }
 
 func (s *server) tokensCreate(w http.ResponseWriter, r *http.Request, c *rc) {
@@ -196,16 +198,20 @@ func (s *server) tokensCreate(w http.ResponseWriter, r *http.Request, c *rc) {
 		errs = append(errs, fieldErr{"expires_days", messages.Text("tokens.err.expires_days")})
 	}
 
-	_, netLabels, err := s.callerNetworks(r, c.actor)
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
+	var netOpts []option
+	var netLabels map[string]string
 	if networkID != "" {
 		if !domain.ValidRecordID(networkID) {
 			errs = append(errs, fieldErr{"network_id", messages.Text("tokens.err.network")})
-		} else if _, member := netLabels[networkID]; !member {
-			errs = append(errs, fieldErr{"network_id", messages.Text("tokens.err.network")})
+		} else {
+			netOpts, netLabels, err = s.callerNetworks(r, c.actor)
+			if err != nil {
+				s.fail(w, r, err)
+				return
+			}
+			if _, member := netLabels[networkID]; !member {
+				errs = append(errs, fieldErr{"network_id", messages.Text("tokens.err.network")})
+			}
 		}
 	}
 
@@ -219,7 +225,7 @@ func (s *server) tokensCreate(w http.ResponseWriter, r *http.Request, c *rc) {
 			Summary: messages.Text("tokens.err.summary"),
 			Errors:  errs,
 			V:       vals,
-		}, readChecked, writeChecked)
+		}, readChecked, writeChecked, netOpts, netLabels)
 		return
 	}
 
@@ -236,16 +242,20 @@ func (s *server) tokensCreate(w http.ResponseWriter, r *http.Request, c *rc) {
 				Summary: messages.Text("tokens.err.summary"),
 				Errors:  []fieldErr{{"network_id", messages.Text("tokens.err.network")}},
 				V:       vals,
-			}, readChecked, writeChecked)
+			}, readChecked, writeChecked, netOpts, netLabels)
 			return
 		}
-		cc := &rc{s: s, ctx: r.Context(), actor: c.actor}
-		if sum, fe, ok := cc.refuse(err); ok {
+		if sum, fe, ok := c.refuse(err); ok {
+			for i := range fe {
+				if fe[i].Field == "expires_at" {
+					fe[i].Field = "expires_days"
+				}
+			}
 			s.renderTokens(w, r, c, http.StatusUnprocessableEntity, &page{
 				Summary: sum,
 				Errors:  fe,
 				V:       vals,
-			}, readChecked, writeChecked)
+			}, readChecked, writeChecked, netOpts, netLabels)
 			return
 		}
 		s.fail(w, r, err)

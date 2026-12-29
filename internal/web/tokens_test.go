@@ -191,6 +191,7 @@ func TestWebAPITokensFlow(t *testing.T) {
 
 func TestWebAPITokensValidationErrors(t *testing.T) {
 	w := newWorld(t)
+	otherNet, _ := w.env.Network(w.admin, "other", nil) // valid UUID where Alice is not a member
 	alice := w.browser(t)
 	alice.login("alice@example.org")
 	form := alice.get("/account/tokens")
@@ -226,6 +227,16 @@ func TestWebAPITokensValidationErrors(t *testing.T) {
 			wantField: `href="#f-expires_days"`,
 		},
 		{
+			name:      "expiry negative",
+			vals:      url.Values{"name": {"Negative expiry"}, "scopes": {"read"}, "expires_days": {"-1"}},
+			wantField: `href="#f-expires_days"`,
+		},
+		{
+			name:      "expiry overflow",
+			vals:      url.Values{"name": {"Overflow expiry"}, "scopes": {"read"}, "expires_days": {"99999999999999999999"}},
+			wantField: `href="#f-expires_days"`,
+		},
+		{
 			name:      "expiry 366",
 			vals:      url.Values{"name": {"Too long"}, "scopes": {"read"}, "expires_days": {"366"}},
 			wantField: `href="#f-expires_days"`,
@@ -236,8 +247,13 @@ func TestWebAPITokensValidationErrors(t *testing.T) {
 			wantField: `href="#f-expires_days"`,
 		},
 		{
-			name:      "invalid network id",
+			name:      "malformed network id",
 			vals:      url.Values{"name": {"Wrong net"}, "scopes": {"read"}, "network_id": {"not-a-member-net"}, "expires_days": {"30"}},
+			wantField: `href="#f-network_id"`,
+		},
+		{
+			name:      "valid uuid non-member network",
+			vals:      url.Values{"name": {"Foreign net"}, "scopes": {"read"}, "network_id": {otherNet.ID}, "expires_days": {"30"}},
 			wantField: `href="#f-network_id"`,
 		},
 	}
@@ -250,6 +266,9 @@ func TestWebAPITokensValidationErrors(t *testing.T) {
 			}
 			checkPage(t, "tokens validation "+tc.name, resp)
 			alice.mustContain(resp, `id="error-summary"`, tc.wantField)
+			if tc.wantField == `href="#f-scopes"` {
+				alice.mustContain(resp, `<input type="checkbox" id="f-scopes"`)
+			}
 			if strings.Contains(resp.Body, "cir_") {
 				t.Error("validation error response must never contain a token secret")
 			}
@@ -304,5 +323,30 @@ func TestWebAPITokensCSRFAndIsolation(t *testing.T) {
 		if p := alice.post("/account/tokens/"+url.PathEscape(badID)+"/revoke", alicePage, nil); p.Status != http.StatusNotFound {
 			t.Errorf("malformed ID %q status = %d, want 404", badID, p.Status)
 		}
+	}
+
+	// Double-revoke of the same token: first succeeds, second returns 404.
+	if p := alice.post("/account/tokens/"+tok.ID+"/revoke", alicePage, nil); p.Status != http.StatusOK || p.URL != "/account/tokens" {
+		t.Fatalf("first revoke landed at %d %s", p.Status, p.URL)
+	}
+	if p := alice.post("/account/tokens/"+tok.ID+"/revoke", alicePage, nil); p.Status != http.StatusNotFound {
+		t.Fatalf("double-revoke status = %d, want 404", p.Status)
+	}
+
+	// SEC-008: forced password change redirects GET and POST /account/tokens to /account/password.
+	tempPW := testutil.Must(w.env.Svc.AdminResetPassword(w.env.Ctx, w.admin, w.net.ID, w.bobM.ID, "temporary reset"))
+	bobReset := w.browser(t)
+	lf := bobReset.get("/login")
+	pwPage := bobReset.post("/login", lf, url.Values{"login": {"bob@example.org"}, "password": {tempPW}})
+	if pwPage.URL != "/account/password" {
+		t.Fatalf("temp password login landed at %s, want /account/password", pwPage.URL)
+	}
+	if p := bobReset.get("/account/tokens"); p.URL != "/account/password" {
+		t.Fatalf("GET /account/tokens with forced password change -> %s, want /account/password", p.URL)
+	}
+	if p := bobReset.post("/account/tokens", pwPage, url.Values{
+		"name": {"Blocked"}, "scopes": {"read"}, "expires_days": {"30"},
+	}); p.URL != "/account/password" {
+		t.Fatalf("POST /account/tokens with forced password change -> %s, want /account/password", p.URL)
 	}
 }

@@ -5256,9 +5256,6 @@
   "tokens.col.network": {
     "other": "Network"
   },
-  "tokens.col.status": {
-    "other": "Status"
-  },
   "tokens.col.created": {
     "other": "Created"
   },

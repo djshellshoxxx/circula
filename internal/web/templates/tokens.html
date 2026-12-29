@@ -5,11 +5,11 @@
 <form method="post" action="/account/tokens" novalidate>
   {{template "csrf" .}}
   {{template "field" dict "P" . "Name" "name" "Label" (msg "tokens.field.name") "Hint" (msg "tokens.field.name_hint") "Max" "80" "Req" true}}
-  <fieldset class="radio{{if .Err "scopes"}} has-error{{end}}" id="f-scopes">
+  <fieldset class="radio{{if .Err "scopes"}} has-error{{end}}">
     <legend>{{msg "tokens.field.scopes"}}</legend>
     <p class="hint" id="h-scopes">{{msg "tokens.field.scopes_hint"}}</p>
     {{with .Err "scopes"}}<p class="error" id="e-scopes"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
-    <label for="f-scope_read"><input type="checkbox" id="f-scope_read" name="scopes" value="read"{{if .D.ReadChecked}} checked{{end}}{{if .Err "scopes"}} aria-invalid="true" aria-describedby="h-scopes e-scopes"{{else}} aria-describedby="h-scopes"{{end}}> {{msg "tokens.scope.read_label"}}</label>
+    <label for="f-scopes"><input type="checkbox" id="f-scopes" name="scopes" value="read"{{if .D.ReadChecked}} checked{{end}}{{if .Err "scopes"}} aria-invalid="true" aria-describedby="h-scopes e-scopes"{{else}} aria-describedby="h-scopes"{{end}}> {{msg "tokens.scope.read_label"}}</label>
     <label for="f-scope_write"><input type="checkbox" id="f-scope_write" name="scopes" value="write"{{if .D.WriteChecked}} checked{{end}}{{if .Err "scopes"}} aria-invalid="true" aria-describedby="h-scopes e-scopes"{{else}} aria-describedby="h-scopes"{{end}}> {{msg "tokens.scope.write_label"}}</label>
   </fieldset>
   {{template "select" dict "P" . "Name" "network_id" "Label" (msg "tokens.field.network") "Hint" (msg "tokens.field.network_hint") "Opts" .D.Networks}}

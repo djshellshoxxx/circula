@@ -115,7 +115,6 @@ func qrEncode(ver int, payload []byte) ([]bool, int) {
 	qrPlaceDataBits(base, isFunc, n, stream)
 
 	// 5. Evaluate all 8 ISO/IEC 18004 data masks and pick the lowest penalty.
-	bestMask := 0
 	bestPenalty := -1
 	var bestGrid []bool
 	cand := make([]bool, n*n)
@@ -126,14 +125,12 @@ func qrEncode(ver int, payload []byte) ([]bool, int) {
 		p := qrPenalty(cand, n)
 		if bestPenalty < 0 || p < bestPenalty {
 			bestPenalty = p
-			bestMask = mask
 			if bestGrid == nil {
 				bestGrid = make([]bool, n*n)
 			}
 			copy(bestGrid, cand)
 		}
 	}
-	_ = bestMask
 	return bestGrid, n
 }
 
