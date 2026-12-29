@@ -22,6 +22,10 @@ type principal struct {
 	// recovery term (admin_recovery_term.go). Such a member may not grant or
 	// revoke the administrator role.
 	tempAdmin bool
+	// delegations holds the member's currently live (unrevoked, unexpired)
+	// narrowly scoped delegations loaded in openAny for active members only.
+	// Delegations never grant RoleAdmin or lasting admin authority.
+	delegations map[domain.DelegatedScope]bool
 }
 
 // requireLasting refuses actions whose effect outlives a break-glass session
@@ -113,6 +117,18 @@ func (s *Service) openAny(tx store.Tx, actor domain.Actor, netID string, scope d
 		}
 		p.mfaMissing = !on
 	}
+	if m.Status == domain.MemberActive {
+		scopes, err := tx.LiveDelegationScopes(netID, m.ID, s.now())
+		if err != nil {
+			return nil, err
+		}
+		if len(scopes) > 0 {
+			p.delegations = make(map[domain.DelegatedScope]bool, len(scopes))
+			for _, sc := range scopes {
+				p.delegations[sc] = true
+			}
+		}
+	}
 	return p, nil
 }
 
@@ -167,6 +183,45 @@ func (p *principal) requireAdmin() error {
 		return domain.Forbidden("mfa-enrolment-required")
 	}
 	return nil
+}
+
+// hasDelegation reports whether p is an active member holding a live
+// delegation for scope. It never grants RoleAdmin or lasting admin authority.
+func (p *principal) hasDelegation(scope domain.DelegatedScope) bool {
+	return p.member != nil && p.member.Status == domain.MemberActive && p.delegations[scope]
+}
+
+// requireAdminOrDelegation permits a System actor, an active administrator
+// (subject to MFA policy), or an active member holding a live delegation for
+// the specified narrow scope. An administrator lacking required MFA may not
+// bypass MFA using a delegation.
+func (p *principal) requireAdminOrDelegation(scope domain.DelegatedScope) error {
+	if err := p.requireAdmin(); err == nil {
+		return nil
+	} else if p.mfaMissing {
+		return err
+	}
+	if p.hasDelegation(scope) {
+		return nil
+	}
+	return domain.Forbidden("administrator role or %s delegation required", scope)
+}
+
+// isDelegatedOnly reports whether p is acting without System or RoleAdmin authority.
+func (p *principal) isDelegatedOnly() bool {
+	return !p.actor.System && (p.member == nil || !p.member.HasRole(domain.RoleAdmin))
+}
+
+// delegatedActorType labels audit events accurately so delegated member actions
+// are never misattributed as network_administrator actions.
+func (p *principal) delegatedActorType() domain.ActorType {
+	if p.actor.System {
+		return domain.ActorSystem
+	}
+	if p.member != nil && p.member.HasRole(domain.RoleAdmin) {
+		return domain.ActorAdmin
+	}
+	return domain.ActorMember
 }
 
 // requireDecider: admin or reviewer.

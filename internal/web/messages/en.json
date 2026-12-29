@@ -5174,5 +5174,23 @@
   },
   "health.back": {
     "other": "Back to the administrator overview"
+  },
+  "validation.label.operation": {
+    "other": "Operation"
+  },
+  "validation.label.request_ttl": {
+    "other": "Request expiry window"
+  },
+  "validation.label.total_operators": {
+    "other": "Total operators"
+  },
+  "validation.label.single_operator_mode": {
+    "other": "Single-operator mode"
+  },
+  "validation.label.consumed_by": {
+    "other": "Consuming operator"
+  },
+  "validation.label.required_approvals": {
+    "other": "Required approvals"
   }
 }

@@ -50,7 +50,7 @@ func (s *Service) CreateInvitation(ctx context.Context, actor domain.Actor, netI
 		if err != nil {
 			return err
 		}
-		if err := p.requireAdmin(); err != nil {
+		if err := p.requireAdminOrDelegation(domain.ScopeMembershipReview); err != nil {
 			return err
 		}
 		// A3-F02, DEC-014: an invitation is a bearer credential that admits a
@@ -58,7 +58,11 @@ func (s *Service) CreateInvitation(ctx context.Context, actor domain.Actor, netI
 		if err := p.requireLasting(); err != nil {
 			return err
 		}
-		if p.net.Status == domain.NetworkClosed {
+		if p.isDelegatedOnly() {
+			if err := p.requireNetworkActive(); err != nil {
+				return err
+			}
+		} else if p.net.Status == domain.NetworkClosed {
 			return domain.InvalidState("network is closed")
 		}
 		now := s.now()
@@ -112,7 +116,11 @@ func (s *Service) CreateInvitation(ctx context.Context, actor domain.Actor, netI
 				return err
 			}
 		}
-		return s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: domain.ActInviteCreated, TargetType: "invitation", TargetID: inv.ID, IdemRef: idemRef})
+		var after map[string]any
+		if p.isDelegatedOnly() {
+			after = map[string]any{"delegated_scope": string(domain.ScopeMembershipReview)}
+		}
+		return s.audit(tx, p, auditEntry{Type: p.delegatedActorType(), Action: domain.ActInviteCreated, TargetType: "invitation", TargetID: inv.ID, IdemRef: idemRef, After: after})
 	})
 	if err != nil {
 		return "", nil, err
@@ -368,13 +376,18 @@ func (s *Service) DecideMembership(ctx context.Context, actor domain.Actor, netI
 		if err != nil {
 			return err
 		}
-		if err := p.requireAdmin(); err != nil {
+		if err := p.requireAdminOrDelegation(domain.ScopeMembershipReview); err != nil {
 			return err
 		}
 		// A3-F02, DEC-014: admission mints the sign-up grant and a denial ends
 		// the membership; neither is a break-glass action.
 		if err := p.requireLasting(); err != nil {
 			return err
+		}
+		if p.isDelegatedOnly() {
+			if err := p.requireNetworkActive(); err != nil {
+				return err
+			}
 		}
 		if err := p.notSelf(memberID); err != nil {
 			return err
@@ -418,8 +431,12 @@ func (s *Service) DecideMembership(ctx context.Context, actor domain.Actor, netI
 				return err
 			}
 		}
-		if err := s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: action, TargetType: "member", TargetID: m.ID,
-			Reason: reason, Subjects: []string{m.ID}, Before: map[string]any{"status": m.Status}, After: map[string]any{"status": to}}); err != nil {
+		after := map[string]any{"status": to}
+		if p.isDelegatedOnly() {
+			after["delegated_scope"] = string(domain.ScopeMembershipReview)
+		}
+		if err := s.audit(tx, p, auditEntry{Type: p.delegatedActorType(), Action: action, TargetType: "member", TargetID: m.ID,
+			Reason: reason, Subjects: []string{m.ID}, Before: map[string]any{"status": m.Status}, After: after}); err != nil {
 			return err
 		}
 		out, err = tx.GetMember(netID, memberID)

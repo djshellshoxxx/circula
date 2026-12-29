@@ -73,7 +73,7 @@ func (s *Service) CreateAnnouncement(ctx context.Context, actor domain.Actor, ne
 		if err != nil {
 			return err
 		}
-		if err := p.requireAdmin(); err != nil {
+		if err := p.requireAdminOrDelegation(domain.ScopeAnnouncements); err != nil {
 			return err
 		}
 		repo, err := announcements(tx)
@@ -106,24 +106,29 @@ func (s *Service) CreateAnnouncement(ctx context.Context, actor domain.Actor, ne
 			if err := repo.InsertAnnouncement(a); err != nil {
 				return "", err
 			}
-			return a.ID, s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: domain.ActAnnouncementCreated,
+			after := map[string]any{"effective_at": eff.UnixMilli(), "supersedes": sup}
+			if p.isDelegatedOnly() {
+				after["delegated_scope"] = string(domain.ScopeAnnouncements)
+			}
+			return a.ID, s.audit(tx, p, auditEntry{Type: p.delegatedActorType(), Action: domain.ActAnnouncementCreated,
 				TargetType: "announcement", TargetID: a.ID, IdemRef: keyRef(in.IdempotencyKey),
-				After: map[string]any{"effective_at": eff.UnixMilli(), "supersedes": sup}})
+				After: after})
 		}, func(id string) (*domain.Announcement, error) { return repo.GetAnnouncement(netID, id) })
 		return err
 	})
 	return out, err
 }
 
-// DeleteAnnouncement retracts an announcement (administrators). The row stays for the audit
-// trail; members and the administrator list no longer show it. A second delete is not-found.
+// DeleteAnnouncement retracts an announcement (administrators or announcements
+// delegates). The row stays for the audit trail; members and the administrator
+// list no longer show it. A second delete is not-found.
 func (s *Service) DeleteAnnouncement(ctx context.Context, actor domain.Actor, netID, id string) error {
 	return s.update(ctx, func(tx store.Tx) error {
 		p, err := s.open(tx, actor, netID, domain.ScopeWrite)
 		if err != nil {
 			return err
 		}
-		if err := p.requireAdmin(); err != nil {
+		if err := p.requireAdminOrDelegation(domain.ScopeAnnouncements); err != nil {
 			return err
 		}
 		repo, err := announcements(tx)
@@ -140,8 +145,12 @@ func (s *Service) DeleteAnnouncement(ctx context.Context, actor domain.Actor, ne
 		if !done {
 			return domain.NotFound("announcement")
 		}
-		return s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: domain.ActAnnouncementDeleted,
-			TargetType: "announcement", TargetID: id})
+		var after map[string]any
+		if p.isDelegatedOnly() {
+			after = map[string]any{"delegated_scope": string(domain.ScopeAnnouncements)}
+		}
+		return s.audit(tx, p, auditEntry{Type: p.delegatedActorType(), Action: domain.ActAnnouncementDeleted,
+			TargetType: "announcement", TargetID: id, After: after})
 	})
 }
 

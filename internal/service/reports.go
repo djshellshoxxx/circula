@@ -252,7 +252,7 @@ func (s *Service) ListReports(ctx context.Context, actor domain.Actor, netID, st
 		if err != nil {
 			return err
 		}
-		if err := p.requireAdmin(); err != nil {
+		if err := p.requireAdminOrDelegation(domain.ScopeDisputeModeration); err != nil {
 			return err
 		}
 		if err := validatePageIDs(pg.AfterID); err != nil {
@@ -297,10 +297,10 @@ type HandleReportInput struct {
 	IdempotencyKey string `json:"-"`
 }
 
-// HandleReport marks an open report handled (administrators only), audits it
-// and tells the reporter that it was reviewed. It does not itself act on the
-// target; the administrator uses the normal, audited member, listing and
-// dispute tools.
+// HandleReport marks an open report handled (administrators or
+// dispute_moderation delegates), audits it and tells the reporter that it was
+// reviewed. It does not itself act on the target; the administrator uses the
+// normal, audited member, listing and dispute tools.
 func (s *Service) HandleReport(ctx context.Context, actor domain.Actor, netID string, in HandleReportInput) (*store.Report, error) {
 	var out *store.Report
 	err := s.update(ctx, func(tx store.Tx) error {
@@ -308,7 +308,7 @@ func (s *Service) HandleReport(ctx context.Context, actor domain.Actor, netID st
 		if err != nil {
 			return err
 		}
-		if err := p.requireAdmin(); err != nil {
+		if err := p.requireAdminOrDelegation(domain.ScopeDisputeModeration); err != nil {
 			return err
 		}
 		out, err = idempotent(s, tx, netID, actor, "report.handle", in.IdempotencyKey, in, func() (string, error) {
@@ -332,9 +332,13 @@ func (s *Service) HandleReport(ctx context.Context, actor domain.Actor, netID st
 				"An administrator reviewed your report. Thank you for raising it.", "", ""); err != nil {
 				return "", err
 			}
-			return r.ID, s.audit(tx, p, auditEntry{Type: p.actorType(domain.ActorAdmin), Action: domain.ActReportHandled,
+			after := map[string]any{"status": "handled"}
+			if p.isDelegatedOnly() {
+				after["delegated_scope"] = string(domain.ScopeDisputeModeration)
+			}
+			return r.ID, s.audit(tx, p, auditEntry{Type: p.delegatedActorType(), Action: domain.ActReportHandled,
 				TargetType: "report", TargetID: r.ID, Reason: note, IdemRef: keyRef(in.IdempotencyKey),
-				Subjects: []string{r.ReporterID}, Before: map[string]any{"status": "open"}, After: map[string]any{"status": "handled"}})
+				Subjects: []string{r.ReporterID}, Before: map[string]any{"status": "open"}, After: after})
 		}, func(id string) (*store.Report, error) { return loadIndependentReport(tx, p, id) })
 		return err
 	})
