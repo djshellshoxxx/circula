@@ -5,7 +5,7 @@
 - [x] E17: `circula migrate -preflight` rehearses pending migrations on a private copy; the database is opened read-only (OPS-023, `TestMigratePreflight`).
 - [x] E05: `circula backup-status` reports freshness and restore admission checks for the newest backup; operator CLI only, no web or API view (OPS-018, `TestBackupStatus`).
 - [x] E01: `serve -check-config` and serve start-up validate TLS files and the audit mirror path before the database is opened (OPS-007, `TestCheckConfigRefusesUnloadableTLS`).
-- [ ] Stress and security testing of these commands is deferred to the combined app and SDK pass; only one focused test per behaviour was run.
+- [x] Stress and security testing of E17 (`migrate -preflight`), E05 (`backup-status`), and E01 (`serve -check-config`) completed in `cmd/circula/ops_readiness_stress_test.go` (`TestOpsReadinessMigratePreflightSecurityAndStress`, `TestOpsReadinessBackupStatusSecurityAndTamper`, `TestOpsReadinessCheckConfigSecurityBoundaries`), hardening symlink and audit-mirror writability refusals in `preflight.go`, `backup_status.go`, and `tls.go`.
 
 ## 2026-12-21 Pacific: onboarding checklist (E03) and policy change history (E09)
 - [x] E03: dashboard "Get started" checklist, shown only while a step is open (active listing, a trade, recovery codes; terms always accepted); existing reads only. `TestE03OnboardingChecklist`.

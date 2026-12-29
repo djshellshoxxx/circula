@@ -13,7 +13,7 @@ Status: roadmap gives no implementation status. Easy items: `PARTIAL` = main has
 | E08 | Community health dashboard | none | /n/{slug}/admin/health (internal/web/h_health.go, internal/service/health.go), /metrics | PARTIAL |
 | E03 | Guided onboarding | none | dashboard checklist `onboarding()` (internal/web/h_home.go), /join/{token} | PARTIAL |
 | E04, E19 | Personal economic dashboard; circulation dashboard | rwd.md | /n/{slug}/history, /inbox; internal/repository/circulation.go | PARTIAL |
-| E05 | Backup health dashboard | none | internal/service/restore_credentials.go (no dashboard) | OPEN |
+| E05 | Backup health dashboard | none | `circula backup-status` (cmd/circula/backup_status.go, ops_readiness_test.go, ops_readiness_stress_test.go); operator CLI only, no web/API view | PARTIAL |
 | E06 | Emergency read-only controls | none | maintenance mode: writes refused, reads allowed (cmd/circula/maintenance.go, serve.go) | PARTIAL |
 | E07 | Personal privacy dashboard | uxe.md | /n/{slug}/privacy, /account/security | PARTIAL |
 | E09 | Policy history and comparison | gov.md | /n/{slug}/policy, /n/{slug}/admin/policy | PARTIAL |
@@ -23,7 +23,7 @@ Status: roadmap gives no implementation status. Easy items: `PARTIAL` = main has
 | E13, E21 | Marketplace search; wanted listings | mkt.md, uxe.md | /n/{slug}/listings, /directory (saved search: none) | PARTIAL |
 | E14, E15 | Membership; inactive-member management | none | /n/{slug}/admin/members/{id}/{action}, /admin/inactive | PARTIAL |
 | E16 | Capacity monitoring | none | circula-core capacity.rs; h_health.go | PARTIAL |
-| E17 | Migration preflight | none | internal/netimport verify.go (archive verify only) | OPEN |
+| E17 | Migration preflight | none | `circula migrate -preflight` (cmd/circula/preflight.go, ops_readiness_test.go, ops_readiness_stress_test.go); read-only copy rehearsal | PARTIAL |
 | E18 | Authorized personal export | none | /n/{slug}/erase-my-data, /admin/exports; circula-core export.rs; circula-client exports.rs | PARTIAL |
 | E20 | Multi-network dashboard | none | /n/{slug}/admin/network; circula-core network_access.rs | PARTIAL |
 | M01, MH07 | Ledger verification; personal ledger verification | none | circula-core ledger.rs; internal/netimport verify.go | HOLD |
