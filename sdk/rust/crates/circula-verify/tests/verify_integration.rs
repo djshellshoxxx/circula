@@ -977,3 +977,823 @@ fn export_package_is_checked_against_manifest_and_reconciliation() {
     let bad = circula_verify::verify_export_files(&package(6));
     assert!(bad.findings[0].contains("balance"), "{:?}", bad.findings);
 }
+
+#[test]
+fn audit_chain_sa13_legacy_without_head_api_and_cli() {
+    use circula_crypto::AuditVerifyOptions;
+    use circula_verify::cli::run_command;
+    use circula_verify::verify_audit_chain_bytes_with_options;
+
+    let chain = build_audit_chain(3);
+    let head = chain.last().unwrap();
+    let chain_json = serde_json::to_vec(&chain).unwrap();
+
+    // Default options still fail closed without an expected head.
+    let strict_no_head =
+        verify_audit_chain_bytes_with_options(&chain_json, None, AuditVerifyOptions::default());
+    assert!(!strict_no_head.ok);
+
+    // SA-13 legacy mode allows missing head while still verifying hashes and links.
+    let legacy_ok = verify_audit_chain_bytes_with_options(
+        &chain_json,
+        None,
+        AuditVerifyOptions {
+            legacy_audit_without_head: true,
+        },
+    );
+    assert!(legacy_ok.ok, "unexpected: {:?}", legacy_ok.findings);
+    assert_eq!(legacy_ok.details["events_checked"], 3);
+    assert_eq!(legacy_ok.details["last_seq"], 3);
+    assert_eq!(legacy_ok.details["legacy_audit_without_head"], true);
+
+    // Tampered chain still fails even under SA-13 legacy mode!
+    let mut tampered = chain.clone();
+    tampered[1].reason = "corrupted".into();
+    let tampered_json = serde_json::to_vec(&tampered).unwrap();
+    let legacy_bad = verify_audit_chain_bytes_with_options(
+        &tampered_json,
+        None,
+        AuditVerifyOptions {
+            legacy_audit_without_head: true,
+        },
+    );
+    assert!(!legacy_bad.ok);
+    assert!(legacy_bad
+        .findings
+        .iter()
+        .any(|f| f.contains("does not match its hash")));
+
+    // CLI parser accepts --legacy-without-head and rejects combining it with --head-seq/--head-hash.
+    assert!(matches!(
+        parse_args([
+            "verify-audit-chain",
+            "--file",
+            "e.json",
+            "--legacy-without-head"
+        ]),
+        Ok(Command::VerifyAuditChain {
+            legacy_without_head: true,
+            head_seq: None,
+            head_hash: None,
+            ..
+        })
+    ));
+    assert!(parse_args([
+        "verify-audit-chain",
+        "--file",
+        "e.json",
+        "--legacy-without-head",
+        "--head-seq",
+        "3",
+        "--head-hash",
+        &head.hash,
+    ])
+    .is_err());
+
+    // CLI run_command roundtrip with real file and symlink rejection.
+    let dir = std::env::temp_dir().join(format!("circula-verify-sa13-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let chain_path = dir.join("chain.json");
+    std::fs::write(&chain_path, &chain_json).unwrap();
+
+    let cmd = parse_args([
+        "verify-audit-chain",
+        "--file",
+        chain_path.to_str().unwrap(),
+        "--legacy-without-head",
+    ])
+    .unwrap();
+    let rep = run_command(cmd).unwrap().unwrap();
+    assert!(rep.ok, "{:?}", rep.findings);
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn anchor_against_chains_api_and_cli_cross_checks_and_redacts_key() {
+    use circula_crypto::anchor::anchor_db_id_from_events;
+    use circula_verify::cli::run_command;
+    use circula_verify::verify_anchor_against_chains_bytes;
+
+    let secret_key = b"anchor-chains-secret-canary-9876";
+    let net_chain = build_audit_chain(3);
+    let mut plat_chain = Vec::new();
+    let mut prev = String::new();
+    for i in 1..=2 {
+        let mut ev = AuditEventRecord {
+            prev_hash: prev.clone(),
+            id: format!("plat-{i}"),
+            network_id: String::new(),
+            seq: i,
+            occurred_at_ms: 1_750_000_000_500 + i * 1_000,
+            actor_type: "system".into(),
+            action: "platform.check".into(),
+            ..Default::default()
+        };
+        ev.hash = audit_hash(&ev);
+        prev = ev.hash.clone();
+        plat_chain.push(ev);
+    }
+
+    let db_id = anchor_db_id_from_events(net_chain.iter().chain(plat_chain.iter()));
+    let mut anchor = AuditAnchor {
+        version: ANCHOR_VERSION_V2,
+        created_at: "2026-06-01T12:00:00Z".into(),
+        db_id,
+        networks: vec![AnchorNetwork {
+            network_id: "net-1".into(),
+            slug: "commons".into(),
+            seq: 2,
+            hash: net_chain[1].hash.clone(),
+        }],
+        platform: Some(AnchorCheckpoint {
+            seq: 2,
+            hash: plat_chain[1].hash.clone(),
+        }),
+        mac: None,
+    };
+    anchor.mac = Some(compute_anchor_mac(&anchor, secret_key).unwrap());
+    let anchor_json = serde_json::to_vec(&anchor).unwrap();
+
+    let chains_json = serde_json::to_vec(&serde_json::json!({
+        "platform": plat_chain,
+        "net-1": net_chain,
+    }))
+    .unwrap();
+
+    // Valid authenticated anchor + post-anchor growth passes.
+    let ok = verify_anchor_against_chains_bytes(&anchor_json, Some(secret_key), &chains_json);
+    assert!(ok.ok, "unexpected: {:?}", ok.findings);
+    assert_eq!(ok.details["auth"], "verified");
+    assert_eq!(ok.details["chains_checked"], true);
+    assert_eq!(ok.details["scopes_checked"], 2);
+    assert!(!serde_json::to_string(&ok)
+        .unwrap()
+        .contains("anchor-chains-secret-canary-9876"));
+
+    // Wrong key fails closed without leaking key.
+    let wrong = verify_anchor_against_chains_bytes(
+        &anchor_json,
+        Some(b"wrong-anchor-chains-canary-000"),
+        &chains_json,
+    );
+    assert!(!wrong.ok);
+    assert!(!serde_json::to_string(&wrong)
+        .unwrap()
+        .contains("wrong-anchor-chains-canary-000"));
+
+    // Truncated network chain (only 1 event while anchor expects seq 2) fails.
+    let truncated_json = serde_json::to_vec(&serde_json::json!({
+        "platform": plat_chain,
+        "net-1": &net_chain[..1],
+    }))
+    .unwrap();
+    let trunc = verify_anchor_against_chains_bytes(&anchor_json, Some(secret_key), &truncated_json);
+    assert!(!trunc.ok);
+    assert!(trunc.findings.iter().any(|f| f.contains("missing")));
+
+    // CLI --chains roundtrip + symlink rejection.
+    let dir = std::env::temp_dir().join(format!(
+        "circula-verify-anchor-chains-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let anchor_path = dir.join("anchor.json");
+    let chains_path = dir.join("chains.json");
+    let key_path = dir.join("anchor.key");
+    std::fs::write(&anchor_path, &anchor_json).unwrap();
+    std::fs::write(&chains_path, &chains_json).unwrap();
+    {
+        use std::io::Write;
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        opts.open(&key_path).unwrap().write_all(secret_key).unwrap();
+    }
+
+    let cmd = parse_args([
+        "verify-anchor",
+        "--file",
+        anchor_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+        "--chains",
+        chains_path.to_str().unwrap(),
+    ])
+    .unwrap();
+    let cli_ok = run_command(cmd).unwrap().unwrap();
+    assert!(cli_ok.ok, "{:?}", cli_ok.findings);
+
+    #[cfg(unix)]
+    {
+        let sym = dir.join("chains-link.json");
+        std::os::unix::fs::symlink(&chains_path, &sym).unwrap();
+        let sym_cmd = parse_args([
+            "verify-anchor",
+            "--file",
+            anchor_path.to_str().unwrap(),
+            "--key-file",
+            key_path.to_str().unwrap(),
+            "--chains",
+            sym.to_str().unwrap(),
+        ])
+        .unwrap();
+        let err = run_command(sym_cmd).unwrap_err();
+        assert!(err.contains("symlinks are not permitted"), "got: {err}");
+    }
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn checkpoint_and_quorum_against_audit_chain_api_and_cli() {
+    use circula_verify::cli::run_command;
+    use circula_verify::{
+        verify_checkpoint_against_audit_chain_bytes,
+        verify_quorum_checkpoint_against_audit_chain_bytes,
+    };
+
+    let s1 = Ed25519CheckpointSigner::from_seed(SecretKey32::from_bytes([0x11; 32]));
+    let s2 = Ed25519CheckpointSigner::from_seed(SecretKey32::from_bytes([0x22; 32]));
+    let chain = build_audit_chain(3);
+    let head = chain.last().unwrap();
+    let chain_json = serde_json::to_vec(&chain).unwrap();
+
+    let payload = CheckpointPayload {
+        network_id: "net-1".into(),
+        audit_seq: 2,
+        audit_hash: chain[1].hash.clone(),
+        ledger_seq: 10,
+        backup_seq: 1,
+        created_at_ms: 1_750_000_010_000,
+    };
+    let single = s1.sign_checkpoint(&payload).unwrap();
+    let single_json = serde_json::to_vec(&single).unwrap();
+    let pk1 = vec![s1.public_key().to_hex()];
+
+    // Valid single-signer cross-check (live ledger_seq >= checkpoint ledger_seq).
+    let ok = verify_checkpoint_against_audit_chain_bytes(
+        &single_json,
+        &pk1,
+        &chain_json,
+        Some((head.seq, &head.hash)),
+        12,
+    );
+    assert!(ok.ok, "unexpected: {:?}", ok.findings);
+    assert_eq!(ok.details["audit_chain_checked"], true);
+    assert_eq!(ok.details["events_checked"], 3);
+
+    // Ledger seq behind checkpoint fails.
+    let behind = verify_checkpoint_against_audit_chain_bytes(
+        &single_json,
+        &pk1,
+        &chain_json,
+        Some((head.seq, &head.hash)),
+        9,
+    );
+    assert!(!behind.ok);
+    assert!(behind.findings.iter().any(|f| f.contains("ledger_seq")));
+
+    // Audit hash mismatch fails.
+    let mut bad_payload = payload.clone();
+    bad_payload.audit_hash = "ff".repeat(32);
+    let bad_single_json = serde_json::to_vec(&s1.sign_checkpoint(&bad_payload).unwrap()).unwrap();
+    let bad_hash = verify_checkpoint_against_audit_chain_bytes(
+        &bad_single_json,
+        &pk1,
+        &chain_json,
+        Some((head.seq, &head.hash)),
+        12,
+    );
+    assert!(!bad_hash.ok);
+
+    // Valid 2-of-2 quorum cross-check.
+    let mut q = QuorumCheckpoint::new(payload);
+    q.push_signed(&s1.sign_checkpoint(&q.payload).unwrap())
+        .unwrap();
+    q.push_signed(&s2.sign_checkpoint(&q.payload).unwrap())
+        .unwrap();
+    let q_json = serde_json::to_vec(&q).unwrap();
+    let pks = vec![s1.public_key().to_hex(), s2.public_key().to_hex()];
+    let q_ok = verify_quorum_checkpoint_against_audit_chain_bytes(
+        &q_json,
+        &pks,
+        2,
+        &chain_json,
+        Some((head.seq, &head.hash)),
+        10,
+    );
+    assert!(q_ok.ok, "unexpected: {:?}", q_ok.findings);
+    assert_eq!(q_ok.details["mode"], "quorum");
+    assert_eq!(q_ok.details["audit_chain_checked"], true);
+
+    // CLI flag validation: --audit-chain requires --ledger-seq; expected-head flags require both and --audit-chain.
+    assert!(parse_args([
+        "verify-checkpoint",
+        "--file",
+        "c.json",
+        "--pubkey",
+        &pk1[0],
+        "--audit-chain",
+        "e.json"
+    ])
+    .is_err());
+    assert!(parse_args([
+        "verify-checkpoint",
+        "--file",
+        "c.json",
+        "--pubkey",
+        &pk1[0],
+        "--ledger-seq",
+        "10"
+    ])
+    .is_err());
+    assert!(parse_args([
+        "verify-checkpoint",
+        "--file",
+        "c.json",
+        "--pubkey",
+        &pk1[0],
+        "--expected-head-seq",
+        "3",
+        "--expected-head-hash",
+        &head.hash
+    ])
+    .is_err());
+
+    // CLI execution roundtrip.
+    let dir = std::env::temp_dir().join(format!("circula-verify-cp-chain-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let cp_path = dir.join("cp.json");
+    let q_path = dir.join("q.json");
+    let ev_path = dir.join("events.json");
+    std::fs::write(&cp_path, &single_json).unwrap();
+    std::fs::write(&q_path, &q_json).unwrap();
+    std::fs::write(&ev_path, &chain_json).unwrap();
+
+    let cmd = parse_args([
+        "verify-checkpoint",
+        "--file",
+        cp_path.to_str().unwrap(),
+        "--pubkey",
+        &pk1[0],
+        "--audit-chain",
+        ev_path.to_str().unwrap(),
+        "--ledger-seq",
+        "12",
+        "--expected-head-seq",
+        &head.seq.to_string(),
+        "--expected-head-hash",
+        &head.hash,
+    ])
+    .unwrap();
+    let cli_ok = run_command(cmd).unwrap().unwrap();
+    assert!(cli_ok.ok, "{:?}", cli_ok.findings);
+
+    let q_cmd = parse_args([
+        "verify-checkpoint",
+        "--file",
+        q_path.to_str().unwrap(),
+        "--pubkey",
+        &pks[0],
+        "--pubkey",
+        &pks[1],
+        "--threshold",
+        "2",
+        "--audit-chain",
+        ev_path.to_str().unwrap(),
+        "--ledger-seq",
+        "10",
+        "--expected-head-seq",
+        &head.seq.to_string(),
+        "--expected-head-hash",
+        &head.hash,
+    ])
+    .unwrap();
+    let cli_q_ok = run_command(q_cmd).unwrap().unwrap();
+    assert!(cli_q_ok.ok, "{:?}", cli_q_ok.findings);
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn verify_snapshot_api_and_cli_valid_tampered_corrupt_and_symlink_rejected() {
+    use circula_verify::cli::run_command;
+    use circula_verify::verify_snapshot_bytes;
+
+    let valid_snapshot = serde_json::json!({
+        "network_id": "net-1",
+        "policies": [
+            {"network_id": "net-1", "version": 1, "default_credit_limit": 5000}
+        ],
+        "accounts": [
+            {"network_id": "net-1", "id": "alice", "is_system": false, "balance": -1000},
+            {"network_id": "net-1", "id": "bob", "is_system": false, "balance": 1000}
+        ],
+        "transactions": [
+            {"network_id": "net-1", "id": "tx-1", "kind": "trade", "status": "completed", "amount": 1000, "reversed_total": 0}
+        ],
+        "entries": [
+            {"network_id": "net-1", "id": "e-1", "tx_id": "tx-1", "account_id": "alice", "amount": -1000, "ledger_seq": 1, "posted_at": 100},
+            {"network_id": "net-1", "id": "e-2", "tx_id": "tx-1", "account_id": "bob", "amount": 1000, "ledger_seq": 1, "posted_at": 100}
+        ],
+        "credit_checks": [
+            {
+                "entry_id": "e-1",
+                "network_id": "net-1",
+                "legacy_unverified": false,
+                "checked_at": 100,
+                "policy_version": 1,
+                "balance_before": 0,
+                "is_system": false,
+                "limit_override": null,
+                "limit_override_until": null,
+                "effective_limit": 5000
+            }
+        ]
+    });
+    let valid_bytes = serde_json::to_vec(&valid_snapshot).unwrap();
+    let ok = verify_snapshot_bytes(&valid_bytes);
+    assert!(ok.ok, "unexpected findings: {:?}", ok.findings);
+    assert_eq!(ok.kind, "snapshot");
+    assert_eq!(ok.details["coverage"]["status"], "complete");
+    assert_eq!(ok.details["coverage"]["checked_debits"], 1);
+
+    // Tampered balance fails (LED-3 balance mismatch + non-zero-sum).
+    let mut tampered = valid_snapshot.clone();
+    tampered["accounts"][1]["balance"] = serde_json::json!(999);
+    let bad = verify_snapshot_bytes(&serde_json::to_vec(&tampered).unwrap());
+    assert!(!bad.ok);
+    assert!(!bad.findings.is_empty());
+
+    // Corrupt credit_checks row (legacy_unverified=true WITH witness fields) fails closed.
+    let mut corrupt = valid_snapshot.clone();
+    corrupt["credit_checks"][0]["legacy_unverified"] = serde_json::json!(true);
+    let bad_corrupt = verify_snapshot_bytes(&serde_json::to_vec(&corrupt).unwrap());
+    assert!(!bad_corrupt.ok);
+
+    // CLI missing --file rejected.
+    assert!(parse_args(["verify-snapshot"]).is_err());
+
+    // CLI run_command roundtrip + symlink rejection.
+    let dir = std::env::temp_dir().join(format!("circula-verify-snap-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let snap_path = dir.join("snapshot.json");
+    std::fs::write(&snap_path, &valid_bytes).unwrap();
+
+    let cmd = parse_args(["verify-snapshot", "--file", snap_path.to_str().unwrap()]).unwrap();
+    let cli_ok = run_command(cmd).unwrap().unwrap();
+    assert!(cli_ok.ok, "{:?}", cli_ok.findings);
+
+    #[cfg(unix)]
+    {
+        let sym = dir.join("snap-link.json");
+        std::os::unix::fs::symlink(&snap_path, &sym).unwrap();
+        let sym_cmd = parse_args(["verify-snapshot", "--file", sym.to_str().unwrap()]).unwrap();
+        let err = run_command(sym_cmd).unwrap_err();
+        assert!(err.contains("symlinks are not permitted"), "got: {err}");
+    }
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn verify_rollback_anchor_and_manifest_key_env_cli() {
+    use circula_verify::cli::run_command;
+    use circula_verify::verify_rollback_anchor_bytes;
+    use sha2::{Digest, Sha256};
+
+    let signing_key = b"rollback-anchor-secret-canary-5555";
+    let key = SecretBytes::new(signing_key);
+
+    let mut manifest = sample_manifest();
+    manifest.backup_seq = 7;
+    manifest.cipher = "aes-256-gcm-chunked-v1".into();
+    sign_manifest_v2(&mut manifest, &key).unwrap();
+    let manifest_json = serde_json::to_vec(&manifest).unwrap();
+
+    // Build authentic Go rollback anchor v1.
+    let anchor_bytes = {
+        fn hmac_sha256(key: &[u8], a: &[u8], b: &[u8]) -> [u8; 32] {
+            let mut k = [0u8; 64];
+            if key.len() > 64 {
+                k[..32].copy_from_slice(&Sha256::digest(key));
+            } else {
+                k[..key.len()].copy_from_slice(key);
+            }
+            let ipad: [u8; 64] = std::array::from_fn(|i| k[i] ^ 0x36);
+            let opad: [u8; 64] = std::array::from_fn(|i| k[i] ^ 0x5c);
+            let mut inner = Sha256::new();
+            inner.update(ipad);
+            inner.update(a);
+            inner.update(b);
+            let inner_hash = inner.finalize();
+            let mut outer = Sha256::new();
+            outer.update(opad);
+            outer.update(inner_hash);
+            outer.finalize().into()
+        }
+        #[derive(serde::Serialize)]
+        struct AnchorOut<'a> {
+            version: i32,
+            backup_seq: i64,
+            created_at: &'a str,
+            schema_version: i32,
+            backup_sha256: &'a str,
+        }
+        let body = serde_json::to_vec(&AnchorOut {
+            version: 1,
+            backup_seq: manifest.backup_seq,
+            created_at: &manifest.created_at,
+            schema_version: manifest.schema_version,
+            backup_sha256: &manifest.sha256,
+        })
+        .unwrap();
+        let tag = hex::encode(hmac_sha256(
+            signing_key,
+            b"circula-rollback-anchor-v1\n",
+            &body,
+        ));
+        let mut val: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        val["hmac_sha256"] = serde_json::Value::String(tag);
+        serde_json::to_vec(&val).unwrap()
+    };
+
+    // Standalone rollback anchor verification passes and never leaks secret key.
+    let standalone_ok = verify_rollback_anchor_bytes(&anchor_bytes, signing_key, None);
+    assert!(standalone_ok.ok, "{:?}", standalone_ok.findings);
+    assert_eq!(standalone_ok.kind, "rollback-anchor");
+    assert_eq!(standalone_ok.details["backup_seq"], 7);
+    assert_eq!(standalone_ok.details["manifest_checked"], false);
+    assert!(!serde_json::to_string(&standalone_ok)
+        .unwrap()
+        .contains("rollback-anchor-secret-canary-5555"));
+
+    // Comparing against matching v2 manifest passes.
+    let with_manifest_ok =
+        verify_rollback_anchor_bytes(&anchor_bytes, signing_key, Some(&manifest_json));
+    assert!(with_manifest_ok.ok, "{:?}", with_manifest_ok.findings);
+    assert_eq!(with_manifest_ok.details["manifest_checked"], true);
+
+    // Regressed manifest fails with Rollback.
+    let mut older = manifest.clone();
+    older.backup_seq = 6;
+    sign_manifest_v2(&mut older, &key).unwrap();
+    let rb_fail = verify_rollback_anchor_bytes(
+        &anchor_bytes,
+        signing_key,
+        Some(&serde_json::to_vec(&older).unwrap()),
+    );
+    assert!(!rb_fail.ok);
+
+    // Wrong key fails without leaking key.
+    let wrong_key_fail =
+        verify_rollback_anchor_bytes(&anchor_bytes, b"wrong-rollback-canary-key", None);
+    assert!(!wrong_key_fail.ok);
+    assert!(!serde_json::to_string(&wrong_key_fail)
+        .unwrap()
+        .contains("wrong-rollback-canary-key"));
+
+    // Tampered anchor fails.
+    let mut tampered_val: serde_json::Value = serde_json::from_slice(&anchor_bytes).unwrap();
+    tampered_val["backup_seq"] = serde_json::json!(99);
+    assert!(
+        !verify_rollback_anchor_bytes(
+            &serde_json::to_vec(&tampered_val).unwrap(),
+            signing_key,
+            None
+        )
+        .ok
+    );
+
+    // CLI parser checks for verify-rollback-anchor and --manifest-key-env on verify-backup.
+    assert!(parse_args(["verify-rollback-anchor", "--file", "a.json"]).is_err());
+    assert!(parse_args([
+        "verify-rollback-anchor",
+        "--file",
+        "a.json",
+        "--key-file",
+        "k",
+        "--key-env",
+        "K"
+    ])
+    .is_err());
+    assert!(matches!(
+        parse_args([
+            "verify-backup",
+            "--file",
+            "b.enc",
+            "--key-env",
+            "ENC_KEY",
+            "--manifest",
+            "m.json",
+            "--manifest-key-env",
+            "MAN_KEY"
+        ]),
+        Ok(Command::VerifySignedBackup { .. })
+    ));
+    assert!(parse_args([
+        "verify-backup",
+        "--file",
+        "b.enc",
+        "--key-env",
+        "ENC_KEY",
+        "--manifest",
+        "m.json",
+        "--manifest-key-file",
+        "k",
+        "--manifest-key-env",
+        "MAN_KEY"
+    ])
+    .is_err());
+
+    // CLI run_command roundtrip for verify-rollback-anchor.
+    let dir = std::env::temp_dir().join(format!("circula-verify-rb-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let anchor_path = dir.join("rollback.json");
+    let man_path = dir.join("manifest.json");
+    let key_path = dir.join("sign.key");
+    std::fs::write(&anchor_path, &anchor_bytes).unwrap();
+    std::fs::write(&man_path, &manifest_json).unwrap();
+    {
+        use std::io::Write;
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        opts.open(&key_path)
+            .unwrap()
+            .write_all(signing_key)
+            .unwrap();
+    }
+
+    let cmd = parse_args([
+        "verify-rollback-anchor",
+        "--file",
+        anchor_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+        "--manifest",
+        man_path.to_str().unwrap(),
+    ])
+    .unwrap();
+    let cli_ok = run_command(cmd).unwrap().unwrap();
+    assert!(cli_ok.ok, "{:?}", cli_ok.findings);
+
+    // Symlink rejection on verify-rollback-anchor --file and --manifest.
+    #[cfg(unix)]
+    {
+        let sym_anchor = dir.join("rollback-link.json");
+        std::os::unix::fs::symlink(&anchor_path, &sym_anchor).unwrap();
+        let sym_cmd = parse_args([
+            "verify-rollback-anchor",
+            "--file",
+            sym_anchor.to_str().unwrap(),
+            "--key-file",
+            key_path.to_str().unwrap(),
+        ])
+        .unwrap();
+        assert!(run_command(sym_cmd)
+            .unwrap_err()
+            .contains("symlinks are not permitted"));
+
+        let sym_man = dir.join("manifest-link.json");
+        std::os::unix::fs::symlink(&man_path, &sym_man).unwrap();
+        let sym_man_cmd = parse_args([
+            "verify-rollback-anchor",
+            "--file",
+            anchor_path.to_str().unwrap(),
+            "--key-file",
+            key_path.to_str().unwrap(),
+            "--manifest",
+            sym_man.to_str().unwrap(),
+        ])
+        .unwrap();
+        assert!(run_command(sym_man_cmd)
+            .unwrap_err()
+            .contains("symlinks are not permitted"));
+    }
+
+    // Real CLI binary invocation testing --key-env on verify-rollback-anchor and --manifest-key-env on verify-backup.
+    let bin = env!("CARGO_BIN_EXE_circula-verify");
+    let rb_out = std::process::Command::new(bin)
+        .args([
+            "verify-rollback-anchor",
+            "--file",
+            anchor_path.to_str().unwrap(),
+            "--key-env",
+            "CIRCULA_TEST_ROLLBACK_KEY",
+            "--manifest",
+            man_path.to_str().unwrap(),
+        ])
+        .env(
+            "CIRCULA_TEST_ROLLBACK_KEY",
+            "rollback-anchor-secret-canary-5555",
+        )
+        .output()
+        .expect("run circula-verify binary");
+    assert!(
+        rb_out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&rb_out.stderr)
+    );
+    let rb_stdout = String::from_utf8_lossy(&rb_out.stdout);
+    assert!(!rb_stdout.contains("rollback-anchor-secret-canary-5555"));
+    let rb_json: serde_json::Value = serde_json::from_str(&rb_stdout).unwrap();
+    assert_eq!(rb_json["ok"], true);
+    assert_eq!(rb_json["kind"], "rollback-anchor");
+
+    // End-to-end verify-backup with --key-env and --manifest-key-env.
+    let enc_secret = b64_std_encode(&[0x55u8; 32]);
+    let plaintext = b"backup payload verified via env keys";
+    let container = encrypt_backup(plaintext, enc_secret.as_bytes(), 16, [9; 16], [8; 8]).unwrap();
+    let mut enc_man = sample_manifest();
+    enc_man.backup_seq = 1;
+    enc_man.cipher = "aes-256-gcm-chunked-v1".into();
+    enc_man.bytes = container.len() as i64;
+    enc_man.sha256 = hex::encode(Sha256::digest(&container));
+    enc_man.plaintext_bytes = plaintext.len() as i64;
+    enc_man.plaintext_sha256 = hex::encode(Sha256::digest(plaintext));
+    sign_manifest_v2(&mut enc_man, &key).unwrap();
+    let enc_backup_path = dir.join("env-backup.enc");
+    let enc_man_path = dir.join("env-manifest.json");
+    std::fs::write(&enc_backup_path, &container).unwrap();
+    std::fs::write(&enc_man_path, serde_json::to_vec(&enc_man).unwrap()).unwrap();
+
+    let bk_out = std::process::Command::new(bin)
+        .args([
+            "verify-backup",
+            "--file",
+            enc_backup_path.to_str().unwrap(),
+            "--key-env",
+            "CIRCULA_TEST_ENC_KEY",
+            "--manifest",
+            enc_man_path.to_str().unwrap(),
+            "--manifest-key-env",
+            "CIRCULA_TEST_MAN_KEY",
+        ])
+        .env("CIRCULA_TEST_ENC_KEY", &enc_secret)
+        .env("CIRCULA_TEST_MAN_KEY", "rollback-anchor-secret-canary-5555")
+        .output()
+        .expect("run verify-backup binary");
+    assert!(
+        bk_out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&bk_out.stderr)
+    );
+    let bk_stdout = String::from_utf8_lossy(&bk_out.stdout);
+    assert!(!bk_stdout.contains(&enc_secret));
+    assert!(!bk_stdout.contains("rollback-anchor-secret-canary-5555"));
+    let bk_json: serde_json::Value = serde_json::from_str(&bk_stdout).unwrap();
+    assert_eq!(bk_json["ok"], true);
+    assert_eq!(bk_json["kind"], "signed-backup");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn checkpoint_payload_invariants_delegated_to_crypto_reject_invalid_payloads() {
+    let s1 = Ed25519CheckpointSigner::from_seed(SecretKey32::from_bytes([0x44; 32]));
+    let pk1 = vec![s1.public_key().to_hex()];
+
+    // Negative audit_seq must fail even when signature is valid.
+    let neg_audit = CheckpointPayload {
+        network_id: "net-1".into(),
+        audit_seq: -1,
+        audit_hash: "aa".repeat(32),
+        ledger_seq: 1,
+        backup_seq: 1,
+        created_at_ms: 1_750_000_000_000,
+    };
+    let signed_neg = s1.sign_checkpoint(&neg_audit).unwrap();
+    let rep_neg = verify_checkpoint_bytes(&serde_json::to_vec(&signed_neg).unwrap(), &pk1, 1, None);
+    assert!(!rep_neg.ok);
+    assert!(rep_neg.findings[0].contains("audit_seq"));
+
+    // Non-empty audit_hash when audit_seq == 0 must fail.
+    let bad_zero = CheckpointPayload {
+        network_id: "net-1".into(),
+        audit_seq: 0,
+        audit_hash: "aa".repeat(32),
+        ledger_seq: 0,
+        backup_seq: 0,
+        created_at_ms: 1_750_000_000_000,
+    };
+    let signed_zero = s1.sign_checkpoint(&bad_zero).unwrap();
+    let rep_zero =
+        verify_checkpoint_bytes(&serde_json::to_vec(&signed_zero).unwrap(), &pk1, 1, None);
+    assert!(!rep_zero.ok);
+    assert!(rep_zero.findings[0].contains("audit_hash"));
+}
