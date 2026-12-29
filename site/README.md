@@ -5,13 +5,12 @@ client-side WebAssembly protocol verifier (`circula_wasm.wasm`).
 
 ## Security Constraints
 
-- Strict Content Security Policy (`default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none';`).
+- Strict Content Security Policy (`default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';`).
 - Zero inline `<script>` elements, zero inline `style=""` attributes, and zero external CDN links.
 - All dynamic output is rendered via `textContent` and `createElement` (never `innerHTML`).
-- `circula_wasm.wasm` runs with zero host imports over the 4-function ABI (`circula_alloc`,
-  `circula_dealloc`, `circula_eval_json`, `circula_last_len`).
+- `circula_wasm.wasm` runs with zero host imports over 5 exports (`memory` plus 4 C-ABI functions: `circula_alloc`, `circula_dealloc`, `circula_eval_json`, `circula_last_len`).
 
-## Local Preview
+## Local Preview & Verification
 
 1. Build the WebAssembly module from `sdk/rust/`:
 
@@ -20,14 +19,20 @@ client-side WebAssembly protocol verifier (`circula_wasm.wasm`).
    node crates/circula-wasm/tests/wasm_node_smoke.mjs
    ```
 
-2. Copy the compiled module into `site/pkg/`:
+2. Run the static site verifier tests from the repository root:
+
+   ```sh
+   node --test scripts/test_site_verifier.mjs
+   ```
+
+3. Copy the compiled module into `site/pkg/`:
 
    ```sh
    mkdir -p site/pkg
    cp sdk/rust/target/wasm32-unknown-unknown/release/circula_wasm.wasm site/pkg/circula_wasm.wasm
    ```
 
-3. Serve `site/` over HTTP (ES modules and `fetch` require HTTP, not `file://`):
+4. Serve `site/` over HTTP (ES modules and `fetch` require HTTP, not `file://`):
 
    ```sh
    python3 -m http.server -d site 8000

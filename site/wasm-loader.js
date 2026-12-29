@@ -1,6 +1,8 @@
 // Modular WebAssembly loader for circula_wasm.wasm.
-// Matches the exact 4-function linear-memory ABI in sdk/rust/crates/circula-wasm/src/ffi.rs
-// and tests/wasm_node_smoke.mjs with zero host imports.
+// Matches the exact 5-export linear-memory ABI (memory + 4 C-ABI functions:
+// circula_alloc, circula_dealloc, circula_eval_json, circula_last_len) in
+// sdk/rust/crates/circula-wasm/src/ffi.rs and tests/wasm_node_smoke.mjs with
+// zero host imports.
 
 const DEFAULT_WASM_URL = "./pkg/circula_wasm.wasm";
 const MAX_FFI_BYTES = 16 * 1024 * 1024;
