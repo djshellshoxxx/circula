@@ -155,11 +155,17 @@ if [ "$WITH_RUST" -eq 1 ]; then
   if [ -f "sdk/rust/Cargo.toml" ]; then
     (
       cd "$ROOT/sdk/rust"
+      cargo check --locked -p circula-sdk --no-default-features
       cargo test --locked --workspace
+      cargo test --locked -p circula-crypto --features argon2
       cargo run --locked -p circula-conformance -- --protocols-dir ../../docs/protocols
       cargo build --locked --release --target wasm32-unknown-unknown -p circula-wasm
       node crates/circula-wasm/tests/wasm_node_smoke.mjs
     )
+    for f in site/*.js; do
+      node --check "$f"
+    done
+    node --test scripts/test_site_verifier.mjs
     CIRCULA_RUST_CLIENT_LIVE=1 run_go_boundary ./internal/api TestRustClientLive
     CIRCULA_RUST_BACKUP_LIVE=1 run_go_boundary ./cmd/circula TestRustSignedBackupLive
   else
