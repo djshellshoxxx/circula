@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"time"
 )
@@ -46,6 +47,10 @@ func cmdBackupStatus(_ context.Context, args []string, stdout, stderr io.Writer)
 		}
 		maxAge = interval + backupStatusGrace
 	}
+	if dirInfo, err := os.Lstat(cfg.BackupDir); err == nil && dirInfo.Mode()&os.ModeSymlink != 0 { // #nosec G703 -- operator-configured backup directory; Lstat does not follow symlinks
+		fmt.Fprintf(stderr, "circula: backup-status: backup directory %s must not be a symlink\n", cfg.BackupDir)
+		return exitFailure
+	}
 	entries, err := listBackups(cfg.BackupDir)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: backup-status: %v\n", err)
@@ -61,6 +66,22 @@ func cmdBackupStatus(_ context.Context, args []string, stdout, stderr io.Writer)
 		if e.at.After(now) {
 			problems = append(problems, filepath.Base(e.path)+" is named after the current time; check the clock")
 			continue
+		}
+		linfo, lerr := os.Lstat(e.path) // #nosec G703 -- entry inside operator-configured backup directory; Lstat does not follow symlinks
+		if lerr != nil {
+			problems = append(problems, fmt.Sprintf("%s: %v", filepath.Base(e.path), lerr))
+			newest = e.path
+			break
+		}
+		if linfo.Mode()&os.ModeSymlink != 0 {
+			problems = append(problems, filepath.Base(e.path)+" must not be a symlink")
+			newest = e.path
+			break
+		}
+		if !linfo.Mode().IsRegular() {
+			problems = append(problems, filepath.Base(e.path)+" is not a regular file")
+			newest = e.path
+			break
 		}
 		mf, err := readManifest(e.path + ".manifest.json")
 		if err != nil {

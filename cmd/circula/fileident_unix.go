@@ -50,3 +50,69 @@ func singleLink(fi os.FileInfo) bool {
 // overwriteOpenFlags make the overwrite open fail on a final symlink and
 // return at once on a FIFO, instead of following or blocking (AUD4-D02).
 const overwriteOpenFlags = syscall.O_NOFOLLOW | syscall.O_NONBLOCK
+
+// auditMirrorOpenFlags refuses a final-component symlink when opening the
+// audit mirror without setting O_NONBLOCK, so named-pipe (FIFO) audit-mirror
+// destinations continue to work (OPS-007, RB-012).
+const auditMirrorOpenFlags = syscall.O_NOFOLLOW
+
+// unixWOK is POSIX W_OK (write permission bit for access(2)) across Unix targets.
+const unixWOK = 2
+
+// checkDirWritable reports whether the current process can create a new entry
+// in dir without creating one (OPS-007). For normal (non-setuid) processes it
+// asks the kernel via access(2) so owner/group-restricted directories (such as
+// 0755 root:root), read-only mounts, and ACLs are enforced accurately; for
+// setuid/setgid processes it checks the directory's mode bits against the
+// effective UID, GID, and supplementary groups.
+func checkDirWritable(dir string, fi os.FileInfo) error {
+	if os.Getuid() == os.Geteuid() && os.Getgid() == os.Getegid() {
+		if err := syscall.Access(dir, unixWOK); err != nil {
+			return fmt.Errorf("directory %s is not writable: %w", dir, err)
+		}
+		return nil
+	}
+	euid := os.Geteuid()
+	if euid == 0 {
+		return nil
+	}
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	if !ok {
+		if fi.Mode().Perm()&0o222 == 0 {
+			return fmt.Errorf("directory %s is not writable (mode %o)", dir, fi.Mode().Perm())
+		}
+		return nil
+	}
+	perm := fi.Mode().Perm()
+	switch {
+	case int(st.Uid) == euid:
+		if perm&0o200 != 0 {
+			return nil
+		}
+	case inEffectiveGroup(int(st.Gid)):
+		if perm&0o020 != 0 {
+			return nil
+		}
+	default:
+		if perm&0o002 != 0 {
+			return nil
+		}
+	}
+	return fmt.Errorf("directory %s is not writable (mode %o)", dir, perm)
+}
+
+func inEffectiveGroup(gid int) bool {
+	if gid == os.Getegid() {
+		return true
+	}
+	groups, err := os.Getgroups()
+	if err != nil {
+		return false
+	}
+	for _, g := range groups {
+		if g == gid {
+			return true
+		}
+	}
+	return false
+}

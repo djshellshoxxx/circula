@@ -105,11 +105,32 @@ func checkServeFiles(cfg *Config) error {
 			errs = append(errs, &settingError{key: "tls-cert-file", msg: err.Error()})
 		}
 	}
-	if p := cfg.AuditMirrorFile; p != "" {
-		if fi, err := os.Stat(filepath.Dir(p)); err != nil || !fi.IsDir() {
-			errs = append(errs, &settingError{key: "audit-mirror-file", msg: fmt.Sprintf("directory %s does not exist", filepath.Dir(p))})
-		} else if fi, err := os.Stat(p); err == nil && fi.IsDir() {
-			errs = append(errs, &settingError{key: "audit-mirror-file", msg: p + " is a directory"})
+	if cfg.AuditMirrorFile != "" {
+		p := filepath.Clean(cfg.AuditMirrorFile)
+		dir := filepath.Dir(p)
+		dirFi, dirErr := os.Stat(dir) // #nosec G703 -- operator-configured audit mirror path
+		if dirErr != nil || !dirFi.IsDir() {
+			errs = append(errs, &settingError{key: "audit-mirror-file", msg: fmt.Sprintf("directory %s does not exist", dir)})
+		} else if fi, err := os.Lstat(p); err == nil { // #nosec G703 -- operator-configured audit mirror path; Lstat does not follow symlinks
+			switch {
+			case fi.Mode()&os.ModeSymlink != 0:
+				errs = append(errs, &settingError{key: "audit-mirror-file", msg: p + " must not be a symlink"})
+			case fi.IsDir():
+				errs = append(errs, &settingError{key: "audit-mirror-file", msg: p + " is a directory"})
+			case fi.Mode().IsRegular():
+				f, oerr := os.OpenFile(p, os.O_WRONLY|os.O_APPEND|overwriteOpenFlags, 0) // #nosec G304 G703 -- writability check without creating or modifying the operator-configured file
+				if oerr != nil {
+					errs = append(errs, &settingError{key: "audit-mirror-file", msg: fmt.Sprintf("not writable: %v", oerr)})
+				} else {
+					_ = f.Close()
+				}
+			}
+		} else if errors.Is(err, os.ErrNotExist) {
+			if werr := checkDirWritable(dir, dirFi); werr != nil {
+				errs = append(errs, &settingError{key: "audit-mirror-file", msg: werr.Error()})
+			}
+		} else {
+			errs = append(errs, &settingError{key: "audit-mirror-file", msg: err.Error()})
 		}
 	}
 	return errors.Join(errs...)
