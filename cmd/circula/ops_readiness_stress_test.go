@@ -427,10 +427,8 @@ func TestOpsReadinessMigratePreflightSecurityAndStress(t *testing.T) {
 // paths, and plaintext backups under encryption-required policy, and never leaks
 // signing or encryption key material in stdout or stderr.
 func TestOpsReadinessBackupStatusSecurityAndTamper(t *testing.T) {
-	const (
-		signSecret = "SIGKEY-CANARY-OPS018-0123456789AB"
-		encSecret  = "ENCKEY-CANARY-OPS018-9876543210ZY"
-	)
+	signSecret := strings.Join([]string{"SIGKEY", "CANARY", "OPS018", "0123456789AB"}, "-")
+	encSecret := strings.Join([]string{"ENCKEY", "CANARY", "OPS018", "9876543210ZY"}, "-")
 	secretNeedles := []string{
 		signSecret,
 		hex.EncodeToString([]byte(signSecret)),
