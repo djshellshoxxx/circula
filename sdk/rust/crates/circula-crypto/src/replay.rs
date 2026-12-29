@@ -42,12 +42,21 @@
 //! ```
 
 use crate::framing::{push_len_prefixed, update_len_prefixed};
+use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::fmt;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use sha2::{Digest, Sha256};
 use subtle::{Choice, ConstantTimeEq};
+
+fn is_zero_i64(v: &i64) -> bool {
+    *v == 0
+}
+
+fn is_false(v: &bool) -> bool {
+    !*v
+}
 
 /// Proposal direction in a Go service idempotency payload.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -59,13 +68,87 @@ pub enum ServiceDirection {
     Request,
 }
 
-/// CPS-002 §7.1 payloads matching Go ProposeInput, TxRef and ReverseInput.
-/// Field order and Go names are part of the fingerprint. These are internal
-/// service inputs, distinct from HTTP JSON and the kernel's account-based inputs.
-#[derive(Serialize, Deserialize)]
+/// Adjustment direction in a Go service `adjustment.create` idempotency payload.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ServiceAdjustDirection {
+    /// Member balance increases; system account decreases.
+    Credit,
+    /// Member balance decreases; system account increases.
+    Debit,
+}
+
+/// Listing kind in a Go service `listing.create` idempotency payload.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ServiceListingType {
+    /// Offer to provide a good or service.
+    Offer,
+    /// Request seeking a good or service.
+    Request,
+}
+
+/// Network policy snapshot matching Go `domain.Policy` JSON field order and tags
+/// for `policy.update` idempotency fingerprints (`internal/domain/policy.go`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServicePolicy {
+    /// Currency display name.
+    pub currency_name: String,
+    /// Fixed currency decimal places.
+    pub decimals: i64,
+    /// Default member credit limit in minor units.
+    pub default_credit_limit: i64,
+    /// Maximum single transaction amount in minor units.
+    pub max_tx_amount: i64,
+    /// Proposal expiry period in days.
+    pub proposal_expiry_days: i64,
+    /// Dispute opening window in days.
+    pub dispute_window_days: i64,
+    /// Membership admission mode (`"invite"`, `"approval"`, or `"open"`).
+    pub join_mode: String,
+    /// Departure balance rule (`"retain"` or `"settle-to-zero"`).
+    pub departure_rule: String,
+    /// Sign-up grant amount in minor units (`0` disables grants).
+    pub signup_grant: i64,
+    /// Credit-limit warning period in days.
+    pub limit_warning_days: i64,
+    /// Whether a member default flag blocks paying.
+    pub default_flag_blocks_payer: bool,
+    /// Directory visibility policy string.
+    pub directory_visibility: String,
+    /// Dual-control adjustment threshold in minor units (`0` omitted per Go `omitempty`).
+    #[serde(default, skip_serializing_if = "is_zero_i64")]
+    pub dual_control_threshold: i64,
+    /// Dispute response waiting period in days.
+    pub response_period_days: i64,
+    /// Dispute re-review request window in days.
+    pub re_review_window_days: i64,
+    /// Credit usage percentage warning threshold.
+    pub limit_warning_percent: i64,
+    /// Inactivity flagging threshold in days (`0` disables rule).
+    pub inactivity_days: i64,
+    /// Whether SEC-026 activity signals are enabled.
+    pub activity_signals_enabled: bool,
+    /// Velocity signal proposal count threshold.
+    pub velocity_signal_proposals: i64,
+    /// Velocity signal rolling window in minutes.
+    pub velocity_signal_window_minutes: i64,
+    /// Reciprocal trade count threshold.
+    pub reciprocal_signal_trades: i64,
+    /// Reciprocal trade rolling window in days.
+    pub reciprocal_signal_window_days: i64,
+}
+
+/// Go service idempotency payloads matching `internal/service/*.go` (CPS-002 §7.1, `DISC-15`).
+///
+/// Field order, Go struct field names, `omitempty` tags, and map key ordering are
+/// part of the SHA-256 fingerprint. These are internal service inputs, distinct
+/// from HTTP JSON and the kernel's account-based inputs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged, deny_unknown_fields, rename_all_fields = "PascalCase")]
 pub enum ServicePayload {
-    /// A proposed trade.
+    /// A proposed trade (`tx.propose`, Go `ProposeInput`).
     Propose {
         /// Other member's ID.
         #[serde(rename = "CounterpartyID")]
@@ -80,13 +163,13 @@ pub enum ServicePayload {
         /// Trade note or an empty string.
         note: String,
     },
-    /// Reference used for acceptance. Decline and cancellation also require a reason field.
+    /// Reference used for acceptance (`tx.accept`, Go `TxRef`).
     TxRef {
         /// Referenced transaction.
         #[serde(rename = "TxID")]
         tx_id: String,
     },
-    /// Administrative reversal.
+    /// Administrative reversal (`tx.reverse`, Go `ReverseInput`).
     Reverse {
         /// Original transaction.
         #[serde(rename = "TxID")]
@@ -96,14 +179,207 @@ pub enum ServicePayload {
         /// Reversal reason.
         reason: String,
     },
+    /// Proposal exit used for decline and cancellation (`tx.decline`, `tx.cancel`,
+    /// Go anonymous `struct { TxRef; Reason string }`).
+    TxExit {
+        /// Referenced transaction.
+        #[serde(rename = "TxID")]
+        tx_id: String,
+        /// Empty string for decline or member withdrawal; required for admin cancellation.
+        reason: String,
+    },
+    /// Administrator adjustment (`adjustment.create`, Go `AdjustInput`).
+    AdjustmentCreate {
+        /// Adjusted member identifier.
+        #[serde(rename = "MemberID")]
+        member_id: String,
+        /// Positive adjustment amount in minor units.
+        amount: i64,
+        /// Credit or debit relative to the member.
+        direction: ServiceAdjustDirection,
+        /// Mandatory audit reason.
+        reason: String,
+        /// Optional related posted transaction ID (omitted when empty per Go `omitempty`).
+        #[serde(
+            rename = "RelatedTxID",
+            default,
+            skip_serializing_if = "String::is_empty"
+        )]
+        related_tx_id: String,
+    },
+    /// Marketplace listing publication (`listing.create`, Go `ListingInput`).
+    ListingCreate {
+        /// Offer or request listing kind.
+        #[serde(rename = "Type")]
+        kind: ServiceListingType,
+        /// Listing title.
+        title: String,
+        /// Listing description.
+        description: String,
+        /// Optional price in minor units (`null` when `None`, matching Go `*int64`).
+        price: Option<i64>,
+    },
+    /// Dispute opening (`dispute.open`, Go `OpenDisputeInput`).
+    DisputeOpen {
+        /// Contested completed trade ID.
+        #[serde(rename = "TxID")]
+        tx_id: String,
+        /// Dispute category (`not_delivered`, `quality`, `wrong_amount`, `unauthorised`, `other`).
+        category: String,
+        /// Opening statement.
+        statement: String,
+    },
+    /// Other party's response to a dispute (`dispute.respond`, Go `RespondInput`).
+    DisputeRespond {
+        /// Dispute identifier.
+        #[serde(rename = "DisputeID")]
+        dispute_id: String,
+        /// Response text.
+        response: String,
+    },
+    /// Reviewer decision on a dispute (`dispute.resolve`, Go `ResolveInput`).
+    DisputeResolve {
+        /// Dispute identifier.
+        #[serde(rename = "DisputeID")]
+        dispute_id: String,
+        /// Dispute outcome (`dismissed`, `upheld`, `partially_upheld`).
+        outcome: String,
+        /// Partial reversal amount in minor units (`0` unless `partially_upheld`).
+        amount: i64,
+        /// Decision rationale.
+        rationale: String,
+        /// Whether the response waiting period was waived.
+        waive_response: bool,
+        /// Audited reason when `waive_response` is `true`, or empty string.
+        waive_reason: String,
+    },
+    /// Party request for one dispute re-review (`dispute.rereview`, Go `ReReviewRequestInput`).
+    DisputeReReview {
+        /// Dispute identifier.
+        #[serde(rename = "DisputeID")]
+        dispute_id: String,
+        /// Reason for requesting re-review.
+        reason: String,
+    },
+    /// Independent reviewer decision on a re-review (`dispute.rereview.decide`, Go `ReReviewDecideInput`).
+    DisputeReReviewDecide {
+        /// Dispute identifier.
+        #[serde(rename = "DisputeID")]
+        dispute_id: String,
+        /// Re-review outcome (`confirmed`, `upheld`, `partially_upheld`).
+        outcome: String,
+        /// Further reversal amount in minor units (`0` unless `partially_upheld`).
+        amount: i64,
+        /// Re-review decision rationale.
+        rationale: String,
+    },
+    /// Member moderation report (`report.create`, Go `ReportInput`).
+    ReportCreate {
+        /// Reported object kind (`listing`, `member`, or `transaction`).
+        target_type: String,
+        /// Reported object identifier.
+        #[serde(rename = "TargetID")]
+        target_id: String,
+        /// Report category (`spam`, `scam`, `inappropriate`, `harassment`, `other`).
+        category: String,
+        /// Optional bounded report description.
+        note: String,
+        /// Optional dispute context ID (omitted when empty per Go `omitempty`).
+        #[serde(
+            rename = "DisputeID",
+            default,
+            skip_serializing_if = "String::is_empty"
+        )]
+        dispute_id: String,
+    },
+    /// Administrator report handling (`report.handle`, Go `HandleReportInput`).
+    ReportHandle {
+        /// Report identifier.
+        #[serde(rename = "ReportID")]
+        report_id: String,
+        /// Optional handling note.
+        note: String,
+    },
+    /// SEC-026 activity signal resolution (`signal.resolve`, Go `ResolveSignalInput`).
+    SignalResolve {
+        /// Activity signal identifier.
+        #[serde(rename = "SignalID")]
+        signal_id: String,
+        /// Resolution disposition (`no-action` or `action-taken`).
+        outcome: String,
+        /// Mandatory resolution reason.
+        reason: String,
+    },
+    /// Network announcement publication (`announcement.create`, Go `AnnouncementInput`).
+    AnnouncementCreate {
+        /// Announcement title.
+        title: String,
+        /// Announcement body.
+        body: String,
+        /// RFC 3339 / RFC 3339 Nano timestamp matching Go `time.Time.MarshalJSON`
+        /// (e.g. `"0001-01-01T00:00:00Z"` for zero time).
+        effective_at: String,
+        /// Superseded announcement identifier or empty string.
+        #[serde(rename = "SupersedesID")]
+        supersedes_id: String,
+    },
+    /// Network policy update (`policy.update`, Go `PolicyChange`).
+    PolicyUpdate {
+        /// Replacement network policy.
+        policy: Box<ServicePolicy>,
+        /// Public rationale for the policy change.
+        reason: String,
+        /// Explicit notice period in days, or `None` (`null` in JSON) for the default.
+        notice_days: Option<i64>,
+        /// Rationale for a shortened notice period or empty string.
+        notice_reason: String,
+        /// Explicit SEC-032 confirmation (omitted when `false` per Go `omitempty`).
+        #[serde(default, skip_serializing_if = "is_false")]
+        confirm_open_grant_risk: bool,
+    },
+    /// Member request for administrator recovery (`admin_recovery.request`,
+    /// Go `map[string]string{"network": ..., "member": ...}` sorted lexicographically).
+    AdminRecoveryRequest {
+        /// Requesting member identifier (`"member"` precedes `"network"` in Go map JSON).
+        #[serde(rename = "member")]
+        member_id: String,
+        /// Network identifier.
+        #[serde(rename = "network")]
+        network_id: String,
+    },
+    /// Member objection to administrator recovery (`admin_recovery.object`,
+    /// Go `map[string]string{"network": ..., "request": ..., "member": ...}` sorted lexicographically).
+    AdminRecoveryObject {
+        /// Objecting member identifier (`"member"` < `"network"` < `"request"` in Go map JSON).
+        #[serde(rename = "member")]
+        member_id: String,
+        /// Network identifier.
+        #[serde(rename = "network")]
+        network_id: String,
+        /// Recovery request identifier.
+        #[serde(rename = "request")]
+        request_id: String,
+    },
+    /// Single-use invitation creation (`invitation.create`, Go `struct{ TTL int64 }`).
+    InvitationCreate {
+        /// Effective invitation TTL in nanoseconds (`int64(time.Duration)` in Go).
+        #[serde(rename = "TTL")]
+        ttl_nanos: i64,
+    },
 }
 
 impl ServicePayload {
+    /// Serializes the payload to canonical Go `encoding/json.Marshal`-compatible bytes
+    /// (including Go's HTML-safe escapes for `<`, `>`, `&`, U+2028, and U+2029).
+    pub fn canonical_json_bytes(&self) -> Result<Vec<u8>, serde_json::Error> {
+        crate::go_json::to_go_json_vec(self)
+    }
+
     /// Compute SHA-256 over the Go-compatible command payload. The caller
     /// must separately scope storage by network, actor, operation and key.
     /// This does not validate business rules or authorize a command.
     pub fn fingerprint(&self) -> Result<IdempotencyFingerprint, serde_json::Error> {
-        let payload = crate::go_json::to_go_json_vec(self)?;
+        let payload = self.canonical_json_bytes()?;
         Ok(IdempotencyFingerprint::from_bytes(
             Sha256::digest(payload).into(),
         ))
