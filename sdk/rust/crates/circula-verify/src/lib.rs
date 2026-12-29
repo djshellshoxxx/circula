@@ -485,8 +485,7 @@ pub fn verify_anchor_against_chains_bytes(
         }
     };
 
-    let mut de = serde_json::Deserializer::from_slice(chains_json);
-    let scopes = match BTreeMap::<String, Vec<AuditEventRecord>>::deserialize(&mut de) {
+    let scopes = match deserialize_unique_scope_chains(chains_json) {
         Ok(map) => map,
         Err(err) => {
             return VerifyReport::fail_one(
@@ -500,17 +499,6 @@ pub fn verify_anchor_against_chains_bytes(
             );
         }
     };
-    if let Err(err) = de.end() {
-        return VerifyReport::fail_one(
-            KIND_ANCHOR,
-            json!({
-                "version": anchor.version,
-                "auth": auth_label,
-                "chains_checked": false,
-            }),
-            format!("invalid audit chains JSON: {err}"),
-        );
-    }
 
     if scopes.contains_key("platform") && scopes.contains_key("") {
         return VerifyReport::fail_one(
@@ -582,6 +570,43 @@ pub fn verify_anchor_against_chains_bytes(
             .collect();
         VerifyReport::fail(KIND_ANCHOR, details, findings)
     }
+}
+
+fn deserialize_unique_scope_chains(
+    chains_json: &[u8],
+) -> Result<BTreeMap<String, Vec<AuditEventRecord>>, serde_json::Error> {
+    use serde::Deserializer as _;
+
+    struct UniqueScopeChainsVisitor;
+
+    impl<'de> serde::de::Visitor<'de> for UniqueScopeChainsVisitor {
+        type Value = BTreeMap<String, Vec<AuditEventRecord>>;
+
+        fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            formatter.write_str("a JSON object mapping audit scope IDs to audit event arrays")
+        }
+
+        fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+        where
+            A: serde::de::MapAccess<'de>,
+        {
+            let mut out = BTreeMap::new();
+            while let Some((key, value)) = map.next_entry::<String, Vec<AuditEventRecord>>()? {
+                if out.contains_key(&key) {
+                    return Err(serde::de::Error::custom(format!(
+                        "duplicate audit chain scope key {key:?}"
+                    )));
+                }
+                out.insert(key, value);
+            }
+            Ok(out)
+        }
+    }
+
+    let mut de = serde_json::Deserializer::from_slice(chains_json);
+    let scopes = de.deserialize_map(UniqueScopeChainsVisitor)?;
+    de.end()?;
+    Ok(scopes)
 }
 
 #[derive(Deserialize)]

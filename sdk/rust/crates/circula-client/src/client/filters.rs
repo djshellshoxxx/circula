@@ -9,6 +9,10 @@ use crate::{
 use circula_core::TxStatus;
 
 /// Listing directory search options.
+///
+/// The optional `min_price_minor` and `max_price_minor` bounds target E13-capable servers
+/// supporting `/api/v1/listings` price filtering; leave both `None` when targeting older
+/// servers.
 #[derive(Default)]
 pub struct ListingFilter<'a> {
     /// Offers or requests only.
@@ -17,9 +21,9 @@ pub struct ListingFilter<'a> {
     pub query: Option<&'a str>,
     /// Restrict results to the given owner.
     pub member_id: Option<&'a str>,
-    /// Optional inclusive minimum price in minor units (`>= 0`, E13).
+    /// Optional inclusive minimum price in minor units (`>= 0`, E13 servers).
     pub min_price_minor: Option<i64>,
-    /// Optional inclusive maximum price in minor units (`>= 0`, E13).
+    /// Optional inclusive maximum price in minor units (`>= 0`, E13 servers).
     pub max_price_minor: Option<i64>,
 }
 

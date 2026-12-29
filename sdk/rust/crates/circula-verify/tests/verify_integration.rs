@@ -1153,6 +1153,19 @@ fn anchor_against_chains_api_and_cli_cross_checks_and_redacts_key() {
     assert!(!trunc.ok);
     assert!(trunc.findings.iter().any(|f| f.contains("missing")));
 
+    // Duplicate scope keys in chains JSON must be rejected instead of silently overwritten.
+    let plat_str = serde_json::to_string(&plat_chain).unwrap();
+    let net_str = serde_json::to_string(&net_chain).unwrap();
+    let dup_key_json = format!("{{\"platform\":{plat_str},\"net-1\":[],\"net-1\":{net_str}}}");
+    let dup =
+        verify_anchor_against_chains_bytes(&anchor_json, Some(secret_key), dup_key_json.as_bytes());
+    assert!(!dup.ok, "duplicate scope key JSON must fail closed");
+    assert!(
+        dup.findings.iter().any(|f| f.contains("duplicate")),
+        "expected duplicate key finding, got: {:?}",
+        dup.findings
+    );
+
     // CLI --chains roundtrip + symlink rejection.
     let dir = std::env::temp_dir().join(format!(
         "circula-verify-anchor-chains-{}",

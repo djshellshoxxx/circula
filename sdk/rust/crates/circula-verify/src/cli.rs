@@ -869,31 +869,44 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
                     (Some(seq), Some(hash)) => Some((seq, hash)),
                     _ => None,
                 };
-                let mut report = if serde_json::from_slice::<QuorumCheckpoint>(&bytes).is_ok() {
-                    verify_quorum_checkpoint_against_audit_chain_bytes(
+                let is_single = if pubkeys.len() == 1 && threshold == 1 {
+                    if serde_json::from_slice::<SignedCheckpoint>(&bytes).is_ok() {
+                        Some(true)
+                    } else if serde_json::from_slice::<QuorumCheckpoint>(&bytes).is_ok() {
+                        Some(false)
+                    } else {
+                        None
+                    }
+                } else if serde_json::from_slice::<QuorumCheckpoint>(&bytes).is_ok() {
+                    Some(false)
+                } else if threshold == 1
+                    && serde_json::from_slice::<SignedCheckpoint>(&bytes).is_ok()
+                {
+                    Some(true)
+                } else {
+                    None
+                };
+                let mut report = match is_single {
+                    Some(true) => verify_checkpoint_against_audit_chain_bytes(
+                        &bytes,
+                        &pubkeys,
+                        &events_bytes,
+                        expected_head,
+                        live_ledger_seq,
+                    ),
+                    Some(false) => verify_quorum_checkpoint_against_audit_chain_bytes(
                         &bytes,
                         &pubkeys,
                         threshold,
                         &events_bytes,
                         expected_head,
                         live_ledger_seq,
-                    )
-                } else if threshold == 1
-                    && serde_json::from_slice::<SignedCheckpoint>(&bytes).is_ok()
-                {
-                    verify_checkpoint_against_audit_chain_bytes(
-                        &bytes,
-                        &pubkeys,
-                        &events_bytes,
-                        expected_head,
-                        live_ledger_seq,
-                    )
-                } else {
-                    VerifyReport::fail_one(
+                    ),
+                    None => VerifyReport::fail_one(
                         "checkpoint",
                         serde_json::json!({ "threshold": threshold, "total_trusted": pubkeys.len() }),
                         "invalid checkpoint JSON for audit-chain cross-verification",
-                    )
+                    ),
                 };
                 if rollback_checked {
                     if let Some(obj) = report.details.as_object_mut() {

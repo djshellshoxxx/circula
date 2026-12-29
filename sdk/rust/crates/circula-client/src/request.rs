@@ -366,8 +366,9 @@ impl RequestBuilder {
     /// CPS-017 `Content-Type` header (`application/merge-patch+json; charset=utf-8` for `PATCH`,
     /// `application/json; charset=utf-8` otherwise).
     pub fn json_body<T: Serialize>(mut self, payload: &T) -> Result<Self, ClientError> {
-        let bytes =
-            serde_json::to_vec(payload).map_err(|e| ClientError::Serialization(e.to_string()))?;
+        let mut bytes = Zeroizing::new(
+            serde_json::to_vec(payload).map_err(|e| ClientError::Serialization(e.to_string()))?,
+        );
         if bytes.len() > MAX_REQUEST_BODY_BYTES {
             return Err(ClientError::WireFormat(
                 WireFormatError::InvalidHeaderValue("request body exceeds 64 KiB CPS-017 limit"),
@@ -378,7 +379,10 @@ impl RequestBuilder {
             _ => "application/json; charset=utf-8",
         };
         self.set_header_unchecked("Content-Type", content_type);
-        self.body = Some(bytes);
+        if let Some(prev) = self.body.as_mut() {
+            prev.zeroize();
+        }
+        self.body = Some(std::mem::take(&mut *bytes));
         Ok(self)
     }
 

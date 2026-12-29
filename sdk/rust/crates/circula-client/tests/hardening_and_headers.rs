@@ -280,11 +280,14 @@ fn parse_api_and_empty_responses_extract_location_deprecation_sunset_case_insens
 
 #[test]
 fn listing_filter_price_bounds_encode_canonically_and_reject_invalid_bounds() {
+    use circula_client::PageCursor;
+
     let client = CirculaClient::new(Mock(|req: &HttpRequest| {
         match req.target.as_str() {
             "/api/v1/listings?kind=offer&min_price_minor=0&max_price_minor=2500"
             | "/api/v1/listings?min_price_minor=100"
-            | "/api/v1/listings?max_price_minor=5000" => (),
+            | "/api/v1/listings?max_price_minor=5000"
+            | "/api/v1/listings?kind=request&min_price_minor=250&max_price_minor=9900&cursor=cur-page-2&limit=25" => {}
             other => panic!("unexpected listing filter target: {other}"),
         }
         HttpResponse {
@@ -325,6 +328,19 @@ fn listing_filter_price_bounds_encode_canonically_and_reject_invalid_bounds() {
             },
             None,
             None,
+        )
+        .unwrap();
+    let cursor = PageCursor::new("cur-page-2").unwrap();
+    client
+        .list_listings_filtered(
+            ListingFilter {
+                kind: Some(ListingKind::Request),
+                min_price_minor: Some(250),
+                max_price_minor: Some(9900),
+                ..Default::default()
+            },
+            Some(&cursor),
+            Some(25),
         )
         .unwrap();
 

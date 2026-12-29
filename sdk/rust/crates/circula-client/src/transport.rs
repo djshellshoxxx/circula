@@ -172,7 +172,7 @@ impl Http1Transport {
         }
     }
 
-    fn build_wire_request(&self, req: &HttpRequest) -> Result<Vec<u8>, ClientError> {
+    fn build_wire_request(&self, req: &HttpRequest) -> Result<Zeroizing<Vec<u8>>, ClientError> {
         if !req.target.starts_with('/') || req.target.bytes().any(|b| !(0x21..=0x7E).contains(&b)) {
             return Err(WireFormatError::InvalidPath(
                 "request target must start with '/' and contain visible ASCII without spaces/CRLF",
@@ -184,17 +184,11 @@ impl Http1Transport {
         } else {
             format!("{}{}", self.base_path, req.target)
         });
-        let mut out = Vec::with_capacity(256 + req.body.as_ref().map_or(0, Vec::len));
-        out.extend_from_slice(req.method.as_str().as_bytes());
-        out.push(b' ');
-        out.extend_from_slice(full_target.as_bytes());
-        out.extend_from_slice(b" HTTP/1.1\r\n");
 
-        out.extend_from_slice(b"Host: ");
-        out.extend_from_slice(self.host_header().as_bytes());
-        out.extend_from_slice(b"\r\n");
-
+        // Validate headers and compute exact wire length before writing sensitive
+        // bytes so `out` never reallocates and always zeroizes on error or drop.
         let mut has_content_type = false;
+        let mut headers_len: usize = 0;
         for (name, value) in &req.headers {
             validate_header_name(name)?;
             validate_header_value(value)?;
@@ -219,10 +213,14 @@ impl Http1Transport {
             {
                 continue;
             }
-            out.extend_from_slice(name.as_bytes());
-            out.extend_from_slice(b": ");
-            out.extend_from_slice(value.as_bytes());
-            out.extend_from_slice(b"\r\n");
+            headers_len = headers_len
+                .checked_add(name.len())
+                .and_then(|n| n.checked_add(2))
+                .and_then(|n| n.checked_add(value.len()))
+                .and_then(|n| n.checked_add(2))
+                .ok_or_else(|| {
+                    ClientError::InvalidRequest("request headers length overflow".to_owned())
+                })?;
         }
 
         if req.body.as_ref().is_some_and(|b| !b.is_empty()) && !has_content_type {
@@ -231,15 +229,57 @@ impl Http1Transport {
             ));
         }
 
-        if let Some(body) = &req.body {
+        let host_header = self.host_header();
+        let content_length_str = req.body.as_ref().map(|b| b.len().to_string());
+        let body_len = req.body.as_ref().map_or(0, Vec::len);
+        let content_length_line_len = content_length_str
+            .as_ref()
+            .map_or(0, |s| b"Content-Length: ".len() + s.len() + b"\r\n".len());
+        let exact_len = req.method.as_str().len()
+            + 1
+            + full_target.len()
+            + b" HTTP/1.1\r\n".len()
+            + b"Host: ".len()
+            + host_header.len()
+            + b"\r\n".len()
+            + headers_len
+            + content_length_line_len
+            + b"Connection: close\r\n\r\n".len()
+            + body_len;
+
+        let mut out = Zeroizing::new(Vec::with_capacity(exact_len));
+        out.extend_from_slice(req.method.as_str().as_bytes());
+        out.push(b' ');
+        out.extend_from_slice(full_target.as_bytes());
+        out.extend_from_slice(b" HTTP/1.1\r\n");
+
+        out.extend_from_slice(b"Host: ");
+        out.extend_from_slice(host_header.as_bytes());
+        out.extend_from_slice(b"\r\n");
+
+        for (name, value) in &req.headers {
+            if name.eq_ignore_ascii_case("host")
+                || name.eq_ignore_ascii_case("connection")
+                || name.eq_ignore_ascii_case("content-length")
+            {
+                continue;
+            }
+            out.extend_from_slice(name.as_bytes());
+            out.extend_from_slice(b": ");
+            out.extend_from_slice(value.as_bytes());
+            out.extend_from_slice(b"\r\n");
+        }
+
+        if let Some(len_str) = &content_length_str {
             out.extend_from_slice(b"Content-Length: ");
-            out.extend_from_slice(body.len().to_string().as_bytes());
+            out.extend_from_slice(len_str.as_bytes());
             out.extend_from_slice(b"\r\n");
         }
         out.extend_from_slice(b"Connection: close\r\n\r\n");
         if let Some(body) = &req.body {
             out.extend_from_slice(body);
         }
+        debug_assert_eq!(out.len(), exact_len);
         Ok(out)
     }
 }
@@ -254,7 +294,7 @@ impl Transport for Http1Transport {
         req: &HttpRequest,
         max_bytes: usize,
     ) -> Result<HttpResponse, ClientError> {
-        let wire_req = Zeroizing::new(self.build_wire_request(req)?);
+        let wire_req = self.build_wire_request(req)?;
         let addr_str = self.socket_addr_string();
         let mut addrs = addr_str
             .to_socket_addrs()
