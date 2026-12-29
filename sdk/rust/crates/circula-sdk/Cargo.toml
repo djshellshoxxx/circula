@@ -6,6 +6,7 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
+homepage.workspace = true
 readme = "README.md"
 keywords = ["circula", "sdk", "mutual-credit", "protocol", "no-std"]
 categories = ["no-std", "api-bindings", "finance"]
@@ -29,9 +30,35 @@ name = "audit_chain_verify"
 required-features = ["std"]
 
 [[example]]
+name = "checkpoint_quorum_rollback"
+required-features = ["std"]
+
+[[example]]
+name = "econ_controller_reward"
+required-features = ["std"]
+
+[[example]]
+name = "encrypted_backup_roundtrip"
+required-features = ["std"]
+
+[[example]]
 name = "ledger_transfer"
 required-features = ["std"]
 
 [[example]]
 name = "money_roundtrip"
 required-features = ["std"]
+
+[[example]]
+name = "preflight_guards"
+required-features = ["std"]
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "warn"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
