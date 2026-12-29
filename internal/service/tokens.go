@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	store "github.com/djshellshoxxx/circula/internal/repository"
@@ -39,6 +40,12 @@ func (s *Service) tokenMutationAuthority(tx store.Tx, actor domain.Actor) error 
 	return nil
 }
 
+// normalizeAPITokenName enforces the CreateTokenRequest character limit.
+func normalizeAPITokenName(input string) (string, bool) {
+	name := strings.TrimSpace(input)
+	return name, name != "" && utf8.ValidString(name) && utf8.RuneCountInString(name) <= 80
+}
+
 // CreateAPIToken returns the bearer value once; only its hash is stored. A
 // token can never hold a scope its creator lacks.
 func (s *Service) CreateAPIToken(ctx context.Context, actor domain.Actor, in TokenInput) (string, *domain.APIToken, error) {
@@ -48,8 +55,8 @@ func (s *Service) CreateAPIToken(ctx context.Context, actor domain.Actor, in Tok
 	if actor.PersonID == "" || !actor.Can(domain.ScopeWrite) {
 		return "", nil, domain.Forbidden("write scope required")
 	}
-	name := strings.TrimSpace(in.Name)
-	if name == "" || len(name) > 80 {
+	name, ok := normalizeAPITokenName(in.Name)
+	if !ok {
 		return "", nil, domain.Invalid("name", "must be 1 to 80 characters")
 	}
 	if len(in.Scopes) == 0 {
