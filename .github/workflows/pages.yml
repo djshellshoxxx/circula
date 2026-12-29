@@ -35,10 +35,10 @@ jobs:
         run: |
           mkdir -p site/pkg
           cp sdk/rust/target/wasm32-unknown-unknown/release/circula_wasm.wasm site/pkg/circula_wasm.wasm
-      - name: Verify static site JavaScript syntax
+      - name: Verify static site JavaScript syntax and WASM verifier suite
         run: |
-          node --check site/app.js
-          node --check site/wasm-loader.js
+          for f in site/*.js; do node --check "$f"; done
+          node --test scripts/test_site_verifier.mjs
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
