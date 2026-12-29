@@ -20,7 +20,7 @@
         <img class="brand-mark" src="./cdl-mark.svg" alt="Circuit Drift Labs mark" width="36" height="36">
         <span class="brand-text">
           <span class="brand-title">Circula</span>
-          <span class="brand-subtitle">Protocol &amp; WASM Verifier</span>
+          <span class="brand-subtitle">Circuit Drift Labs · Protocol &amp; WASM Verifier</span>
         </span>
       </a>
 
@@ -58,7 +58,7 @@
         <div class="hero-actions">
           <a class="btn btn-primary" href="#verifier">Open In-Browser Verifier</a>
           <a class="btn btn-secondary" href="#protocols">Read CPS Overview</a>
-          <a class="btn btn-ghost" href="https://github.com/djshellshoxxx/circula">View Source on GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/djshellshoxxx/circula" rel="noreferrer">View Source on GitHub</a>
         </div>
       </div>
 
@@ -72,8 +72,8 @@
           <dd><code>#![forbid(unsafe_code)]</code></dd>
         </div>
         <div class="metric-card">
-          <dt>FFI ABI Surface</dt>
-          <dd>4 linear-memory exports</dd>
+          <dt>WASM ABI Surface</dt>
+          <dd>5 exports (<code>memory</code> + 4 C-ABI fns)</dd>
         </div>
         <div class="metric-card">
           <dt>Go Release Binary</dt>
@@ -90,8 +90,8 @@
           Members of a Circula network propose, accept, and settle trades that move accounting credits
           between accounts. Credits exist solely within one network as a record of value exchanged.
           Verification logic is specified independently of Go and SQLite so auditors and clients can
-          validate money bounds, state transitions, audit chains, signed checkpoints, and backup
-          manifests offline.
+          validate money bounds, state transitions, capacity rules, protocol preflights, audit chains,
+          signed checkpoints, and backup manifests offline.
         </p>
       </div>
 
@@ -128,9 +128,10 @@
         <p class="eyebrow">02 · Interactive Verifier</p>
         <h2 id="verifier-heading">Run <code>circula_wasm.wasm</code> in your browser</h2>
         <p>
-          Each tab calls the compiled Rust protocol evaluator using its exact JSON request contract
-          over the 4-function linear-memory ABI (<code>circula_alloc</code>,
-          <code>circula_dealloc</code>, <code>circula_eval_json</code>, <code>circula_last_len</code>).
+          Each tab calls the compiled Rust protocol evaluator across all 21 JSON operations over the
+          5-export linear-memory ABI (<code>memory</code> plus 4 C-ABI functions:
+          <code>circula_alloc</code>, <code>circula_dealloc</code>, <code>circula_eval_json</code>,
+          <code>circula_last_len</code>) with zero host imports.
         </p>
       </div>
 
@@ -144,6 +145,12 @@
           <button id="tab-money" class="tab-button" type="button" role="tab" aria-selected="true" aria-controls="panel-money" tabindex="0">
             Money (CPS-001)
           </button>
+          <button id="tab-state-capacity" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-state-capacity" tabindex="-1">
+            State &amp; Capacity
+          </button>
+          <button id="tab-preflights" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-preflights" tabindex="-1">
+            Preflights (CPS-011/12/14/15)
+          </button>
           <button id="tab-audit" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-audit" tabindex="-1">
             Audit Chain (CPS-013)
           </button>
@@ -151,24 +158,24 @@
             Manifest HMAC-v2
           </button>
           <button id="tab-checkpoint" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-checkpoint" tabindex="-1">
-            Ed25519 Checkpoint
-          </button>
-          <button id="tab-controller" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-controller" tabindex="-1">
-            Controller (econ.input.v2)
+            Ed25519 Checkpoints
           </button>
           <button id="tab-backup-anchor" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-backup-anchor" tabindex="-1">
             CIRCBK1 &amp; Anchor v2
           </button>
+          <button id="tab-econ" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-econ" tabindex="-1">
+            Pure Econ (Unwired)
+          </button>
         </div>
 
-        <!-- Panel 1: Money -->
+        <!-- Panel 1: Money (CPS-001) -->
         <section id="panel-money" class="tab-panel" role="tabpanel" aria-labelledby="tab-money" tabindex="0">
           <div class="panel-header">
             <div>
-              <h3>Exact Money Parser &amp; Formatter</h3>
-              <p class="panel-desc">Parse decimal strings into signed 64-bit integer minor units or format minor units back to canonical decimal text.</p>
+              <h3>Exact Money Parser, Formatter &amp; Bounded Arithmetic</h3>
+              <p class="panel-desc">Parse decimal text into signed 64-bit integer minor units, format canonical minor-unit strings, and test bounded/saturating addition.</p>
             </div>
-            <span class="op-badge"><code>parse_amount</code> · <code>format_amount</code></span>
+            <span class="op-badge"><code>parse_amount</code> · <code>format_amount</code> · <code>add_bounded</code> · <code>sum_saturating</code></span>
           </div>
 
           <div class="subgrid-2">
@@ -181,6 +188,7 @@
               <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Run parse_amount</button>
                 <button class="btn btn-secondary" type="button" data-sample="parse_amount">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-parse-amount">Clear</button>
               </div>
               <div id="out-parse-amount" class="result-box" role="status" aria-live="polite">
                 <p class="result-placeholder">Submit to evaluate <code>parse_amount</code>.</p>
@@ -189,22 +197,256 @@
 
             <form id="form-format-amount" class="tool-form" novalidate>
               <h4>Format Minor Units</h4>
-              <label for="format-amount">Minor units (signed 64-bit integer string)</label>
+              <label for="format-amount">Minor units (canonical signed 64-bit integer string)</label>
               <input id="format-amount" name="amount" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. -9223372036854775808">
+              <p class="field-hint">
+                CPS-017 canonical minor-unit strings use digits only with an optional leading <code>-</code> (no <code>+</code> sign such as <code>+5</code>, no leading zeros such as <code>007</code>, and no <code>-0</code>).
+              </p>
               <label for="format-decimals">Decimals (0–4)</label>
               <input id="format-decimals" name="decimals" type="number" min="0" max="4" step="1" value="4">
               <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Run format_amount</button>
                 <button class="btn btn-secondary" type="button" data-sample="format_amount">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-format-amount">Clear</button>
               </div>
               <div id="out-format-amount" class="result-box" role="status" aria-live="polite">
                 <p class="result-placeholder">Submit to evaluate <code>format_amount</code>.</p>
               </div>
             </form>
           </div>
+
+          <div class="subgrid-2 subgrid-stack">
+            <form id="form-add-bounded" class="tool-form" novalidate>
+              <h4>Checked Bounded Addition</h4>
+              <label for="bounded-balance">Current balance (canonical signed int64 string)</label>
+              <input id="bounded-balance" name="balance" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 4611686018427387903">
+              <label for="bounded-delta">Signed delta (canonical signed int64 string)</label>
+              <input id="bounded-delta" name="delta" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 1">
+              <p class="field-hint">
+                Verifies <code>balance + delta</code> stays within <code>[-MAX_BALANCE, MAX_BALANCE]</code> (<code>±4611686018427387904</code>).
+              </p>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run add_bounded</button>
+                <button class="btn btn-secondary" type="button" data-sample="add_bounded">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-add-bounded">Clear</button>
+              </div>
+              <div id="out-add-bounded" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>add_bounded</code>.</p>
+              </div>
+            </form>
+
+            <form id="form-sum-saturating" class="tool-form" novalidate>
+              <h4>Exact <code>i128</code> Saturating Sum</h4>
+              <label for="sum-values-json">Values JSON array (canonical signed int64 strings)</label>
+              <textarea id="sum-values-json" rows="5" spellcheck="false" placeholder='["4611686018427387904", "-4611686018427387904"]'></textarea>
+              <p class="field-hint">
+                Accumulates exactly in signed 128-bit integer arithmetic and clamps to <code>[i64::MIN, i64::MAX]</code> only at completion.
+              </p>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run sum_saturating</button>
+                <button class="btn btn-secondary" type="button" data-sample="sum_saturating">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-sum-saturating">Clear</button>
+              </div>
+              <div id="out-sum-saturating" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>sum_saturating</code>.</p>
+              </div>
+            </form>
+          </div>
         </section>
 
-        <!-- Panel 2: Audit Hash & Chain -->
+        <!-- Panel 2: State Machines & Capacity (CPS-003 / CPS-004) -->
+        <section id="panel-state-capacity" class="tab-panel" role="tabpanel" aria-labelledby="tab-state-capacity" tabindex="0" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>State Machines &amp; Capacity Profile Evaluator</h3>
+              <p class="panel-desc">Check DOM-010/018/003 lifecycle transitions and evaluate CPS-004 effective credit limit, reservation exposure, and posting bounds.</p>
+            </div>
+            <span class="op-badge"><code>next_tx_status</code> · <code>next_dispute_status</code> · <code>check_member_transition</code> · <code>evaluate_capacity</code></span>
+          </div>
+
+          <div class="subgrid-2">
+            <form id="form-next-tx-status" class="tool-form" novalidate>
+              <h4>Transaction Transition (<code>next_tx_status</code>)</h4>
+              <label for="tx-from">Current transaction status</label>
+              <select id="tx-from">
+                <option value="proposed">proposed</option>
+                <option value="accepted">accepted</option>
+                <option value="completed">completed</option>
+                <option value="declined">declined</option>
+                <option value="cancelled">cancelled</option>
+                <option value="expired">expired</option>
+                <option value="disputed">disputed</option>
+                <option value="reversed">reversed</option>
+              </select>
+              <label for="tx-command">Command</label>
+              <select id="tx-command">
+                <option value="accept">accept</option>
+                <option value="decline">decline</option>
+                <option value="cancel">cancel</option>
+                <option value="expire">expire</option>
+                <option value="open_dispute">open_dispute</option>
+                <option value="close_dispute">close_dispute</option>
+                <option value="reverse_full">reverse_full</option>
+                <option value="reverse_partial">reverse_partial</option>
+              </select>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run next_tx_status</button>
+                <button class="btn btn-secondary" type="button" data-sample="next_tx_status">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-next-tx-status">Clear</button>
+              </div>
+              <div id="out-next-tx-status" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>next_tx_status</code>.</p>
+              </div>
+            </form>
+
+            <form id="form-next-dispute-status" class="tool-form" novalidate>
+              <h4>Dispute Transition (<code>next_dispute_status</code>)</h4>
+              <label for="dispute-from">Current dispute status</label>
+              <select id="dispute-from">
+                <option value="open">open</option>
+                <option value="under_review">under_review</option>
+                <option value="posting_pending">posting_pending</option>
+                <option value="resolved">resolved</option>
+                <option value="withdrawn">withdrawn</option>
+              </select>
+              <label for="dispute-command">Command</label>
+              <select id="dispute-command">
+                <option value="start_review">start_review</option>
+                <option value="withdraw">withdraw</option>
+                <option value="resolve">resolve</option>
+                <option value="block">block</option>
+                <option value="retry_post">retry_post</option>
+              </select>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run next_dispute_status</button>
+                <button class="btn btn-secondary" type="button" data-sample="next_dispute_status">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-next-dispute-status">Clear</button>
+              </div>
+              <div id="out-next-dispute-status" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>next_dispute_status</code>.</p>
+              </div>
+            </form>
+          </div>
+
+          <div class="subgrid-2 subgrid-stack">
+            <form id="form-member-transition" class="tool-form" novalidate>
+              <h4>Membership Transition (<code>check_member_transition</code>)</h4>
+              <label for="member-from">Current membership status</label>
+              <select id="member-from">
+                <option value="pending">pending</option>
+                <option value="active">active</option>
+                <option value="suspended">suspended</option>
+                <option value="departed">departed</option>
+              </select>
+              <label for="member-to">Target membership status</label>
+              <select id="member-to">
+                <option value="pending">pending</option>
+                <option value="active">active</option>
+                <option value="suspended">suspended</option>
+                <option value="departed">departed</option>
+              </select>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run check_member_transition</button>
+                <button class="btn btn-secondary" type="button" data-sample="check_member_transition">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-member-transition">Clear</button>
+              </div>
+              <div id="out-member-transition" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>check_member_transition</code>.</p>
+              </div>
+            </form>
+
+            <form id="form-evaluate-capacity" class="tool-form" novalidate>
+              <h4>Capacity Profile (<code>evaluate_capacity</code>)</h4>
+              <label for="capacity-json">Capacity profile JSON (canonical integer strings)</label>
+              <textarea id="capacity-json" rows="11" spellcheck="false" placeholder='{"balance": "0", "default_limit": "5000", ...}'></textarea>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run evaluate_capacity</button>
+                <button class="btn btn-secondary" type="button" data-sample="evaluate_capacity">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-evaluate-capacity">Clear</button>
+              </div>
+              <div id="out-evaluate-capacity" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>evaluate_capacity</code>.</p>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Panel 3: Protocol Preflights (CPS-011 / 012 / 014 / 015) -->
+        <section id="panel-preflights" class="tab-panel" role="tabpanel" aria-labelledby="tab-preflights" tabindex="0" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Advisory Protocol Preflights (CPS-011 / 012 / 014 / 015)</h3>
+              <p class="panel-desc">Evaluate dual-control thresholds, dispute decision guards, export privacy projections, and network-scope access rules on explicit trusted facts.</p>
+            </div>
+            <span class="op-badge"><code>dual_control_preflight</code> · <code>dispute_preflight</code> · <code>export_preflight</code> · <code>network_access_preflight</code></span>
+          </div>
+
+          <p class="panel-notice">
+            <strong>Advisory &amp; fail-closed:</strong> Preflight evaluators never perform ledger writes and reject missing or unknown fields. Refusals always return <code>ok: false</code> with the stable domain code in <code>error.code</code>; the live Go service rechecks all guards in its own transaction.
+          </p>
+
+          <div class="subgrid-2">
+            <form id="form-dual-control" class="tool-form" novalidate>
+              <h4>Dual-Control Gate (CPS-011)</h4>
+              <label for="dual-control-json">Dual-control facts JSON</label>
+              <textarea id="dual-control-json" rows="12" spellcheck="false" placeholder='{"command": "direct", "operator": false, "threshold": "100", ...}'></textarea>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run dual_control_preflight</button>
+                <button class="btn btn-secondary" type="button" data-sample="dual_control_preflight">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-dual-control">Clear</button>
+              </div>
+              <div id="out-dual-control" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>dual_control_preflight</code>.</p>
+              </div>
+            </form>
+
+            <form id="form-dispute-preflight" class="tool-form" novalidate>
+              <h4>Dispute Decision Guard (CPS-012)</h4>
+              <label for="dispute-preflight-json">Dispute facts JSON</label>
+              <textarea id="dispute-preflight-json" rows="12" spellcheck="false" placeholder='{"roles": ["reviewer"], "active": true, ...}'></textarea>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run dispute_preflight</button>
+                <button class="btn btn-secondary" type="button" data-sample="dispute_preflight">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-dispute-preflight">Clear</button>
+              </div>
+              <div id="out-dispute-preflight" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>dispute_preflight</code>.</p>
+              </div>
+            </form>
+          </div>
+
+          <div class="subgrid-2 subgrid-stack">
+            <form id="form-export-preflight" class="tool-form" novalidate>
+              <h4>Export Admission &amp; Projection (CPS-014)</h4>
+              <label for="export-preflight-json">Export facts JSON</label>
+              <textarea id="export-preflight-json" rows="12" spellcheck="false" placeholder='{"operation": "create", "scope": "ledger", "format": "json", ...}'></textarea>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run export_preflight</button>
+                <button class="btn btn-secondary" type="button" data-sample="export_preflight">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-export-preflight">Clear</button>
+              </div>
+              <div id="out-export-preflight" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>export_preflight</code>.</p>
+              </div>
+            </form>
+
+            <form id="form-network-access" class="tool-form" novalidate>
+              <h4>Network Access Scope Gate (CPS-015)</h4>
+              <label for="network-access-json">Network access facts JSON</label>
+              <textarea id="network-access-json" rows="12" spellcheck="false" placeholder='{"scopes": ["read", "write"], "binding": {"only": "net-a"}, ...}'></textarea>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run network_access_preflight</button>
+                <button class="btn btn-secondary" type="button" data-sample="network_access_preflight">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-network-access">Clear</button>
+              </div>
+              <div id="out-network-access" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>network_access_preflight</code>.</p>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Panel 4: Audit Hash & Chain -->
         <section id="panel-audit" class="tab-panel" role="tabpanel" aria-labelledby="tab-audit" tabindex="0" hidden>
           <div class="panel-header">
             <div>
@@ -222,6 +464,7 @@
               <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Run audit_hash</button>
                 <button class="btn btn-secondary" type="button" data-sample="audit_hash">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-audit-hash">Clear</button>
               </div>
               <div id="out-audit-hash" class="result-box" role="status" aria-live="polite">
                 <p class="result-placeholder">Submit to compute the canonical audit hash.</p>
@@ -235,6 +478,7 @@
               <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Run verify_audit_chain</button>
                 <button class="btn btn-secondary" type="button" data-sample="verify_audit_chain">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-verify-chain">Clear</button>
               </div>
               <div id="out-verify-chain" class="result-box" role="status" aria-live="polite">
                 <p class="result-placeholder">Submit to verify hash linkage and sequence integrity.</p>
@@ -243,7 +487,7 @@
           </div>
         </section>
 
-        <!-- Panel 3: Backup Manifest HMAC-v2 -->
+        <!-- Panel 5: Backup Manifest HMAC-v2 -->
         <section id="panel-manifest" class="tab-panel" role="tabpanel" aria-labelledby="tab-manifest" tabindex="0" hidden>
           <div class="panel-header">
             <div>
@@ -270,10 +514,14 @@
                 <input id="manifest-key" type="text" autocomplete="off" spellcheck="false" placeholder="Enter HMAC key">
               </div>
             </div>
+            <p class="field-hint">
+              Green status is shown only when the v2 HMAC-SHA256 tag verifies in constant time under the supplied key. Missing signatures, empty keys, or mismatched tags fail closed in red.
+            </p>
 
             <div class="form-actions">
               <button class="btn btn-primary" type="submit">Verify Manifest HMAC-v2</button>
               <button class="btn btn-secondary" type="button" data-sample="verify_manifest_v2">Load Sample</button>
+              <button class="btn btn-ghost" type="button" data-clear="form-manifest-v2">Clear</button>
             </div>
             <div id="out-manifest-v2" class="result-box" role="status" aria-live="polite">
               <p class="result-placeholder">Submit to verify the v2 backup manifest MAC.</p>
@@ -281,69 +529,66 @@
           </form>
         </section>
 
-        <!-- Panel 4: Ed25519 Signed Checkpoint -->
+        <!-- Panel 6: Ed25519 Signed & M-of-N Quorum Checkpoints -->
         <section id="panel-checkpoint" class="tab-panel" role="tabpanel" aria-labelledby="tab-checkpoint" tabindex="0" hidden>
           <div class="panel-header">
             <div>
-              <h3>Ed25519 Signed Checkpoint Verifier</h3>
-              <p class="panel-desc">Strictly verify domain-separated <code>circula.checkpoint.v1\n</code> Ed25519 checkpoint signatures against a 64-hex public key.</p>
+              <h3>Ed25519 Signed &amp; M-of-N Quorum Checkpoint Verifier</h3>
+              <p class="panel-desc">Strictly verify domain-separated <code>circula.checkpoint.v1\n</code> Ed25519 signatures for a single signer or an M-of-N quorum (composed over strict <code>verify_checkpoint_ed25519</code> WASM calls under CPS-013 §6.3 rules).</p>
             </div>
-            <span class="op-badge"><code>verify_checkpoint_ed25519</code></span>
+            <span class="op-badge"><code>verify_checkpoint_ed25519</code> · M-of-N Quorum</span>
           </div>
 
-          <form id="form-checkpoint" class="tool-form" novalidate>
-            <div class="subgrid-2">
-              <div>
-                <label for="cp-pubkey-hex">Ed25519 public key (64 hex chars)</label>
-                <input id="cp-pubkey-hex" type="text" autocomplete="off" spellcheck="false" placeholder="64 lowercase hex characters">
-              </div>
-              <div>
-                <label for="cp-expected-signer">Expected signer ID (optional)</label>
-                <input id="cp-expected-signer" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. operator-alpha">
-              </div>
-            </div>
-            <label for="cp-json">Signed checkpoint JSON</label>
-            <textarea id="cp-json" rows="11" spellcheck="false" placeholder='{"payload": {...}, "signer_id": "...", "signature_hex": "..."}'></textarea>
+          <div class="subgrid-2">
+            <form id="form-checkpoint" class="tool-form" novalidate>
+              <h4>Single-Signer Checkpoint</h4>
+              <label for="cp-pubkey-hex">Ed25519 public key (64 hex chars)</label>
+              <input id="cp-pubkey-hex" type="text" autocomplete="off" spellcheck="false" placeholder="64 lowercase hex characters">
+              <label for="cp-expected-signer">Expected signer ID (optional)</label>
+              <input id="cp-expected-signer" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. operator-alpha">
+              <label for="cp-json">Signed checkpoint JSON</label>
+              <textarea id="cp-json" rows="11" spellcheck="false" placeholder='{"payload": {...}, "signer_id": "...", "signature_hex": "..."}'></textarea>
 
-            <div class="form-actions">
-              <button class="btn btn-primary" type="submit">Verify Ed25519 Checkpoint</button>
-              <button class="btn btn-secondary" type="button" data-sample="verify_checkpoint_ed25519">Load Sample</button>
-            </div>
-            <div id="out-checkpoint" class="result-box" role="status" aria-live="polite">
-              <p class="result-placeholder">Submit to verify the signed checkpoint.</p>
-            </div>
-          </form>
-        </section>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Verify Ed25519 Checkpoint</button>
+                <button class="btn btn-secondary" type="button" data-sample="verify_checkpoint_ed25519">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-checkpoint">Clear</button>
+              </div>
+              <div id="out-checkpoint" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to verify the signed checkpoint.</p>
+              </div>
+            </form>
 
-        <!-- Panel 5: Controller Step -->
-        <section id="panel-controller" class="tab-panel" role="tabpanel" aria-labelledby="tab-controller" tabindex="0" hidden>
-          <div class="panel-header">
-            <div>
-              <h3><code>econ.input.v2</code> Controller Step Evaluator</h3>
-              <p class="panel-desc">Evaluate one closed adaptive-controller window deterministically and reproduce the canonical <code>econ.input.v2</code> SHA-256 replay hash.</p>
-            </div>
-            <span class="op-badge"><code>controller_step</code></span>
+            <form id="form-checkpoint-quorum" class="tool-form" novalidate>
+              <h4>M-of-N Quorum Checkpoint (CPS-013 §6.3)</h4>
+              <label for="quorum-threshold">Required threshold (M of N trusted signers)</label>
+              <input id="quorum-threshold" type="number" min="1" step="1" value="2">
+              <label for="quorum-trusted-json">Trusted signers JSON array (<code>signer_id</code>, <code>public_key_hex</code>)</label>
+              <textarea id="quorum-trusted-json" rows="6" spellcheck="false" placeholder='[{"signer_id": "operator-alpha", "public_key_hex": "..."}]'></textarea>
+              <label for="quorum-checkpoint-json">Quorum checkpoint JSON (<code>payload</code>, <code>attestations</code>)</label>
+              <textarea id="quorum-checkpoint-json" rows="8" spellcheck="false" placeholder='{"payload": {...}, "attestations": [...]}'></textarea>
+              <p class="field-hint">
+                Enforces unique trusted signer IDs, distinct Ed25519 public keys (no aliasing), strict per-attestation <code>verify_checkpoint_ed25519</code> WASM checks, and threshold <code>1 &le; M &le; N</code>.
+              </p>
+
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Verify M-of-N Quorum</button>
+                <button class="btn btn-secondary" type="button" data-sample="verify_checkpoint_quorum">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-checkpoint-quorum">Clear</button>
+              </div>
+              <div id="out-checkpoint-quorum" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to verify an M-of-N Ed25519 quorum checkpoint.</p>
+              </div>
+            </form>
           </div>
-
-          <form id="form-controller" class="tool-form" novalidate>
-            <label for="controller-json">Controller request JSON (<code>policy</code>, <code>prior</code>, <code>snapshot</code>)</label>
-            <textarea id="controller-json" rows="14" spellcheck="false" placeholder='{"policy": {...}, "prior": {...}, "snapshot": {...}}'></textarea>
-            <div class="form-actions">
-              <button class="btn btn-primary" type="submit">Evaluate Controller Step</button>
-              <button class="btn btn-secondary" type="button" data-sample="controller_step">Load Sample</button>
-            </div>
-            <div id="out-controller" class="result-box" role="status" aria-live="polite">
-              <p class="result-placeholder">Submit to compute bounded weight decisions and canonical <code>input_hash</code>.</p>
-            </div>
-          </form>
         </section>
 
-        <!-- Panel 6: CIRCBK1 Header & Audit Anchor v2 -->
+        <!-- Panel 7: CIRCBK1 Header & Audit Anchor v2 -->
         <section id="panel-backup-anchor" class="tab-panel" role="tabpanel" aria-labelledby="tab-backup-anchor" tabindex="0" hidden>
           <div class="panel-header">
             <div>
               <h3><code>CIRCBK1</code> Header Inspector &amp; Audit Anchor v2 Verifier</h3>
-              <p class="panel-desc">Inspect encrypted backup container headers (&ge; 36 bytes hex) and validate off-host v2 audit-chain anchors with optional HMAC verification.</p>
+              <p class="panel-desc">Inspect encrypted backup container headers (&ge; 36 bytes hex) and validate off-host v2 audit-chain anchors with honest MAC authentication status.</p>
             </div>
             <span class="op-badge"><code>inspect_circbk1_header</code> · <code>verify_anchor_v2</code></span>
           </div>
@@ -359,6 +604,7 @@
               <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Inspect Header</button>
                 <button class="btn btn-secondary" type="button" data-sample="inspect_circbk1_header">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-circbk1">Clear</button>
               </div>
               <div id="out-circbk1" class="result-box" role="status" aria-live="polite">
                 <p class="result-placeholder">Submit a hex-encoded <code>CIRCBK1</code> header to parse.</p>
@@ -371,12 +617,81 @@
               <textarea id="anchor-json" rows="10" spellcheck="false" placeholder='{"version": 2, "db_id": "...", "networks": [...], "platform": {...}}'></textarea>
               <label for="anchor-key-hex">Optional HMAC key hex (zeroized after check)</label>
               <input id="anchor-key-hex" type="text" autocomplete="off" spellcheck="false" placeholder="Optional hex-encoded anchor MAC key">
+              <p class="field-hint">
+                Green means <code>auth_status: "Verified"</code> (MAC authenticated). Amber means <code>"Unauthenticated"</code> (structure only, no MAC or key). Red means <code>"MissingMac"</code> (key supplied without MAC), <code>"KeyMissingForMac"</code> (MAC present without key), or <code>mac_mismatch</code>.
+              </p>
               <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Verify Anchor v2</button>
                 <button class="btn btn-secondary" type="button" data-sample="verify_anchor_v2">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-anchor-v2">Clear</button>
               </div>
               <div id="out-anchor-v2" class="result-box" role="status" aria-live="polite">
                 <p class="result-placeholder">Submit an audit anchor v2 document to validate.</p>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Panel 8: Pure / Unwired Economics Calculators (CPS-005 / 006 / 007) -->
+        <section id="panel-econ" class="tab-panel" role="tabpanel" aria-labelledby="tab-econ" tabindex="0" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Pure Economics Calculators (Pure / Unwired Protocol Math)</h3>
+              <p class="panel-desc">Deterministic exact-integer evaluators for adaptive controller replay (<code>econ.input.v2</code>), floor reward cap precedence, and activity scoring.</p>
+            </div>
+            <span class="op-badge"><code>controller_step</code> · <code>calculate_reward</code> · <code>score_activity</code></span>
+          </div>
+
+          <p class="panel-notice">
+            <strong>Pure / unwired protocol math:</strong> These CPS-005, CPS-006, and CPS-007 evaluators implement deterministic arithmetic specifications only. They are <strong>not wired</strong> into the live Go ledger service, and any activation remains subject to explicit owner policy decisions.
+          </p>
+
+          <form id="form-controller" class="tool-form" novalidate>
+            <h4>Adaptive Controller Step &amp; <code>econ.input.v2</code> Hash (CPS-006 · Pure / Unwired)</h4>
+            <label for="controller-json">Controller request JSON (<code>policy</code>, <code>prior</code>, <code>snapshot</code>)</label>
+            <textarea id="controller-json" rows="12" spellcheck="false" placeholder='{"policy": {...}, "prior": {...}, "snapshot": {...}}'></textarea>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Evaluate controller_step</button>
+              <button class="btn btn-secondary" type="button" data-sample="controller_step">Load Sample</button>
+              <button class="btn btn-ghost" type="button" data-clear="form-controller">Clear</button>
+            </div>
+            <div id="out-controller" class="result-box" role="status" aria-live="polite">
+              <p class="result-placeholder">Submit to compute bounded weight decisions and canonical <code>input_hash</code>.</p>
+            </div>
+          </form>
+
+          <div class="subgrid-2 subgrid-stack">
+            <form id="form-calculate-reward" class="tool-form" novalidate>
+              <h4>Exact Floor Reward Calculator (CPS-007 · Pure / Unwired)</h4>
+              <label for="reward-json">Reward input JSON (canonical integer strings for balances &amp; caps)</label>
+              <textarea id="reward-json" rows="10" spellcheck="false" placeholder='{"base": "1000", "weight_bp": 11000, ...}'></textarea>
+              <p class="field-hint">
+                Evaluates exact <code>i128</code> floor scaling with <code>member &rarr; category &rarr; budget</code> cap precedence.
+              </p>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run calculate_reward</button>
+                <button class="btn btn-secondary" type="button" data-sample="calculate_reward">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-calculate-reward">Clear</button>
+              </div>
+              <div id="out-calculate-reward" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>calculate_reward</code>.</p>
+              </div>
+            </form>
+
+            <form id="form-score-activity" class="tool-form" novalidate>
+              <h4>Activity Weighting Scorer (CPS-005 · Pure / Unwired)</h4>
+              <label for="activity-json">Activity scoring JSON (<code>policy</code>, <code>member</code>, <code>events</code>)</label>
+              <textarea id="activity-json" rows="10" spellcheck="false" placeholder='{"policy": {...}, "member": "mem-a", "events": [...]}'></textarea>
+              <p class="field-hint">
+                Applies repeat-counterparty decay, unique-item bonuses, listing caps, and self-trade filtering deterministically.
+              </p>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run score_activity</button>
+                <button class="btn btn-secondary" type="button" data-sample="score_activity">Load Sample</button>
+                <button class="btn btn-ghost" type="button" data-clear="form-score-activity">Clear</button>
+              </div>
+              <div id="out-score-activity" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>score_activity</code>.</p>
               </div>
             </form>
           </div>
@@ -408,17 +723,21 @@
         <article class="info-card">
           <h3>Rust Protocol SDK</h3>
           <p>
-            Pure workspace under <code>sdk/rust/</code> targeting Rust 1.81+ with
-            <code>#![no_std]</code> + <code>alloc</code> support across core, economics, and
-            cryptography crates. Verified differentially against Go test vectors in CI.
+            8-crate workspace under <code>sdk/rust/</code>: <code>circula-core</code> and
+            <code>circula-econ</code> support Rust 1.81+, while the workspace MSRV is Rust 1.85+
+            (with <code>zeroize</code> 1.9.2). Supports <code>#![no_std]</code> + <code>alloc</code>
+            across core, economics, cryptography, and the <code>circula-sdk</code> facade, verified
+            differentially against Go test vectors in CI.
           </p>
         </article>
         <article class="info-card">
           <h3>WebAssembly Evaluator</h3>
           <p>
             <code>circula-wasm</code> compiles to <code>wasm32-unknown-unknown</code> with zero
-            host imports. Communication uses UTF-8 JSON buffers over 4 exports guarded by a 16 MiB
-            <code>MAX_FFI_BYTES</code> bound and panic-to-JSON catching.
+            host imports. Communication uses UTF-8 JSON buffers over 5 exports (<code>memory</code>
+            plus 4 C-ABI functions: <code>circula_alloc</code>, <code>circula_dealloc</code>,
+            <code>circula_eval_json</code>, <code>circula_last_len</code>) guarded by a 16 MiB
+            <code>MAX_FFI_BYTES</code> bound.
           </p>
         </article>
       </div>
@@ -447,27 +766,33 @@
           </thead>
           <tbody>
             <tr>
-              <th scope="row"><code>CPS-002</code></th>
+              <th scope="row"><code>CPS-001..004</code></th>
               <td>Mutual-Credit Ledger</td>
-              <td><code>LED-1..7</code>, integer money bounds, state machines, atomic two-leg posting, reservations, idempotency, and compensating reversals.</td>
+              <td><code>LED-1..7</code>, integer money bounds, transaction/dispute/membership state machines, capacity profile, atomic two-leg posting, reservations, idempotency, and compensating reversals.</td>
               <td>Normative</td>
             </tr>
             <tr>
-              <th scope="row"><code>CPS-006</code></th>
-              <td>Canonical Replay</td>
-              <td>Deterministic adaptive-controller step evaluation and canonical <code>econ.input.v2</code> SHA-256 input hashing.</td>
+              <th scope="row"><code>CPS-005..007</code></th>
+              <td>Pure Economics Math</td>
+              <td>Activity weighting, bounded adaptive controller with canonical <code>econ.input.v2</code> SHA-256 input hashing, and exact floor reward cap precedence.</td>
               <td>Pure / Unwired</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>CPS-011 / 012 / 014 / 015</code></th>
+              <td>Governance &amp; Access Guards</td>
+              <td>Dual-control thresholds, dispute reviewer independence, export admission/privacy projections, and network-scoped access preflights.</td>
+              <td>Normative</td>
             </tr>
             <tr>
               <th scope="row"><code>CPS-013</code></th>
               <td>Audit &amp; Backup Integrity</td>
-              <td><code>\x1f</code>-delimited SHA-256 <code>AuditHash</code>, off-host v2 anchors, HMAC-v2 backup manifests, <code>CIRCBK1</code> AES-256-GCM containers, and Ed25519 checkpoints.</td>
-              <td>Normative (§1–§5)</td>
+              <td><code>\x1f</code>-delimited SHA-256 <code>AuditHash</code>, off-host v2 anchors, HMAC-v2 backup manifests, <code>CIRCBK1</code> AES-256-GCM containers, and Ed25519 single/quorum checkpoints.</td>
+              <td>Normative (§1–§6)</td>
             </tr>
             <tr>
               <th scope="row"><code>CPS-017</code></th>
               <td>Interoperability</td>
-              <td><code>/api/v1</code> semver rules, signed <code>int64</code> minor-unit wire strings, strict JSON decoding, and RFC 9457 error codes.</td>
+              <td><code>/api/v1</code> semver rules, canonical signed <code>int64</code> minor-unit wire strings, strict JSON decoding, and RFC 9457 error codes.</td>
               <td>Normative</td>
             </tr>
             <tr>
@@ -490,12 +815,12 @@
     <section id="sdk" class="section" aria-labelledby="sdk-heading">
       <div class="section-heading">
         <p class="eyebrow">05 · Rust SDK Crates &amp; Security</p>
-        <h2 id="sdk-heading">Auditable crates and defensive defaults</h2>
+        <h2 id="sdk-heading">Auditable 8-crate workspace and defensive defaults</h2>
       </div>
 
       <div class="table-wrap">
         <table class="spec-table">
-          <caption class="sr-only">Rust SDK workspace crates</caption>
+          <caption class="sr-only">Rust SDK workspace crates (8 crates)</caption>
           <thead>
             <tr>
               <th scope="col">Crate</th>
@@ -507,37 +832,42 @@
             <tr>
               <th scope="row"><code>circula-core</code></th>
               <td>Ledger primitives</td>
-              <td>Exact money parsing/formatting, bounded arithmetic, tx/dispute/member state machines, capacity profile. <code>no_std</code> + <code>alloc</code>.</td>
+              <td>Exact money parsing/formatting, bounded arithmetic, tx/dispute/member state machines, capacity profile, preflights, and in-memory <code>LedgerKernel</code>. <code>no_std</code> + <code>alloc</code>, Rust 1.81+.</td>
             </tr>
             <tr>
               <th scope="row"><code>circula-econ</code></th>
-              <td>Pure economics</td>
-              <td>Activity scoring, bounded adaptive controller (<code>econ.input.v2</code>), exact floor reward arithmetic with cap precedence.</td>
+              <td>Pure economics (unwired)</td>
+              <td>Activity scoring, bounded adaptive controller (<code>econ.input.v2</code>), exact floor reward arithmetic with cap precedence, and budget math. <code>no_std</code> + <code>alloc</code>, Rust 1.81+.</td>
             </tr>
             <tr>
               <th scope="row"><code>circula-crypto</code></th>
               <td>Integrity &amp; crypto</td>
-              <td>Audit hash/chain verifier, manifest HMAC-v2, strict Ed25519 checkpoints, replay fingerprinting, zeroizing secret wrappers.</td>
+              <td>Audit hash/chain verifier, manifest HMAC-v2, audit-anchor v2, <code>CIRCBK1</code> containers (optional <code>argon2</code>), strict Ed25519 single/quorum checkpoints, replay fingerprints, zeroizing secrets. <code>no_std</code> + <code>alloc</code>, Rust 1.85+.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>circula-sdk</code></th>
+              <td>Unified SDK facade</td>
+              <td>Single entry point re-exporting <code>protocol</code>, <code>econ</code>, and <code>crypto</code> (plus optional <code>verify</code>, <code>client</code>, and <code>argon2</code> features), <code>prelude</code>, and <code>PROTOCOL_VERSION</code>. <code>no_std</code> + <code>alloc</code> with <code>--no-default-features</code>, Rust 1.85+.</td>
             </tr>
             <tr>
               <th scope="row"><code>circula-wasm</code></th>
               <td>Browser / Node target</td>
-              <td>JSON evaluator isolated behind <code>#![forbid(unsafe_code)]</code>; 4-function linear-memory bridge with panic guard and 16 MiB cap.</td>
+              <td>21 JSON protocol evaluators behind <code>#![forbid(unsafe_code)]</code>; 5 exports (<code>memory</code> + 4 C-ABI functions: <code>circula_alloc</code>, <code>circula_dealloc</code>, <code>circula_eval_json</code>, <code>circula_last_len</code>), zero host imports, 16 MiB cap. Rust 1.85+.</td>
             </tr>
             <tr>
               <th scope="row"><code>circula-verify</code></th>
               <td>Offline verifier CLI</td>
-              <td>Zero-dependency library and CLI verifying manifests, encrypted <code>CIRCBK1</code> backups, audit anchors, checkpoints, and audit chains with bounded regular-file reads.</td>
+              <td>Library and CLI verifying manifests, encrypted <code>CIRCBK1</code> backups, audit anchors, single/quorum checkpoints, audit chains, and unpacked export packages with bounded regular-file reads. Rust 1.85+.</td>
             </tr>
             <tr>
               <th scope="row"><code>circula-client</code></th>
               <td>API client SDK</td>
-              <td>Transport-agnostic typed <code>/api/v1</code> client enforcing CPS-017 wire rules, RFC 9457 Problem Details, header redaction, and request framing safety.</td>
+              <td>Transport-agnostic typed <code>/api/v1</code> client covering all 95 OpenAPI operations with CPS-017 wire rules, RFC 9457 Problem Details, header redaction, and request framing safety. Rust 1.85+.</td>
             </tr>
             <tr>
               <th scope="row"><code>circula-conformance</code></th>
               <td>Differential suite</td>
-              <td>Validates Rust crates against pinned CPS schemas and shared cross-language conformance vectors.</td>
+              <td>Validates Rust crates against pinned CPS schemas and shared cross-language conformance vectors. Rust 1.85+.</td>
             </tr>
           </tbody>
         </table>
@@ -547,10 +877,10 @@
         <article class="info-card">
           <h3>Security Properties</h3>
           <ul class="clean-list">
-            <li><code>#![forbid(unsafe_code)]</code> across protocol evaluation and crypto crates.</li>
+            <li><code>#![forbid(unsafe_code)]</code> across protocol evaluation, SDK facade, and crypto crates.</li>
             <li>Constant-time comparisons via <code>subtle::ConstantTimeEq</code> for MACs, digests, and fingerprints.</li>
-            <li>Secret containers implement <code>ZeroizeOnDrop</code> and redact <code>Debug</code> output as <code>[REDACTED]</code>.</li>
-            <li>Strict Content Security Policy on this site: zero inline scripts, zero inline styles, zero external CDNs, and safe DOM rendering via <code>textContent</code>.</li>
+            <li>Secret containers implement <code>ZeroizeOnDrop</code> (with <code>zeroize</code> 1.9.2) and redact <code>Debug</code> output as <code>[REDACTED]</code>.</li>
+            <li>Strict Content Security Policy on this site: zero inline scripts, zero inline styles, zero external CDNs, <code>form-action 'none'</code>, and safe DOM rendering via <code>textContent</code>.</li>
             <li>CI workflows pin every GitHub Action to a full 40-character commit SHA verified by <code>scripts/check-action-pins.sh</code>.</li>
           </ul>
         </article>
@@ -577,8 +907,9 @@
         <span>Circula · Circuit Drift Labs · <code>AGPL-3.0-only</code></span>
       </div>
       <div class="footer-links">
-        <a href="https://github.com/djshellshoxxx/circula">GitHub Repository</a>
-        <a href="https://djshellshoxxx.github.io/circuitdriftlabs/">Circuit Drift Labs</a>
+        <a href="https://github.com/djshellshoxxx/circula" rel="noreferrer">GitHub Repository</a>
+        <a href="https://djshellshoxxx.github.io/circuitdriftlabs/" rel="noreferrer">Circuit Drift Labs</a>
+        <a href="https://djshellshoxxx.github.io/circuitdriftlabs/#projects" rel="noreferrer">All Projects</a>
         <a href="#top">Back to top</a>
       </div>
     </div>

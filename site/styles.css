@@ -596,7 +596,9 @@ code {
 .op-badge {
   font-size: 0.82rem;
   color: var(--text-muted);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
 }
 
 .subgrid-2 {
@@ -676,10 +678,32 @@ code {
   font-size: 0.88rem;
 }
 
+.subgrid-stack {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.panel-notice {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  font-size: 0.88rem;
+}
+
 .result-ok {
   border-color: var(--ok-border);
   background: var(--ok-bg);
   color: var(--ok-text);
+}
+
+.result-warn {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-text);
 }
 
 .result-err {

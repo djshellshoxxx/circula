@@ -325,6 +325,12 @@ jobs:
           cargo fmt --all -- --check
           cargo clippy --locked --workspace --all-targets -- -D warnings
           cargo check --locked -p circula-core -p circula-econ -p circula-crypto --no-default-features
-      - name: Cross-language protocol conformance and WASM runtime gate
+          cargo check --locked -p circula-sdk --no-default-features
+      - name: Verify static site JavaScript syntax
+        run: |
+          for f in site/*.js; do
+            node --check "$f"
+          done
+      - name: Cross-language protocol conformance, Argon2id, and WASM verifier gate
         run: bash scripts/run-protocol-conformance.sh --with-rust
 
