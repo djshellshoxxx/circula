@@ -1,9 +1,9 @@
 {
   "about": "Open issues found by the nightly Duet scan. Fix one, then delete its object from issues. Keep the file valid JSON.",
   "repo": "djshellshoxxx/circula",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "scanned": {
-    "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "main": "2eca58ed9909488b7e67b04e70c5207dba95ca86",
     "prs": {
       "208": "25a26c20acf50aee1c2f81f0a03e272ec2f511c7",
       "209": "68d9e29d45e6f2ec4c229a5e0bb2d2ce5c71cd0f",
@@ -14,8 +14,6 @@
       "215": "88ea8a578e3af5994bea4312ecb0c5edebcfe277",
       "216": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "217": "3cf876c014c01e33fabee83490677ed7951fe46a",
-      "222": "3e3e2d5041b0a4ac6c8619c8db37cf47f45957a4",
-      "223": "ea868e15114d5425db13c1f7a05beff303aac443",
       "224": "564c6b0c9997d4313289c8ec49dbe0452cd0b904",
       "228": "16cc4b1dc15e7a0ef384e2f1f7806db34b027812",
       "229": "b094a16ded8cea26c870789425eaf8a5b35af153",
@@ -23,12 +21,13 @@
       "234": "6ad5a5153fc7c1960ce6c2a0e548b3ed0255421a",
       "225": "370cadf45ebdb1a11268532d4e290a5092979268",
       "226": "2e61aeda5659250b401ba56eb21d7a4021e0a44a",
-      "220": "ec4aae13da8ff375c08846915d19acd6fdedc9cf",
-      "231": "ce0765cc7e7ce9c6780dcf81889887c6e7ca270e",
-      "235": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
-      "236": "b3eb1f6aed5ae562d5cdc7259d3b0c667b579959"
+      "236": "b4d308ef7269238e08ef83732c06dc476c0989c8",
+      "237": "8307dcf756f3d9f0f59d643c204e14ba88cc909e",
+      "238": "49a850e9b7121d0f080db0889b197c756708c5f7",
+      "239": "30a6a8fac3791ec219c80d149feb2269d4de0643",
+      "240": "85fe5380cd130ad43ef7553feb05adca2b7276af"
     },
-    "notes": "Main covered: service layer, web handlers, much of API and CLI, message keys, route and OpenAPI match, config readers, script and workflow references, site loader; export, spool, verify-export; mfa; backup, restore, backup-status, work lease, database swap; import-network and internal/netimport (relations, metadata, insert; added 2026-12-28: zip and directory sources, manifest, all row parsers); internal/econ non-test Go incl. sim (added 2026-12-28; no service, API or CLI caller by design; of the conformance adapters only budget was read). PRs read, non-test code: 208-212, 214-217, 222-226, 228-230, 234; added 2026-12-28: 220 (src only, its two new integration test files unread), 231 (statecommit; tests only skimmed), 235, 236. Partly read: 209 (last helpers), 216 (part of backup_verify), 217 (diag-report, storage-report, filesystem and lock-probe helpers, store inspection), 226 (last lines of eval.rs), 232 (only internal/store/sqlite_verify.go; not in prs list). Not covered on main: netimport credit witness and audit subjects, backup_rollback.go, backupcrypt.go, snapshot.go, scripts/read-export.py, store SQL in depth, most of the Rust SDK, e2e tests, script logic, deploy. Not reviewed: 219 (skimmed), 221, 232 (disclosure, circula-verify-proto, verifyevidence, integrity report); 213 and 218 checked only for carried-over findings. Skipped: 177 (owner hold), dependabot, docs-only PRs."
+    "notes": "Main covered: service layer, web handlers, much of API and CLI, message keys, routes/OpenAPI, config readers, script and workflow references, site loader; export, verify-export; mfa; backup, restore, backup-status, work lease, database swap; import-network, internal/netimport (relations, metadata, insert, sources, manifest, row parsers); internal/econ incl. sim. 2026-12-29: main delta checked as merges only (#207, #220, #222, #223, #235, dependabot); #235 on main fixes the reversal entry. PRs read, non-test code: 208-212, 214-217, 220, 222-226, 228-231, 234-236. Added 2026-12-29: 239 (all non-test), 237 (verify lib, snapshot, replay, core exports, client; last lines of cli.rs and transport.rs unread), 240 (Go non-test; docs skimmed), 238 (app, quorum, status, CI; index.html by id cross-check only, samples.js unread), 236 new head (both its entries look fixed). Tests in these PRs unread. Partly read: 209, 216, 217, 226, 232 (only sqlite_verify.go). Changed since last read, not re-read: 216, 217, 224, 225, 226, 234. Not covered on main: netimport credit witness and audit subjects, backup_rollback.go, backupcrypt.go, snapshot.go, read-export.py, store SQL in depth, most of the Rust SDK, e2e tests, script logic, deploy. Not reviewed: 219 (skimmed), 221, 227, 232 (rest); 213 and 218 only for carried-over findings. Skipped: 177 (owner hold), dependabot, docs-only PRs."
   },
   "issues": [
     {
@@ -381,6 +380,71 @@
       "title": "Ledger transition chain breaks when anything other than a posting changes the state",
       "description": "VerifyTransitionChain requires each prev_commitment_hash to equal the previous next_commitment_hash, and every LedgerTransition must be a posted transaction with the next ledger_seq. The commitment hash also covers the accounts root, account count, audit_seq and audit root. In a real network a member joining, a role change or a policy change adds an account or audit events between two postings, so the commitment before the next posting differs from the one after the last posting. No transition type can record that step, and the check fails with ErrTransitionChainBroken on an honest history. The test fixture hides this because it creates all accounts at genesis and adds audit events only together with a posting. Consolidation PR #232 carries the same code, and nothing outside tests calls the function in either PR.",
       "suggested_fix": "Add a transition kind for state changes without a posting (same ledger_seq, audit_seq that advances, no payer, payee or amount), or link transitions by a hash that covers only ledger state. Add a test with a member joining between two trades, and correct the claims in doc.go if the scope stays limited to postings."
+    },
+    {
+      "id": "duet-ace96db7f6",
+      "type": "bug",
+      "severity": "medium",
+      "branch": "feat/app-tokens-qr-erasure-purge",
+      "pr": 239,
+      "date_found": "2026-12-29",
+      "file": "internal/web/h_tokens.go",
+      "line": 94,
+      "title": "API tokens page cannot show or revoke tokens past the 100 oldest",
+      "description": "renderTokens lists what ListAPITokens returns, and that query (tokenListSQL in internal/store/sqlite_person.go, line 326) is ORDER BY id LIMIT 100. IDs are UUIDv7, so these are the 100 oldest tokens, including revoked and expired ones, which no purge removes. Once a person has created more than 100 tokens over time, each new one is missing from the page and has no Revoke button, and nothing on the page says the list was cut. The new page is the only place in the web UI to revoke a single token.",
+      "suggested_fix": "Return active tokens first, newest first, or add paging to the service call and the page. Keep the documented API order if clients rely on it. Add a web test with more than 100 tokens in which the newest one can be revoked."
+    },
+    {
+      "id": "duet-0f36ad87e7",
+      "type": "bug",
+      "severity": "low",
+      "branch": "main",
+      "pr": null,
+      "date_found": "2026-12-29",
+      "file": "internal/service/tokens.go",
+      "line": 52,
+      "title": "API token name limit counts bytes although the message says characters",
+      "description": "CreateAPIToken refuses a name when len(name) > 80 and answers \"must be 1 to 80 characters\". len counts bytes, so a name of 41 Cyrillic letters or 27 Japanese characters is refused although it is well under 80 characters. Other services, for example listings.go and announcements.go, use utf8.RuneCountInString. PR #239 repeats the byte check in tokensCreate (internal/web/h_tokens.go) next to a form field with a maximum length of 80 characters.",
+      "suggested_fix": "Use utf8.RuneCountInString in CreateAPIToken and in the PR #239 handler, and add a test with an 80-character non-ASCII name."
+    },
+    {
+      "id": "duet-5be2f6cf4d",
+      "type": "bug",
+      "severity": "low",
+      "branch": "feat/app-qa-scenarios-fuzz-traceability",
+      "pr": 240,
+      "date_found": "2026-12-29",
+      "file": "cmd/circula/preflight.go",
+      "line": 38,
+      "title": "Migration preflight blocks a symlinked database that migrate and serve accept",
+      "description": "runMigratePreflight now returns \"preflight blocked: database ... must not be a symlink\" when the configured path is a symlink. Its own comment says it reports whether circula migrate would succeed, but runMigrate and the store open path have no such check and follow the link. An installation whose database path is a symlink to a data volume therefore gets a blocking result and exit code 1 for a migration that would work. The operations documentation does not mention the restriction.",
+      "suggested_fix": "Resolve the link and run the preflight on the target, or apply and document the same refusal in migrate and serve. Add a test that preflight and migrate agree for a symlinked database path."
+    },
+    {
+      "id": "duet-6cd039bf83",
+      "type": "bug",
+      "severity": "low",
+      "branch": "feat/app-qa-scenarios-fuzz-traceability",
+      "pr": 240,
+      "date_found": "2026-12-29",
+      "file": "cmd/circula/auditmirror.go",
+      "line": 100,
+      "title": "Audit mirror to /dev/stdout or any symlink now stops the server from starting",
+      "description": "openAuditMirror adds O_NOFOLLOW and checkServeFiles (cmd/circula/tls.go, line 117) refuses a symlink, so serve exits with a configuration error. On Linux /dev/stdout and /dev/stderr are symlinks, so sending the mirror to a container log no longer works, while named pipes were kept working on purpose. An existing deployment with such a path fails to start after the upgrade. The Audit mirror section of docs/ops/configuration.md does not mention the new restriction.",
+      "suggested_fix": "Allow the standard streams explicitly, for example with a \"-\" value or by accepting /dev/stdout and /dev/stderr, and keep refusing other symlinks. Document the rule and the upgrade effect in docs/ops/configuration.md, and add a test for the standard-stream case."
+    },
+    {
+      "id": "duet-d1e5b027a2",
+      "type": "missing_wiring",
+      "severity": "low",
+      "branch": "sdk/verify-client-crypto-completion",
+      "pr": 237,
+      "date_found": "2026-12-29",
+      "file": "sdk/rust/crates/circula-verify/src/snapshot.rs",
+      "line": 235,
+      "title": "Nothing in the repository can produce the file verify-snapshot reads",
+      "description": "The new verify-snapshot command accepts one strict JSON object with policies, accounts, transactions, entries and credit_checks, and rejects unknown fields. No circula command, API route or export writes that document: outside tests, the credit check rows are only used by the store and by the network importer. The SDK README lists the command but does not say where the input comes from. An operator can only use the check by building the file by hand from the database.",
+      "suggested_fix": "Add a read-only operator command that writes this snapshot from one consistent database read, and a test that passes its output to verify-snapshot. Until then, state in the README and the usage text that the input has to be prepared separately."
     }
   ]
 }
