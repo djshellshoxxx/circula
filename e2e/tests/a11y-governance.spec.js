@@ -146,3 +146,43 @@ test('axe: consistency check result and adjustment review step', async ({ browse
   await checkPage(page, 'adjustment review step'); // not posted
   await ctx.close();
 });
+
+test('axe: governance hub and decision challenges flow', async ({ browser }) => {
+  const { ctx: adminCtx, page: adminPage } = await as(browser, 'admin');
+  await adminPage.goto(`${n}/governance`);
+  await expect(adminPage.locator('h1')).toHaveText('Governance');
+  await checkPage(adminPage, 'governance hub (admin)');
+
+  await adminPage.goto(`${n}/admin/members?status=active`);
+  await adminPage.getByRole('link', { name: 'Credit limit for Pat Member' }).click();
+  await adminPage.getByLabel('Credit limit').fill('50.00');
+  await adminPage.getByLabel('Reason').fill('Temporary review adjustment.');
+  await submit(adminPage, 'Save');
+  await expect(adminPage.locator('#flash')).toBeVisible();
+
+  const { ctx: patCtx, page: patPage } = await as(browser, 'pat');
+  await patPage.goto(`${n}/governance`);
+  await expect(patPage.locator('h1')).toHaveText('Governance');
+  await checkPage(patPage, 'governance hub (member)');
+
+  await patPage.goto(`${n}/challenges`);
+  await checkPage(patPage, 'challenges form');
+  await submit(patPage, 'Submit challenge');
+  await expect(patPage.locator('#error-summary')).toBeVisible();
+  await checkPage(patPage, 'challenges form error state');
+
+  await patPage.getByLabel('Decision to challenge').selectOption('credit_limit');
+  await patPage.getByLabel('Why you are challenging this decision').fill('The limit reduction was applied without prior discussion.');
+  await submit(patPage, 'Submit challenge');
+  await expect(patPage.locator('#flash')).toContainText('Your challenge was submitted');
+
+  await patPage.getByRole('link', { name: 'View challenge details' }).first().click();
+  await expect(patPage.locator('h1')).toHaveText('Challenge details');
+  await checkPage(patPage, 'challenge detail');
+  await patCtx.close();
+
+  await adminPage.goto(`${n}/admin/challenges`);
+  await expect(adminPage.locator('h1')).toHaveText('Challenge review queue');
+  await checkPage(adminPage, 'challenge review queue');
+  await adminCtx.close();
+});

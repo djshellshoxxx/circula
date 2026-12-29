@@ -1,0 +1,25 @@
+{{define "content"}}
+{{with .D}}
+<dl class="kv">
+  <dt>{{msg "challenges.detail.status"}}</dt><dd><span class="tag">{{.Status}}</span></dd>
+  <dt>{{msg "challenges.detail.kind"}}</dt><dd>{{.Kind}}</dd>
+  <dt>{{msg "challenges.detail.member"}}</dt><dd>{{.MemberName}}</dd>
+  {{if .SubjectID}}<dt>{{msg "challenges.detail.subject"}}</dt><dd><code>{{.SubjectID}}</code></dd>{{end}}
+  <dt>{{msg "challenges.detail.submitted"}}</dt><dd>{{.Submitted}}</dd>
+  <dt>{{msg "challenges.detail.reason"}}</dt><dd>{{.Reason}}</dd>
+  {{if .Decided}}
+  <dt>{{msg "challenges.detail.outcome"}}</dt><dd><span class="tag">{{.Outcome}}</span></dd>
+  {{if .DeciderName}}<dt>{{msg "challenges.detail.decided_by"}}</dt><dd>{{.DeciderName}}</dd>{{end}}
+  {{if .DecidedAt}}<dt>{{msg "challenges.detail.decided_at"}}</dt><dd>{{.DecidedAt}}</dd>{{end}}
+  <dt>{{msg "challenges.detail.rationale"}}</dt><dd>{{.Rationale}}</dd>
+  {{end}}
+</dl>
+{{if .Decided}}
+  {{if eq .OutcomeCode "upheld"}}<p class="notice" role="note">{{msg "challenges.detail.upheld_note"}}</p>
+  {{else}}<p class="notice" role="note">{{msg "challenges.detail.rejected_note"}}</p>{{end}}
+{{else}}
+  <p class="notice" role="note">{{msg "challenges.detail.waiting_note"}}</p>
+{{end}}
+<p class="gov-actions"><a href="/n/{{$.Slug}}/challenges">{{msg "challenges.detail.back"}}</a>{{if .IsDecider}} <a href="/n/{{$.Slug}}/admin/challenges">{{msg "challenges.queue_link"}}</a>{{end}}</p>
+{{end}}
+{{end}}

@@ -105,7 +105,7 @@ type ruleRow struct {
 
 func fmtChangeValue(key string, v any, dec int) string {
 	switch key {
-	case "default_credit_limit", "max_tx_amount", "signup_grant":
+	case "default_credit_limit", "max_tx_amount", "signup_grant", "dual_control_threshold":
 		if n, ok := v.(int64); ok {
 			return domain.FormatAmount(n, dec)
 		}
