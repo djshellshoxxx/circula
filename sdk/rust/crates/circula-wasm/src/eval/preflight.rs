@@ -1,4 +1,4 @@
-//! Advisory CPS-011/012/014/015 evaluations. Supply authoritative facts from
+//! Advisory CPS-010/011/012/014/015 evaluations. Supply authoritative facts from
 //! the same serialized snapshot, including complete history and participation.
 //! Never trust a client-supplied evaluation to authorize a write. The service
 //! must authenticate and recheck all guards in its own transaction.
@@ -9,7 +9,7 @@
 //! A refusal is always `ok: false` with the stable domain code in
 //! `error.code`, so a caller that checks only `ok` fails closed.
 
-use super::{canonical_i64, EvalError, EvalResponse, RedactedSecretString};
+use super::{canonical_i64, de_i64_flexible, EvalError, EvalResponse, RedactedSecretString};
 use circula_core::{
     dispute::{plan_decision, Decision, Participation, ReReviewOutcome, Reviewer, Role},
     dual_control::{Command, DualControl, Posting, PostingKind, Route},
@@ -17,7 +17,8 @@ use circula_core::{
     network_access::{self, Binding, Refusal, Scope},
     DisputeOutcome, DisputeStatus, MemberStatus,
 };
-use serde::{Deserialize, Deserializer};
+use circula_econ::signal;
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{json, Value};
 
 const MAX_SAFE_INTEGER: u64 = (1 << 53) - 1;
@@ -553,6 +554,187 @@ impl NetworkAccessInput {
                 };
                 EvalResponse::failure(EvalError::new(code, "Network access refused"))
             }
+        }
+    }
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum SignalKindWire {
+    Velocity,
+    Reciprocal,
+}
+
+impl SignalKindWire {
+    const fn to_signal_kind(self) -> signal::Kind {
+        match self {
+            Self::Velocity => signal::Kind::Velocity,
+            Self::Reciprocal => signal::Kind::Reciprocal,
+        }
+    }
+
+    const fn from_signal_kind(kind: signal::Kind) -> Self {
+        match kind {
+            signal::Kind::Velocity => Self::Velocity,
+            signal::Kind::Reciprocal => Self::Reciprocal,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SignalRuleInput {
+    enabled: bool,
+    threshold: u32,
+    #[serde(deserialize_with = "de_i64_flexible")]
+    window_ms: i64,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SignalPartyInput {
+    member: RedactedSecretString,
+    account: RedactedSecretString,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+enum SignalTriggerInput {
+    Velocity {
+        member: RedactedSecretString,
+    },
+    Reciprocal {
+        payer: SignalPartyInput,
+        payee: SignalPartyInput,
+    },
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SignalEventInput {
+    network: RedactedSecretString,
+    trade: bool,
+    creator: RedactedSecretString,
+    payer: RedactedSecretString,
+    payee: RedactedSecretString,
+    completed: bool,
+    #[serde(deserialize_with = "de_i64_flexible")]
+    age_ms: i64,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SignalKeyInput {
+    network: RedactedSecretString,
+    kind: SignalKindWire,
+    member: RedactedSecretString,
+    #[serde(default)]
+    other: Option<RedactedSecretString>,
+    #[serde(deserialize_with = "de_i64_flexible")]
+    period_start_ms: i64,
+}
+
+/// Input for `signal_preflight` (CPS-010 / SEC-026).
+///
+/// All member, account, and network identifiers are redacted in [`std::fmt::Debug`]
+/// and error responses, and scrubbed on drop.
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SignalInput {
+    network: RedactedSecretString,
+    #[serde(deserialize_with = "de_i64_flexible")]
+    now_ms: i64,
+    rule: SignalRuleInput,
+    trigger: SignalTriggerInput,
+    history: Vec<SignalEventInput>,
+    prior: Vec<SignalKeyInput>,
+}
+
+impl std::fmt::Debug for SignalInput {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("SignalInput([REDACTED])")
+    }
+}
+
+impl SignalInput {
+    pub(super) fn evaluate(self) -> EvalResponse {
+        let rule = signal::Rule {
+            enabled: self.rule.enabled,
+            threshold: self.rule.threshold,
+            window_ms: self.rule.window_ms,
+        };
+        let trigger = match &self.trigger {
+            SignalTriggerInput::Velocity { member } => signal::Trigger::Proposal(member.as_str()),
+            SignalTriggerInput::Reciprocal { payer, payee } => signal::Trigger::Completion(
+                signal::Party {
+                    member: payer.member.as_str(),
+                    account: payer.account.as_str(),
+                },
+                signal::Party {
+                    member: payee.member.as_str(),
+                    account: payee.account.as_str(),
+                },
+            ),
+        };
+        let history: Vec<signal::Event<'_>> = self
+            .history
+            .iter()
+            .map(|row| signal::Event {
+                network: row.network.as_str(),
+                trade: row.trade,
+                creator: row.creator.as_str(),
+                payer: row.payer.as_str(),
+                payee: row.payee.as_str(),
+                completed: row.completed,
+                age_ms: row.age_ms,
+            })
+            .collect();
+        let prior: Vec<signal::Key<'_>> = self
+            .prior
+            .iter()
+            .map(|row| signal::Key {
+                network: row.network.as_str(),
+                kind: row.kind.to_signal_kind(),
+                member: row.member.as_str(),
+                other: row
+                    .other
+                    .as_ref()
+                    .map(RedactedSecretString::as_str)
+                    .filter(|s| !s.is_empty()),
+                period_start_ms: row.period_start_ms,
+            })
+            .collect();
+        match signal::preflight(
+            self.network.as_str(),
+            self.now_ms,
+            rule,
+            trigger,
+            &history,
+            &prior,
+        ) {
+            Ok(eval) => EvalResponse::success(json!({
+                "key": {
+                    "network": eval.key.network,
+                    "kind": SignalKindWire::from_signal_kind(eval.key.kind),
+                    "member": eval.key.member,
+                    "other": eval.key.other,
+                    "period_start_ms": eval.key.period_start_ms,
+                },
+                "observed": eval.observed,
+                "candidate": eval.candidate,
+            })),
+            Err(signal::Error::Policy) => EvalResponse::failure(EvalError::new(
+                "invalid_policy",
+                "Signal policy bounds exceeded",
+            )),
+            Err(signal::Error::Identity) => EvalResponse::failure(EvalError::new(
+                "validation-failed",
+                "Invalid signal identity facts",
+            )),
+            Err(signal::Error::PeriodOverflow) => EvalResponse::failure(EvalError::new(
+                "overflow",
+                "Signal period alignment overflow",
+            )),
         }
     }
 }
