@@ -96,7 +96,7 @@ const (
 	OpNetworkLimitsRaise   OperatorAuthOperation = "network_limits_raise"
 	OpPlatformSuspend      OperatorAuthOperation = "platform_suspend"
 	OpPlatformResume       OperatorAuthOperation = "platform_resume"
-	OpAdminCredentialReset OperatorAuthOperation = "admin_credential_reset"
+	OpAdminCredentialReset OperatorAuthOperation = "admin_credential_reset" //nolint:gosec // G101: operation enum identifier, not a credential
 	OpDelegationOverride   OperatorAuthOperation = "delegation_override"
 )
 

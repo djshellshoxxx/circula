@@ -154,10 +154,10 @@ test('axe: governance hub and decision challenges flow', async ({ browser }) => 
   await checkPage(adminPage, 'governance hub (admin)');
 
   await adminPage.goto(`${n}/admin/members?status=active`);
-  await adminPage.getByRole('link', { name: 'Credit limit for Pat Member' }).click();
+  await adminPage.getByRole('link', { name: 'Set credit limit Pat Member' }).click();
   await adminPage.getByLabel('Credit limit').fill('50.00');
   await adminPage.getByLabel('Reason').fill('Temporary review adjustment.');
-  await submit(adminPage, 'Save');
+  await submit(adminPage, 'Set credit limit');
   await expect(adminPage.locator('#flash')).toBeVisible();
 
   const { ctx: patCtx, page: patPage } = await as(browser, 'pat');
