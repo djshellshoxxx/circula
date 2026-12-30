@@ -1239,12 +1239,6 @@
   "validation.label.ids": {
     "other": "Notices"
   },
-  "validation.label.network": {
-    "other": "Network"
-  },
-  "validation.label.sink": {
-    "other": "Export output"
-  },
   "validation.choice.counterparty_id": {
     "other": "Choose another active member from the list."
   },
@@ -5640,6 +5634,12 @@
   "admin_recovery.cancel": {
     "other": "Cancel"
   },
+  "auth.enrol.qr_intro": {
+    "other": "Scan this QR code with your authenticator app, or enter the setup key below."
+  },
+  "auth.enrol.qr_label": {
+    "other": "QR code for setting up your authenticator app"
+  },
   "challenges.decided_at": {
     "other": "Decided %[1]s"
   },
@@ -7026,11 +7026,158 @@
   "rules.objections.withdrawn_flash": {
     "other": "Your objection was withdrawn."
   },
+  "security.centre.tokens": {
+    "other": "API tokens"
+  },
+  "security.tokens.explain": {
+    "other": "Create and revoke personal API tokens for scripts or external tools."
+  },
+  "security.tokens.heading": {
+    "other": "API tokens"
+  },
+  "security.tokens.link": {
+    "other": "Manage API tokens"
+  },
   "signals.conflict": {
     "other": "Signal not resolved. This signal has already been resolved or is no longer open. Nothing changed."
   },
   "signals.invalid": {
     "other": "Signal not resolved. Fix the problems below. Nothing changed."
+  },
+  "tokens.back_security": {
+    "other": "Back to account security"
+  },
+  "tokens.col.created": {
+    "other": "Created"
+  },
+  "tokens.col.expires": {
+    "other": "Expires"
+  },
+  "tokens.col.last_used": {
+    "other": "Last used"
+  },
+  "tokens.col.network": {
+    "other": "Network"
+  },
+  "tokens.col.revoked": {
+    "other": "Revoked"
+  },
+  "tokens.col.scopes": {
+    "other": "Permissions"
+  },
+  "tokens.create.heading": {
+    "other": "Create a new API token"
+  },
+  "tokens.create.submit": {
+    "other": "Create API token"
+  },
+  "tokens.created.back": {
+    "other": "Back to API tokens"
+  },
+  "tokens.created.details_heading": {
+    "other": "API token details"
+  },
+  "tokens.created.title": {
+    "other": "API token created"
+  },
+  "tokens.created.value_label": {
+    "other": "API token"
+  },
+  "tokens.created.warn_body": {
+    "other": "It is shown only once and cannot be viewed again. If you lose it, revoke it and create a new API token."
+  },
+  "tokens.created.warn_lead": {
+    "other": "Copy this API token now."
+  },
+  "tokens.err.expires_days": {
+    "other": "Expires in (days): enter a whole number from 1 to 365."
+  },
+  "tokens.err.name": {
+    "other": "Name: enter 1 to 80 characters."
+  },
+  "tokens.err.network": {
+    "other": "Network: choose one of your networks or leave as All networks."
+  },
+  "tokens.err.scopes_invalid": {
+    "other": "Permissions: choose only Read or Write."
+  },
+  "tokens.err.scopes_required": {
+    "other": "Permissions: select at least one permission (Read or Write)."
+  },
+  "tokens.err.summary": {
+    "other": "Not created. Check the fields below. Nothing changed."
+  },
+  "tokens.field.expires_days": {
+    "other": "Expires in (days)"
+  },
+  "tokens.field.expires_days_hint": {
+    "other": "Enter a whole number of days from 1 to 365."
+  },
+  "tokens.field.name": {
+    "other": "Name"
+  },
+  "tokens.field.name_hint": {
+    "other": "A short label to help you remember where this API token is used (1 to 80 characters)."
+  },
+  "tokens.field.network": {
+    "other": "Network (optional)"
+  },
+  "tokens.field.network_hint": {
+    "other": "Optional. Leave as all networks unless you want this API token restricted to one network."
+  },
+  "tokens.field.scopes": {
+    "other": "Permissions"
+  },
+  "tokens.field.scopes_hint": {
+    "other": "Choose at least one permission."
+  },
+  "tokens.flash.revoked": {
+    "other": "API token revoked. It can no longer be used."
+  },
+  "tokens.intro": {
+    "other": "API tokens let scripts and tools act on your account over the JSON API. Each API token is shown once when created and can be revoked at any time."
+  },
+  "tokens.list.empty": {
+    "other": "You have no API tokens yet."
+  },
+  "tokens.list.heading": {
+    "other": "Your API tokens"
+  },
+  "tokens.network.all": {
+    "other": "All networks"
+  },
+  "tokens.never_used": {
+    "other": "Never"
+  },
+  "tokens.no_expiry": {
+    "other": "No expiry"
+  },
+  "tokens.revoke.button": {
+    "other": "Revoke API token"
+  },
+  "tokens.scope.read": {
+    "other": "Read"
+  },
+  "tokens.scope.read_label": {
+    "other": "Read (view balances, trades, listings and account details)"
+  },
+  "tokens.scope.write": {
+    "other": "Write"
+  },
+  "tokens.scope.write_label": {
+    "other": "Write (propose trades, manage listings and make changes)"
+  },
+  "tokens.status.active": {
+    "other": "Active"
+  },
+  "tokens.status.expired": {
+    "other": "Expired"
+  },
+  "tokens.status.revoked": {
+    "other": "Revoked"
+  },
+  "tokens.title": {
+    "other": "API tokens"
   },
   "trade.detail.dispute_window": {
     "other": "Dispute window closes"
@@ -7107,6 +7254,9 @@
   "validation.label.grantee_member_id": {
     "other": "Member"
   },
+  "validation.label.network": {
+    "other": "Network"
+  },
   "validation.label.nominee_id": {
     "other": "Nominee"
   },
@@ -7145,6 +7295,9 @@
   },
   "validation.label.single_operator_mode": {
     "other": "Single-operator mode"
+  },
+  "validation.label.sink": {
+    "other": "Export output"
   },
   "validation.label.subject_id": {
     "other": "Listing reference"

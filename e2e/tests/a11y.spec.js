@@ -232,6 +232,7 @@ const STATE_CHECKS = {
   admin_adjust_pending: ['security.spec.js', 'pending adjustments (empty)'],
   admin_adjust_approve: ['security.spec.js', 'review adjustment approval'],
   erase_confirm: ['security.spec.js', 'erase my data'],
+  token_created: ['tokens-and-qr.spec.js', 'api token created once'],
 };
 
 function axeLabels(file) {

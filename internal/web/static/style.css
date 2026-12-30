@@ -97,3 +97,5 @@ code{overflow-wrap:anywhere}
 .cdl-home:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .cdl-network { margin: 0 auto; padding: 1rem; max-width: 100%; }
 @media print { .cdl-home { color: var(--fg); background: var(--bg); border-color: var(--line); } }
+.qr-wrap{margin:.75rem 0}
+.qr-code{display:block;width:100%;max-width:14rem;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}

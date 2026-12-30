@@ -304,9 +304,12 @@ func (s *Service) erasePersonIfUnused(tx store.Tx, target *domain.Member) (bool,
 	if err := tx.RevokeSessionsOf(person.ID, now); err != nil {
 		return false, err
 	}
-	// SA2-05: second-factor material and notices (which can carry token names)
-	// are personal data too.
+	// SA2-05 / SEC-018: second-factor material, pending login challenges and
+	// notices (which can carry token names) are personal data too.
 	if err := tx.DeleteMFA(person.ID); err != nil {
+		return false, err
+	}
+	if err := tx.DeleteMFAChallengesOf(person.ID); err != nil {
 		return false, err
 	}
 	if err := tx.ReplaceRecoveryCodes(person.ID, nil); err != nil {

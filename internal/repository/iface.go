@@ -35,6 +35,7 @@ type Tx interface {
 	ExportRepo
 	FeatureRepo
 	MFARepo
+	MFAPurgeRepo
 	RecoveryRepo
 	PendingAdjustmentRepo
 	BreakGlassRepo
@@ -49,6 +50,17 @@ type Tx interface {
 	AuthorityRepo
 	SignalRepo
 	GovernanceRepo
+}
+
+// MFAPurgeRepo covers bounded global retention purges for ephemeral MFA login
+// challenges (SEC-007) and acknowledged security notices (SEC-012).
+type MFAPurgeRepo interface {
+	// DeleteExpiredMFAChallenges removes up to limit MFA login challenges that
+	// expired at or before now, or were used at or before now.
+	DeleteExpiredMFAChallenges(now time.Time, limit int) (int64, error)
+	// DeleteSeenSecurityNoticesBefore removes up to limit acknowledged security
+	// notices whose seen_at is strictly before before; unseen notices are kept.
+	DeleteSeenSecurityNoticesBefore(before time.Time, limit int) (int64, error)
 }
 
 // NetworkRepo covers networks, versioned policies and the ledger counter.

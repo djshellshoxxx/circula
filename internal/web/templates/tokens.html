@@ -1,0 +1,48 @@
+{{define "content"}}
+<p>{{msg "tokens.intro"}}</p>
+
+<h2>{{msg "tokens.create.heading"}}</h2>
+<form method="post" action="/account/tokens" novalidate>
+  {{template "csrf" .}}
+  {{template "field" dict "P" . "Name" "name" "Label" (msg "tokens.field.name") "Hint" (msg "tokens.field.name_hint") "Max" "80" "Req" true}}
+  <fieldset class="radio{{if .Err "scopes"}} has-error{{end}}">
+    <legend>{{msg "tokens.field.scopes"}}</legend>
+    <p class="hint" id="h-scopes">{{msg "tokens.field.scopes_hint"}}</p>
+    {{with .Err "scopes"}}<p class="error" id="e-scopes"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+    <label for="f-scopes"><input type="checkbox" id="f-scopes" name="scopes" value="read"{{if .D.ReadChecked}} checked{{end}}{{if .Err "scopes"}} aria-invalid="true" aria-describedby="h-scopes e-scopes"{{else}} aria-describedby="h-scopes"{{end}}> {{msg "tokens.scope.read_label"}}</label>
+    <label for="f-scope_write"><input type="checkbox" id="f-scope_write" name="scopes" value="write"{{if .D.WriteChecked}} checked{{end}}{{if .Err "scopes"}} aria-invalid="true" aria-describedby="h-scopes e-scopes"{{else}} aria-describedby="h-scopes"{{end}}> {{msg "tokens.scope.write_label"}}</label>
+  </fieldset>
+  {{template "select" dict "P" . "Name" "network_id" "Label" (msg "tokens.field.network") "Hint" (msg "tokens.field.network_hint") "Opts" .D.Networks}}
+  {{template "field" dict "P" . "Name" "expires_days" "Label" (msg "tokens.field.expires_days") "Hint" (msg "tokens.field.expires_days_hint") "Mode" "numeric" "Max" "3" "Req" true}}
+  <div class="actions"><button type="submit">{{msg "tokens.create.submit"}}</button></div>
+</form>
+
+<h2>{{msg "tokens.list.heading"}}</h2>
+{{if .D.Tokens}}
+<ul class="rows">
+{{range .D.Tokens}}
+  <li>
+    <h3>{{.Name}} <span class="tag">{{.Status}}</span></h3>
+    <dl class="kv">
+      <dt>{{msg "tokens.col.scopes"}}</dt><dd>{{.Scopes}}</dd>
+      <dt>{{msg "tokens.col.network"}}</dt><dd>{{.Network}}</dd>
+      <dt>{{msg "tokens.col.created"}}</dt><dd>{{$.Time .CreatedAt}}</dd>
+      <dt>{{msg "tokens.col.last_used"}}</dt><dd>{{if .LastUsedAt}}{{$.Time (deref .LastUsedAt)}}{{else}}{{msg "tokens.never_used"}}{{end}}</dd>
+      <dt>{{msg "tokens.col.expires"}}</dt><dd>{{if .ExpiresAt}}{{$.Time (deref .ExpiresAt)}}{{else}}{{msg "tokens.no_expiry"}}{{end}}</dd>
+      {{if .RevokedAt}}<dt>{{msg "tokens.col.revoked"}}</dt><dd>{{$.Time (deref .RevokedAt)}}</dd>{{end}}
+    </dl>
+    {{if .Active}}
+    <form method="post" action="/account/tokens/{{.ID}}/revoke">
+      {{template "csrf" $}}
+      <div class="actions"><button type="submit" class="secondary" aria-label="{{msg "tokens.revoke.button"}}: {{.Name}}">{{msg "tokens.revoke.button"}}</button></div>
+    </form>
+    {{end}}
+  </li>
+{{end}}
+</ul>
+{{else}}
+<p>{{msg "tokens.list.empty"}}</p>
+{{end}}
+
+<p><a href="/account/security">{{msg "tokens.back_security"}}</a></p>
+{{end}}

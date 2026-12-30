@@ -86,6 +86,7 @@ var sec004Reviewed = map[string]sec004Route{
 	"GET /account/sessions/revoke-others":             {Why: "form"},
 	"GET /account/sessions/{session}/revoke":          {Why: "form"},
 	"GET /account/time-zone":                          {Why: "form"},
+	"GET /account/tokens":                             {Why: "list and create form for personal API tokens"},
 	"GET /account/recovery-codes":                     {Why: "form"},
 	"GET /n/{slug}/erase-my-data":                     {Why: "form"},
 	"GET /n/{slug}/inbox":                             {Why: "list", Query: []string{"filter=unread"}},

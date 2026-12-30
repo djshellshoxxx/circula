@@ -1,0 +1,22 @@
+{{define "content"}}
+<div class="notice" role="note">
+  <p><strong>{{msg "tokens.created.warn_lead"}}</strong> {{msg "tokens.created.warn_body"}}</p>
+</div>
+
+<div class="card">
+  <p><strong>{{msg "tokens.created.value_label"}}</strong></p>
+  <p><code>{{.D.Token}}</code></p>
+</div>
+
+<h2>{{msg "tokens.created.details_heading"}}</h2>
+<dl class="kv">
+  <dt>{{msg "tokens.field.name"}}</dt><dd>{{.D.Name}}</dd>
+  <dt>{{msg "tokens.col.scopes"}}</dt><dd>{{.D.Scopes}}</dd>
+  <dt>{{msg "tokens.col.network"}}</dt><dd>{{.D.Network}}</dd>
+  <dt>{{msg "tokens.col.created"}}</dt><dd>{{$.Time .D.CreatedAt}}</dd>
+  <dt>{{msg "tokens.col.expires"}}</dt><dd>{{if .D.ExpiresAt}}{{$.Time (deref .D.ExpiresAt)}}{{else}}{{msg "tokens.no_expiry"}}{{end}}</dd>
+</dl>
+
+<div class="actions"><a class="btn" href="/account/tokens">{{msg "tokens.created.back"}}</a></div>
+<p><a href="/account/security">{{msg "tokens.back_security"}}</a></p>
+{{end}}

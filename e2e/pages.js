@@ -14,6 +14,7 @@ const PAGES = [
   ['setup (network creation)', 'carol', () => '/setup', 'setup'],
   ['password change', 'alice', () => '/account/password', 'password'],
   ['active sessions', 'alice', () => '/account/sessions', 'sessions'],
+  ['API tokens', 'alice', () => '/account/tokens', 'tokens'],
   ['end current session confirmation', 'alice', (st) => st.sessionRevoke, 'session_revoke'],
   ['end other sessions confirmation', 'alice', () => '/account/sessions/revoke-others', 'sessions_revoke_others'],
   ['help (member)', 'alice', () => '/help', 'help'],
