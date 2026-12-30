@@ -378,11 +378,15 @@ func newHandlers(svc *service.Service, cfg *Config, logger *slog.Logger) (apiH, 
 		ExportSpoolDir: spool}
 	applyAPIExportOptions(&apiOpt, cfg) // FR-095
 	apiH = api.NewHandlerWithOptions(svc, apiOpt)
-	webH = web.NewHandlerWith(svc, web.Options{
+	webOpts := web.Options{
 		SetupSecret: cfg.SetupSecret, Edge: edge, PublicBaseURL: cfg.PublicBaseURL, CSRFKey: key,
 		SessionIdle: cfg.SessionIdle, SessionMax: cfg.SessionMax, Logger: logger,
 		Limits: webLimits(cfg),
-	})
+	}
+	for _, wire := range extraWebOptionWirers {
+		wire(cfg, svc, &webOpts)
+	}
+	webH = web.NewHandlerWith(svc, webOpts)
 	return apiH, webH, nil
 }
 
@@ -479,12 +483,16 @@ type periodicJob struct {
 // (name is the metrics label; fn runs at start and then every interval).
 // Backups have their own schedule and are started separately in run.
 func (j *jobRunner) periodicJobs() []periodicJob {
-	return []periodicJob{
+	jobs := []periodicJob{
 		{"expiry", expiryInterval, j.expire},
 		{"verify", verifyInterval, j.verify},
 		{"purge", purgeInterval, j.purgeAndWarn},
 		{"closures", purgeInterval, j.closures},
 	}
+	for _, mk := range extraPeriodicJobs {
+		jobs = append(jobs, mk(j)...)
+	}
+	return jobs
 }
 
 func (j *jobRunner) run(ctx context.Context) {

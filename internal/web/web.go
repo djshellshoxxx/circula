@@ -48,6 +48,12 @@ type Options struct {
 	// Limits tunes the in-process rate limits (SEC-006). Zero fields keep the
 	// built-in defaults.
 	Limits Limits
+	// Optional application bridges wired by the composition root (cmd/circula/serve.go).
+	// Nil values degrade cleanly so existing unit tests and minimal harnesses work unchanged.
+	Econ     EconWebBridge
+	Privacy  PrivacyWebBridge
+	State    StateWebBridge
+	Recovery RecoveryWebBridge
 }
 
 // Limit is one fixed-window rate limit: at most Max events per Window for
