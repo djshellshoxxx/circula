@@ -3,7 +3,9 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
+	"path/filepath"
 )
 
 // ErrLocked means another process holds the database's writer lock.
@@ -39,4 +41,24 @@ func (l *dbLock) Release() error {
 	err := l.f.Close()
 	l.f = nil
 	return err
+}
+
+// probeLockHeld reports whether a lock file at path is currently held by another
+// process without creating, truncating, or modifying the file. If path does not
+// exist, it returns (false, nil). Symlinks and non-regular files fail closed.
+func probeLockHeld(path string) (bool, error) {
+	fi, err := os.Lstat(path) // #nosec G703 -- fixed operator lock filename; Lstat does not follow symlinks.
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("inspect lock %s: %w", filepath.Base(path), err)
+	}
+	if fi.Mode()&os.ModeSymlink != 0 {
+		return false, fmt.Errorf("lock file %s must not be a symlink", filepath.Base(path))
+	}
+	if !fi.Mode().IsRegular() {
+		return false, fmt.Errorf("lock file %s is not a regular file", filepath.Base(path))
+	}
+	return probeLockFileHeld(path)
 }
