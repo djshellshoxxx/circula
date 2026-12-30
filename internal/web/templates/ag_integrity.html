@@ -72,6 +72,8 @@
           <td data-label="Entity"><code>{{.EntityType}}/{{.EntityID}}</code></td>
           <td data-label="Message">{{.Message}}</td>
         </tr>
+        {{else}}
+        <tr><td colspan="5">No reconciliation anomalies detected.</td></tr>
         {{end}}
       </tbody>
     </table>
@@ -122,7 +124,7 @@
   <p>Empty audit path (single-leaf tree where leaf hash equals <code>entries_root</code>).</p>
   {{else}}
   <ol class="steps">
-    {{range .AuditPathHex}}<li><code>{{.}}</code></li>{{end}}
+    {{range .AuditPathHex}}<li><code>{{.}}</code></li>{{else}}<li>Empty audit path.</li>{{end}}
   </ol>
   {{end}}
   {{end}}
@@ -149,17 +151,17 @@
 
   <h3>Prevention</h3>
   <ul>
-    {{range .D.Prevention}}<li>{{.}}</li>{{end}}
+    {{range .D.Prevention}}<li>{{.}}</li>{{else}}<li>No prevention statements listed.</li>{{end}}
   </ul>
 
   <h3>Detection</h3>
   <ul>
-    {{range .D.Detection}}<li>{{.}}</li>{{end}}
+    {{range .D.Detection}}<li>{{.}}</li>{{else}}<li>No detection statements listed.</li>{{end}}
   </ul>
 
   <h3>Recovery</h3>
   <ul>
-    {{range .D.Recovery}}<li>{{.}}</li>{{end}}
+    {{range .D.Recovery}}<li>{{.}}</li>{{else}}<li>No recovery statements listed.</li>{{end}}
   </ul>
 </section>
 

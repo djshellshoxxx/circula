@@ -93,6 +93,15 @@ const PAGES = [
   ['activity signals (resolved, empty)', 'admin', (st) => `${n(st)}/review/activity-signals?status=resolved`, 'review_signals'],
   ['dispute detail (reviewer)', 'admin', (st) => st.disputePath, 'dispute_view'],
   ['dispute detail (re-review waiting, first reviewer)', 'admin', (st) => st.disputeReReview, 'dispute_view'],
+
+  ['network economics overview (member)', 'alice', (st) => `${n(st)}/economics`, 'ag_econ_overview'],
+  ['sponsorship credit (member)', 'alice', (st) => `${n(st)}/sponsorship`, 'ag_sponsorship'],
+  ['administrator economic controls', 'admin', (st) => `${n(st)}/admin/economics`, 'ag_admin_econ'],
+  ['selective disclosure and delayed activity (member)', 'alice', (st) => `${n(st)}/privacy/disclosure`, 'ag_disclosure'],
+  ['forward-secret ephemeral messages (member)', 'alice', (st) => `${n(st)}/privacy/messages`, 'ag_messages'],
+  ['verifiable state integrity (member)', 'alice', (st) => `${n(st)}/integrity`, 'ag_integrity'],
+  ['operator accountability and recovery quorum (member)', 'alice', (st) => `${n(st)}/governance/accountability`, 'ag_recovery_quorum'],
+  ['distributed recovery quorum diagnostics (admin)', 'admin', (st) => `${n(st)}/admin/recovery-quorum`, 'ag_recovery_quorum'],
 ];
 
 module.exports = { PAGES, n };

@@ -26,8 +26,10 @@
   {{if .Standing.CoarseReasons}}
   <h3>Coarse Screening Notes</h3>
   <ul>
-    {{range .Standing.CoarseReasons}}<li>{{.}}</li>{{end}}
+    {{range .Standing.CoarseReasons}}<li>{{.}}</li>{{else}}<li>No screening notes.</li>{{end}}
   </ul>
+  {{else}}
+  <p>No screening notes recorded.</p>
   {{end}}
   {{else}}
   <p>No personal standing record is available for your membership in this evaluation snapshot.</p>

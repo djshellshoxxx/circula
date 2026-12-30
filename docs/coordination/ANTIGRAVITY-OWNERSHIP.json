@@ -1,52 +1,71 @@
 {
-  "schema": "circula-antigravity-ownership/1",
-  "generated_at": "2026-12-25T04:12:00Z",
+  "schema": "circula-antigravity-ownership/2",
+  "generated_at": "2026-12-30T05:57:00Z",
   "repo": "djshellshoxxx/circula",
-  "main_sha": "92e00eb4",
-  "base_consolidation_branch": "antigravity/base-consolidation",
-  "base_consolidation_sha": "c569850e",
-  "consolidation_branch": "antigravity/consolidation",
+  "main_sha": "2eca58ed",
+  "base_consolidation_branch": "antigravity/base-consolidation-r2",
+  "base_consolidation_sha": "4396c380",
+  "consolidation_branch": "antigravity/consolidation-r2",
   "preserved_donor_stacks": [
     {
       "pr": 232,
       "branch": "proto/protocol-integrity-consolidation",
-      "head_sha": "c4994ad",
+      "head_sha": "c4994adb",
       "role": "Protocol integrity, verifiable state, offline verification, selective disclosure"
     },
     {
       "pr": 230,
       "branch": "feat/gov-round2-ui-consolidation",
-      "head_sha": "df54156",
+      "head_sha": "df54156b",
       "role": "Distributed 2-of-3 operator auth, delegations, policy objections, proposals, reviewer governance, 120m break-glass, governance UI"
     },
     {
       "pr": 213,
       "branch": "feat/econ-trading-ux-consolidation",
-      "head_sha": "e991277",
-      "role": "Pure economic engine composition, sponsorship credit, ABU-001, trading workflows, member UX/accessibility"
+      "head_sha": "4544d58b",
+      "role": "Pure economic engine composition, sponsorship credit, ABU-001, trading workflows, member UX/accessibility (refreshed)"
     },
     {
       "pr": 216,
       "branch": "ops/swarm-a-backup-dr",
-      "head_sha": "6e7c999",
-      "role": "Tiered backup retention, deep backup-verify, restore -dry-run, recovery-check"
+      "head_sha": "0035a0e2",
+      "role": "Tiered backup retention, deep backup-verify, restore -dry-run, recovery-check (refreshed)"
     },
     {
       "pr": 217,
       "branch": "ops/swarm-b-admin-cli",
-      "head_sha": "3cf876c",
-      "role": "Modular admin CLI diagnostics, db-check, config-tool, storage-report, account-status, diag-report, breakglass-export"
+      "head_sha": "a146e996",
+      "role": "Modular admin CLI diagnostics, read-only DB inspection, config-tool, storage-report, account-status, diag-report, breakglass-export (refreshed)"
     },
     {
       "pr": 218,
       "branch": "ops/swarm-c-consolidation",
-      "head_sha": "d19a747",
-      "role": "Deterministic CLI help, operational runbooks, branch audit"
+      "head_sha": "d19a747a",
+      "role": "Deterministic CLI help, operational docs/runbooks, branch audit"
+    },
+    {
+      "pr": 234,
+      "branch": "fix/duetscan-long-session-warning-20261226",
+      "head_sha": "7dd15d51",
+      "role": "Long-session warning timer recheck boundary fix"
+    },
+    {
+      "pr": 236,
+      "branch": "dot/duetscan-import-lifecycle-guard-20261227",
+      "head_sha": "b4d308ef",
+      "role": "Refuse network imports that drop active lifecycle restrictions"
+    },
+    {
+      "pr": 239,
+      "branch": "feat/app-tokens-qr-erasure-purge",
+      "head_sha": "30a6a8fa",
+      "role": "API tokens UI (/account/tokens), zero-dep TOTP QR SVG, expired MFA/notice purge"
     }
   ],
   "respected_claude_code_occupied_paths": [
     "sdk/rust/**",
     "sdk/coordination/**",
+    "site/** (yielded cleanly to PR #238 sdk/site-verifier-and-ci-gates in Round 2)",
     "docs/protocols/interface-contract.json",
     "internal/statecommit/**",
     "internal/verifyevidence/**",
@@ -62,13 +81,12 @@
     "go.mod",
     "go.sum"
   ],
-  "antigravity_squads": [
+  "antigravity_round1_squads": [
     {
-      "id": "squad-1-verifiable-state-ledger",
+      "id": "r1-squad-1-verifiable-state-ledger",
       "missions": ["A", "B"],
       "branch": "antigravity/verifiable-state-ledger",
       "head_sha": "1557aa15",
-      "worktree": "/home/antigravity/circula-ag-worktrees/squad-1-state-ledger",
       "owned_paths": [
         "internal/statebridge/**",
         "cmd/circula/ag_state_commit.go",
@@ -76,11 +94,10 @@
       ]
     },
     {
-      "id": "squad-2-econ-sponsorship-engine",
+      "id": "r1-squad-2-econ-sponsorship-engine",
       "missions": ["A", "C", "D"],
       "branch": "antigravity/econ-sponsorship-engine",
       "head_sha": "1ae9b9c2",
-      "worktree": "/home/antigravity/circula-ag-worktrees/squad-2-econ-app",
       "owned_paths": [
         "internal/econapp/**",
         "cmd/circula/ag_econ.go",
@@ -88,11 +105,10 @@
       ]
     },
     {
-      "id": "squad-3-privacy-selective-disclosure",
+      "id": "r1-squad-3-privacy-selective-disclosure",
       "missions": ["G"],
       "branch": "antigravity/privacy-selective-disclosure",
       "head_sha": "7453f0fb",
-      "worktree": "/home/antigravity/circula-ag-worktrees/squad-3-privacy",
       "owned_paths": [
         "internal/privacyapp/**",
         "cmd/circula/ag_privacy.go",
@@ -100,11 +116,10 @@
       ]
     },
     {
-      "id": "squad-4-recovery-governance-ops",
+      "id": "r1-squad-4-recovery-governance-ops",
       "missions": ["E", "F", "H"],
       "branch": "antigravity/recovery-governance-ops",
       "head_sha": "708b711a",
-      "worktree": "/home/antigravity/circula-ag-worktrees/squad-4-recovery-ops",
       "owned_paths": [
         "internal/recoveryapp/**",
         "cmd/circula/ag_recovery_ops.go",
@@ -112,29 +127,84 @@
       ]
     },
     {
-      "id": "squad-5-protocol-sdk-interop",
+      "id": "r1-squad-5-protocol-sdk-interop",
       "missions": ["I", "K"],
       "branch": "antigravity/protocol-sdk-interop",
       "head_sha": "6fbc91ec",
-      "worktree": "/home/antigravity/circula-ag-worktrees/squad-5-sdk-interop",
       "owned_paths": [
         "internal/sdkbridge/**",
-        "internal/protocolcheck/ag_interop_test.go",
-        "site/app.js",
-        "site/index.html",
-        "site/styles.css"
+        "internal/protocolcheck/ag_interop_test.go"
+      ]
+    }
+  ],
+  "antigravity_round2_squads": [
+    {
+      "id": "r2-squad-a-web-econ-sponsorship",
+      "missions": ["A", "C", "D", "J"],
+      "branch": "antigravity/web-econ-sponsorship",
+      "head_sha": "28565fbe",
+      "owned_paths": [
+        "internal/web/ag_econ_web.go",
+        "internal/web/ag_econ_web_test.go",
+        "internal/web/templates/ag_econ_overview.html",
+        "internal/web/templates/ag_sponsorship.html",
+        "internal/web/templates/ag_admin_econ.html",
+        "cmd/circula/ag_web_econ_bridge.go",
+        "cmd/circula/ag_web_econ_bridge_test.go"
       ]
     },
     {
-      "id": "squad-6-live-browser-and-consolidation",
-      "missions": ["J", "K", "L"],
-      "branch": "antigravity/consolidation",
-      "worktree": "/home/antigravity/circula-ag-worktrees/consolidation",
+      "id": "r2-squad-b-web-privacy-disclosure",
+      "missions": ["G", "J"],
+      "branch": "antigravity/web-privacy-disclosure",
+      "head_sha": "b11517bd",
       "owned_paths": [
+        "internal/web/ag_privacy_web.go",
+        "internal/web/ag_privacy_web_test.go",
+        "internal/web/templates/ag_disclosure.html",
+        "internal/web/templates/ag_messages.html",
+        "cmd/circula/ag_web_privacy_bridge.go",
+        "cmd/circula/ag_web_privacy_bridge_test.go"
+      ]
+    },
+    {
+      "id": "r2-squad-c-live-verifiable-state",
+      "missions": ["A", "B", "K"],
+      "branch": "antigravity/live-verifiable-state",
+      "head_sha": "ac10925e",
+      "owned_paths": [
+        "internal/web/ag_integrity_web.go",
+        "internal/web/ag_integrity_web_test.go",
+        "internal/web/templates/ag_integrity.html",
+        "cmd/circula/ag_web_state_bridge.go",
+        "cmd/circula/ag_checkpoint_job.go",
+        "cmd/circula/ag_checkpoint_job_test.go"
+      ]
+    },
+    {
+      "id": "r2-squad-d-live-recovery-governance",
+      "missions": ["E", "F", "H", "K"],
+      "branch": "antigravity/live-recovery-governance",
+      "head_sha": "a80ac11b",
+      "owned_paths": [
+        "internal/web/ag_recovery_web.go",
+        "internal/web/ag_recovery_web_test.go",
+        "internal/web/templates/ag_recovery_quorum.html",
+        "cmd/circula/ag_web_recovery_bridge.go",
+        "cmd/circula/ag_retention_job.go",
+        "cmd/circula/ag_retention_job_test.go"
+      ]
+    },
+    {
+      "id": "r2-consolidation-and-browser-e2e",
+      "missions": ["J", "K", "L"],
+      "branch": "antigravity/consolidation-r2",
+      "owned_paths": [
+        "internal/web/ag_bridges.go",
+        "cmd/circula/ag_serve_hooks.go",
         "cmd/circula/ag_full_integration_test.go",
         "e2e/tests/ag-member-workflows.spec.js",
-        "docs/coordination/ANTIGRAVITY-OWNERSHIP.json",
-        "internal/protocolcheck/extended_conformance_test.go (reconciled BreakGlassMaxTTL 120m between #230 and #232)"
+        "docs/coordination/ANTIGRAVITY-OWNERSHIP.json"
       ]
     }
   ]

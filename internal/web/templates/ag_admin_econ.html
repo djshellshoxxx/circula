@@ -40,8 +40,10 @@
   {{if .Findings}}
   <h3>Reconciliation Findings</h3>
   <ul>
-    {{range .Findings}}<li>{{.}}</li>{{end}}
+    {{range .Findings}}<li>{{.}}</li>{{else}}<li>No reconciliation findings.</li>{{end}}
   </ul>
+  {{else}}
+  <p>No reconciliation findings detected.</p>
   {{end}}
 </section>
 {{end}}

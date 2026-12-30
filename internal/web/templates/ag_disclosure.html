@@ -35,7 +35,11 @@
             <input type="checkbox" id="{{.ID}}" name="fields" value="{{.Name}}"{{if .Checked}} checked{{end}}{{if $.Err "fields"}} aria-invalid="true" aria-describedby="h-fields e-fields"{{else}} aria-describedby="h-fields"{{end}}>
             <code>{{.Name}}</code> &mdash; {{.Label}}
           </label>
+        {{else}}
+          <p>No fields available in this group.</p>
         {{end}}
+      {{else}}
+        <p>No disclosure field groups available.</p>
       {{end}}
     </fieldset>
 
@@ -104,10 +108,14 @@
               <td><code>{{.Range}}</code></td>
               <td>{{.Count}}</td>
             </tr>
+            {{else}}
+            <tr><td colspan="2">No delayed trade size buckets recorded.</td></tr>
             {{end}}
           </tbody>
         </table>
       </div>
+    {{else}}
+      <p>No delayed trade size buckets recorded for this cutoff window.</p>
     {{end}}
   {{end}}
 </section>

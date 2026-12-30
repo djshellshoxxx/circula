@@ -62,6 +62,8 @@
           <td data-label="Exact debt ceiling"><span class="num">{{.DebtCeiling}}</span></td>
           <td data-label="Standing">{{if .Probationary}}Probationary{{else}}Standard{{end}}</td>
         </tr>
+        {{else}}
+        <tr><td colspan="3">No active indebted peers available.</td></tr>
         {{end}}
       </tbody>
     </table>

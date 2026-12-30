@@ -1385,6 +1385,12 @@ func ListOperatorKeysAt(ctx context.Context, dbPath string, activeOnly bool) ([]
 	if err != nil || !ok {
 		return []OperatorSigningKey{}, err
 	}
+	// Release the single pinned connection (already PRAGMA query_only=ON on a
+	// ?mode=ro handle) back to the 1-conn pool before querying ro.db.
+	if err := ro.conn.Close(); err != nil {
+		return nil, err
+	}
+	ro.conn = nil
 	return ListOperatorKeys(ctx, ro.db, activeOnly)
 }
 
@@ -1415,6 +1421,10 @@ func GetPortableCeremonyAt(ctx context.Context, dbPath, ceremonyID string) (*Por
 		return nil, err
 	}
 	defer func() { _ = ro.Close() }()
+	if err := ro.conn.Close(); err != nil {
+		return nil, err
+	}
+	ro.conn = nil
 	return GetPortableCeremony(ctx, ro.db, ceremonyID)
 }
 
@@ -1429,5 +1439,9 @@ func ListRecoveryCeremoniesAt(ctx context.Context, dbPath, status string, limit 
 	if err != nil || !ok {
 		return []PortableRecoveryCeremony{}, err
 	}
+	if err := ro.conn.Close(); err != nil {
+		return nil, err
+	}
+	ro.conn = nil
 	return ListRecoveryCeremonies(ctx, ro.db, status, limit)
 }

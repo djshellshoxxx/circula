@@ -806,3 +806,57 @@ func TestInvestigateIncidentPrivacyAndMigrationCompatibility(t *testing.T) {
 		t.Fatal("unexpected empty hash")
 	}
 }
+
+func TestRecoveryAppAtReadOnlyWrappersNoDeadlock(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	dbPath := filepath.Join(dir, "quorum_ro.db")
+	st, err := store.Open(ctx, dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = st.Close()
+
+	pubHex := hex.EncodeToString(ed25519.NewKeyFromSeed([]byte(strings.Repeat("k", ed25519.SeedSize))).Public().(ed25519.PublicKey))
+	k, err := recoveryapp.RegisterOperatorKeyAt(ctx, dbPath, "op-ro-1", pubHex, fixedBaseTime)
+	if err != nil {
+		t.Fatalf("RegisterOperatorKeyAt: %v", err)
+	}
+	cer, err := recoveryapp.ProposeRecoveryCeremonyAt(ctx, dbPath, recoveryapp.ProposeCeremonyInput{
+		Operation:              recoveryapp.OpBackupRestore,
+		BackupSHA256:           strings.Repeat("a", 64),
+		TargetDBID:             "ro-target",
+		ExpectedCheckpointRoot: strings.Repeat("b", 64),
+		RequiredQuorum:         2,
+		ProposedBy:             "op-ro-1",
+		Reason:                 "regression check for read-only *At pool release",
+		TTL:                    2 * time.Hour,
+	}, fixedBaseTime)
+	if err != nil {
+		t.Fatalf("ProposeRecoveryCeremonyAt: %v", err)
+	}
+
+	roCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	keys, err := recoveryapp.ListOperatorKeysAt(roCtx, dbPath, true)
+	if err != nil {
+		t.Fatalf("ListOperatorKeysAt: %v", err)
+	}
+	if len(keys) != 1 || keys[0].ID != k.ID {
+		t.Fatalf("unexpected keys: %+v", keys)
+	}
+	cers, err := recoveryapp.ListRecoveryCeremoniesAt(roCtx, dbPath, "", 20)
+	if err != nil {
+		t.Fatalf("ListRecoveryCeremoniesAt: %v", err)
+	}
+	if len(cers) != 1 || cers[0].Ceremony.ID != cer.ID {
+		t.Fatalf("unexpected ceremonies: %+v", cers)
+	}
+	got, err := recoveryapp.GetPortableCeremonyAt(roCtx, dbPath, cer.ID)
+	if err != nil {
+		t.Fatalf("GetPortableCeremonyAt: %v", err)
+	}
+	if got.Ceremony.ID != cer.ID {
+		t.Fatalf("unexpected ceremony ID %q", got.Ceremony.ID)
+	}
+}

@@ -231,9 +231,174 @@ test('Mission J.3: dispute filing, governance hub/proposals/reviewers/delegation
   await mCtx.close();
 });
 
-test('Mission J.4: mobile viewport (390x844) accessibility & zero overflow + live SQLite/StateCommitment/Econ verification', async ({ browser }) => {
+let downloadedEvidencePath;
+const SECRET_MSG_TEXT = 'Pickup ready at 5pm on the cedar porch';
+
+test('Mission J.4: live economics overview, audited sponsorship policy activation, and atomic debt-only Sponsorship Credit donation', async ({ browser }) => {
+  // Maya inspects /economics (default-off posture & deterministic standing).
+  const { ctx: mCtx, page: maya } = await asUser(browser, 'maya');
+  await maya.goto(`${BASE}/economics`);
+  await expect(maya.locator('h1')).toBeVisible();
+  await expect(maya.locator('main')).toContainText(/Disabled \(default-off\)/i);
+  await expectNoAxeViolations(maya, 'economics overview (member)');
+  await mCtx.close();
+
+  // Founder enables debt-only Sponsorship Credit via audited /admin/economics form.
+  const { ctx: fCtx, page: founder } = await asUser(browser, 'founder');
+  await founder.goto(`${BASE}/admin/economics`);
+  await expect(founder.locator('h1')).toBeVisible();
+  await expectNoAxeViolations(founder, 'admin economics controls');
+  await founder.locator('#f-sponsorship_enabled').check();
+  await founder.locator('#f-policy_reason').fill('Enable pilot debt-only Sponsorship Credit for Cedar Commons.');
+  await submit(founder, 'Save Economic Policy');
+  await expect(founder.locator('#flash')).toContainText(/saved|updated|policy/i);
+  await fCtx.close();
+
+  // Maya visits /sponsorship, sees Sam's 12.50 debt ceiling, and donates 2.50 credits toward Sam's debt!
+  const { ctx: mCtx2, page: maya2 } = await asUser(browser, 'maya');
+  await maya2.goto(`${BASE}/sponsorship`);
+  await expect(maya2.locator('h1')).toBeVisible();
+  await expect(maya2.locator('main')).toContainText('Sam Carpenter');
+  await expect(maya2.locator('main')).toContainText('12.50');
+  await expectNoAxeViolations(maya2, 'sponsorship credit (member)');
+  const samOptVal = await maya2.locator('select[name="recipient_member_id"] option', { hasText: 'Sam Carpenter' }).first().getAttribute('value');
+  expect(samOptVal).toBeTruthy();
+  await maya2.locator('select[name="recipient_member_id"]').selectOption(samOptVal);
+  await maya2.locator('input[name="amount"]').fill('2.50');
+  await maya2.locator('input[name="reason"]').fill('Thank you for the community carpentry help');
+  await submit(maya2, 'Donate Sponsorship Credit');
+  await expect(maya2.locator('#flash')).toContainText(/2\.50/);
+
+  // Verify Maya's live balance dropped from 12.50 -> 10.00.
+  await maya2.goto(`${BASE}/`);
+  await expect(maya2.getByRole('region', { name: 'Your balance', exact: true })).toContainText('10.00');
+  await mCtx2.close();
+
+  // Verify Sam's live debt decreased atomically from -12.50 -> -10.00 (strict zero-sum!).
+  const { ctx: sCtx, page: sam } = await asUser(browser, 'sam');
+  await sam.goto(`${BASE}/`);
+  await expect(sam.getByRole('region', { name: 'Your balance', exact: true })).toContainText('In debt by 10.00 credits');
+  await sCtx.close();
+});
+
+test('Mission J.5: selective disclosure JSON export and zero-escrow X25519 forward-secret ephemeral messaging', async ({ browser }) => {
+  // Maya generates & downloads a signed circula.disclosure.v1 JSON bundle.
+  const { ctx: mCtx, page: maya } = await asUser(browser, 'maya');
+  await maya.goto(`${BASE}/privacy/disclosure`);
+  await expect(maya.locator('h1')).toBeVisible();
+  await expect(maya.locator('main')).toContainText(/Delayed Activity Summary/i);
+  await expectNoAxeViolations(maya, 'selective disclosure (member)');
+
+  await maya.locator('select[name="purpose"]').selectOption('balance_attestation');
+  await maya.locator('input[name="audience"]').fill('cedar-credit-union-2026');
+  await maya.locator('input[name="fields"][value="balance"]').check();
+  await maya.locator('input[name="fields"][value="effective_limit"]').check();
+  await maya.locator('#f-consent').check();
+  const [discDownload] = await Promise.all([
+    maya.waitForEvent('download'),
+    maya.getByRole('button', { name: 'Export signed disclosure bundle (JSON)' }).click(),
+  ]);
+  const discPath = path.join(dir, 'disclosure.json');
+  await discDownload.saveAs(discPath);
+  const discJSON = JSON.parse(fs.readFileSync(discPath, 'utf8'));
+  expect(discJSON.schema_version || discJSON.bundle?.schema_version).toMatch(/circula\.disclosure\.v1/);
+  await mCtx.close();
+
+  // Sam generates a one-time X25519 keypair in memory (zero DB storage).
+  const { ctx: sCtx, page: sam } = await asUser(browser, 'sam');
+  await sam.goto(`${BASE}/privacy/messages`);
+  await expect(sam.locator('h1')).toBeVisible();
+  await expectNoAxeViolations(sam, 'ephemeral messages (member)');
+  await submit(sam, 'Generate one-time X25519 key pair');
+  const keyCodes = await sam.locator('[aria-labelledby="ag-msg-generated"] dd code').allTextContents();
+  expect(keyCodes.length).toBe(2);
+  const [samPubHex, samPrivHex] = keyCodes.map((s) => s.trim());
+  expect(samPubHex).toMatch(/^[0-9a-f]{64}$/);
+  expect(samPrivHex).toMatch(/^[0-9a-f]{64}$/);
+  await sCtx.close();
+
+  // Maya encrypts & sends an ephemeral 24h message to Sam's X25519 public key.
+  const { ctx: mCtx2, page: maya2 } = await asUser(browser, 'maya');
+  await maya2.goto(`${BASE}/privacy/messages`);
+  const samRecipVal = await maya2.locator('select[name="recipient_member_id"] option', { hasText: 'Sam Carpenter' }).first().getAttribute('value');
+  expect(samRecipVal).toBeTruthy();
+  await maya2.locator('select[name="recipient_member_id"]').selectOption(samRecipVal);
+  await maya2.locator('input[name="recipient_pubkey_hex"]').fill(samPubHex);
+  await maya2.locator('textarea[name="plaintext"]').fill(SECRET_MSG_TEXT);
+  await maya2.locator('select[name="ttl"]').selectOption('24h');
+  await submit(maya2, 'Encrypt and send message');
+  await expect(maya2.locator('#flash')).toContainText(/encrypted|sent/i);
+  await mCtx2.close();
+
+  // Sam reloads /privacy/messages, sees the encrypted envelope, and decrypts transiently in-memory.
+  const { ctx: sCtx2, page: sam2 } = await asUser(browser, 'sam');
+  await sam2.goto(`${BASE}/privacy/messages`);
+  await expect(sam2.locator('main')).toContainText('Maya Baker');
+  await expect(sam2.locator('main')).not.toContainText(SECRET_MSG_TEXT);
+  const msgOptVal = await sam2.locator('select[name="message_id"] option:not([value=""])').first().getAttribute('value');
+  expect(msgOptVal).toBeTruthy();
+  await sam2.locator('select[name="message_id"]').selectOption(msgOptVal);
+  await sam2.locator('input[name="private_key_hex"]').fill(samPrivHex);
+  await submit(sam2, 'Decrypt message in memory');
+  await expect(sam2.locator('[aria-labelledby="ag-msg-decrypted"]')).toContainText(SECRET_MSG_TEXT);
+  await sCtx2.close();
+});
+
+test('Mission J.6: verifiable state integrity UI, RFC 6962 inclusion proof, evidence download, recovery accountability & API tokens', async ({ browser }) => {
+  // Maya inspects /integrity, runs RFC 6962 inclusion proof for the settled trade, and downloads evidence.json.
+  const { ctx: mCtx, page: maya } = await asUser(browser, 'maya');
+  await maya.goto(`${BASE}/integrity`);
+  await expect(maya.locator('h1')).toBeVisible();
+  await expect(maya.locator('main')).toContainText('Status: Verified (0 anomalies)');
+  await expect(maya.locator('main')).toContainText(/NOT provide prevention against a malicious operator/i);
+  await expectNoAxeViolations(maya, 'verifiable state integrity (member)');
+
+  const settledTxID = tradePath.split('/').pop();
+  await maya.locator('#f-entry').fill(settledTxID);
+  await maya.getByRole('button', { name: 'Compute inclusion proof' }).click();
+  await maya.waitForLoadState('load');
+  await expect(maya.locator('main')).toContainText('Inclusion proof status: Verified');
+
+  const [evDownload] = await Promise.all([
+    maya.waitForEvent('download'),
+    maya.getByRole('link', { name: /Download evidence bundle/i }).click(),
+  ]);
+  downloadedEvidencePath = path.join(dir, 'circula-evidence.json');
+  await evDownload.saveAs(downloadedEvidencePath);
+
+  // Maya visits community-readable Operator Accountability & Recovery Quorum view.
+  await maya.goto(`${BASE}/governance/accountability`);
+  await expect(maya.locator('h1')).toBeVisible();
+  await expectNoAxeViolations(maya, 'operator accountability (member)');
+  await mCtx.close();
+
+  // Founder visits admin recovery quorum diagnostics & #239 /account/tokens UI.
+  const { ctx: fCtx, page: founder } = await asUser(browser, 'founder');
+  await founder.goto(`${BASE}/admin/recovery-quorum`);
+  await expect(founder.locator('h1')).toBeVisible();
+  await expect(founder.locator('main')).not.toContainText('One loaf was missing');
+  await expectNoAxeViolations(founder, 'admin recovery quorum diagnostics');
+
+  await founder.goto('/account/tokens');
+  await expect(founder.locator('h1')).toBeVisible();
+  await expectNoAxeViolations(founder, 'account API tokens (#239)');
+  await fCtx.close();
+});
+
+test('Mission J.7: mobile viewport (390x844) accessibility & zero overflow + offline CLI & zero-plaintext SQLite verification', async ({ browser }) => {
   const { ctx: mCtx, page: maya } = await asUser(browser, 'maya', { width: 390, height: 844 });
-  for (const p of [`${BASE}/`, `${BASE}/listings`, `${BASE}/governance`, `${BASE}/privacy`]) {
+  for (const p of [
+    `${BASE}/`,
+    `${BASE}/listings`,
+    `${BASE}/governance`,
+    `${BASE}/privacy`,
+    `${BASE}/economics`,
+    `${BASE}/sponsorship`,
+    `${BASE}/privacy/disclosure`,
+    `${BASE}/privacy/messages`,
+    `${BASE}/integrity`,
+    `${BASE}/governance/accountability`,
+  ]) {
     await maya.goto(p);
     await expect(maya.locator('h1')).toHaveCount(1);
     const overflow = await maya.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -246,7 +411,11 @@ test('Mission J.4: mobile viewport (390x844) accessibility & zero overflow + liv
   await inst.stop();
   inst = null;
 
-  // Verify REAL persisted economic state, cryptographic StateCommitment, and economic reconciliation via CLI!
+  // Verify ZERO plaintext leakage of ephemeral encrypted message anywhere in the raw SQLite file!
+  const rawDBBytes = fs.readFileSync(dbPath);
+  expect(rawDBBytes.includes(Buffer.from(SECRET_MSG_TEXT, 'utf8'))).toBe(false);
+
+  // Verify REAL persisted economic state, cryptographic StateCommitment, offline evidence, and economic reconciliation via CLI!
   const env = {
     ...process.env,
     CIRCULA_DATABASE: dbPath,
@@ -262,8 +431,13 @@ test('Mission J.4: mobile viewport (390x844) accessibility & zero overflow + liv
   expect(commitJSON.reports.length).toBe(1);
   const rep = commitJSON.reports[0];
   expect(rep.commitment.commitment_hash).toMatch(/^[0-9a-f]{64}$/);
-  expect(rep.commitment.entry_count).toBeGreaterThanOrEqual(2);
+  expect(rep.commitment.entry_count).toBeGreaterThanOrEqual(4);
   expect(rep.anomalies ?? []).toEqual([]);
+
+  const offlineVerifyOut = execFileSync(binPath, ['state-verify-offline', '-in', downloadedEvidencePath, '-json'], { env, encoding: 'utf8' });
+  const offlineVerifyJSON = JSON.parse(offlineVerifyOut);
+  expect(offlineVerifyJSON.ok).toBe(true);
+  expect(offlineVerifyJSON.failures ?? []).toEqual([]);
 
   const econRaw = execFileSync(binPath, ['econ-reconcile', '-network', SLUG, '-json'], { env, encoding: 'utf8' });
   const econJSON = JSON.parse(econRaw);
@@ -271,4 +445,5 @@ test('Mission J.4: mobile viewport (390x844) accessibility & zero overflow + liv
   expect(econJSON.zero_sum_ok).toBe(true);
   expect(econJSON.balances_sum_exact).toBe('0');
   expect(econJSON.entries_sum_exact).toBe('0');
+  expect(econJSON.sponsorship_count).toBe(1);
 });
