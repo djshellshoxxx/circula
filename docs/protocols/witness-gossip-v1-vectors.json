@@ -1,0 +1,589 @@
+{
+  "protocol": "circula.witness.gossip.v1",
+  "version": "1.0.0",
+  "domain_tags": {
+    "gossip": "circula.witness.gossip.v1\n",
+    "anchor": "circula.witness.anchor.v1\n",
+    "scope": "circula.witness.scope.v1\n"
+  },
+  "network_id": "01950000-0000-7000-8000-000000000010",
+  "scope_salt_hex": "5c430597cf2048770d4e12ce7f719f372ca3ed9de78c27031e4f48de4276f38f",
+  "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+  "quorum_threshold": 2,
+  "witness_roster": [
+    {
+      "witness_id": "witness-alpha-01",
+      "witness_seed_hex": "d5057893dd7d9e4873f83c8d7ef09fdcae0ef6accb5ce60a41308ad63cb8b4b4",
+      "witness_public_hex": "c978e6d4e73a2ea3fabf900ca8737056dfcead50c311cbfa0de5c408c2b8133b"
+    },
+    {
+      "witness_id": "witness-beta-02",
+      "witness_seed_hex": "519787689aecaafeadc186df2b322a878851e989524459fc2fdc3e447d93200e",
+      "witness_public_hex": "bc3714cdf6a4d8c77e3be4de1b00095b691d01c6f59bce7dca8e5f8672a46a86"
+    },
+    {
+      "witness_id": "witness-gamma-03",
+      "witness_seed_hex": "d6df7c88c48860d82fcd5fc3fd78011f74f803c35adda348d5fde0deaadb2728",
+      "witness_public_hex": "fb6ccc8dda73a8f52cbf488ad8d026f10dc1cef0ba232e8a41fc83ae749bf349"
+    }
+  ],
+  "valid_reconciliation": {
+    "id": "gossip-reconcile-consistent-2of3",
+    "description": "Consistent 2-of-3 blinded witness gossip progression across two distinct peer witnesses (audit_seq 42 -\u003e 43).",
+    "observations": [
+      {
+        "summary_preimage_sha256": "c9da3b834ef8584e26e65fc87f86757ecd4283e1ee3a09627347edc4b94e8e70",
+        "gossip_preimage_sha256": "4b7c07b817583bb544438749223d8880320ff6701c31b4a2e9a249b5816299bf",
+        "observation": {
+          "schema_version": "circula.witness.gossip.v1",
+          "peer_witness_id": "witness-alpha-01",
+          "observed_at_ms": 1765886405000,
+          "record": {
+            "summary": {
+              "schema_version": "circula.witness.anchor.v1",
+              "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+              "audit_seq": 42,
+              "audit_hash": "36dc64e9e0891e0833a6b9a85b93efdce50bc91d06b1bfb612789b22ab101a98",
+              "ledger_seq": 17,
+              "backup_seq": 12,
+              "state_root": "db0488f5dca64bcd3868211343b3c9c49e573822f3efe6342ffb0f556dd8aa37",
+              "created_at_ms": 1765886400000
+            },
+            "attestations": [
+              {
+                "witness_id": "witness-alpha-01",
+                "signature_hex": "8af5eb622ad30f347ab071f35afa05e82bba66fccab4daf611b7d6aeb75b633099550f75b2666db501c337dbaa5d95c42198db90cd92d4af1abdeb14da8c9a06"
+              },
+              {
+                "witness_id": "witness-beta-02",
+                "signature_hex": "64b0e05cca58dce6ee18cb9d35a3b07a884df7dc22aa7dd2bc9aba23a9c7884e762ac6c9aec3b3ccdd57d2d9acbea4f4694066f815405e0c42ed24bdac0e1401"
+              }
+            ]
+          },
+          "gossip_signature_hex": "0e0a68bbb58280b99172d461b90bf0a6896b8554d3b1c981d42a506376628f8d2451ccdd81e7bbe9a1c18bd442fef270e2d5dddf84ea70210ec870ae5a59b102"
+        }
+      },
+      {
+        "summary_preimage_sha256": "8e801b9002a5b86770f809f820df869f705045745585f84fe6c8b7f99386591c",
+        "gossip_preimage_sha256": "114f24edc15102806bf8c08c7b84232f365f31fe88537d4b67308abe406f3934",
+        "observation": {
+          "schema_version": "circula.witness.gossip.v1",
+          "peer_witness_id": "witness-gamma-03",
+          "observed_at_ms": 1765886465000,
+          "record": {
+            "summary": {
+              "schema_version": "circula.witness.anchor.v1",
+              "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+              "audit_seq": 43,
+              "audit_hash": "695b40b344ccdf6b7730669cb312432dd447908c936f22c0539186ae2245737a",
+              "ledger_seq": 18,
+              "backup_seq": 13,
+              "state_root": "17a1c004c1852c1327adde526a0742d7bf0de243efbab7667efe9344be4b97b8",
+              "created_at_ms": 1765886460000
+            },
+            "attestations": [
+              {
+                "witness_id": "witness-beta-02",
+                "signature_hex": "359395f2cd36a3168ae89f889dc0925672391e6bd00f50253c5a0828999388cf9e46414b24f6f7c6ca3d06ce5743f5bc8d2e39d6f97e32ca038011340b97e806"
+              },
+              {
+                "witness_id": "witness-gamma-03",
+                "signature_hex": "5ba1591ac5f7272eb2730fe269871c13aa49c123140781908859e7ed615bb2c3393c3afccc02a1e7c5fc0c3f8363c30e81272b8989f13d3588fcaafaf140a304"
+              }
+            ]
+          },
+          "gossip_signature_hex": "6c3f4f29b3e476f2b0988e0589bd3096cfead39ce677a19e2f12fb516df50b814bae9db13a3e133a5442ea5b2bd688912ef85022e309ea0afd43294bcc8f5e08"
+        }
+      }
+    ],
+    "expected_consistent": true,
+    "expected_latest_audit_seq": 43
+  },
+  "valid_equivocation_proofs": [
+    {
+      "id": "equiv-audit-hash-split-view",
+      "description": "Portable EquivocationProof for conflicting audit_hash digests at equal audit_seq=42.",
+      "observations": [
+        {
+          "summary_preimage_sha256": "c9da3b834ef8584e26e65fc87f86757ecd4283e1ee3a09627347edc4b94e8e70",
+          "gossip_preimage_sha256": "4b7c07b817583bb544438749223d8880320ff6701c31b4a2e9a249b5816299bf",
+          "observation": {
+            "schema_version": "circula.witness.gossip.v1",
+            "peer_witness_id": "witness-alpha-01",
+            "observed_at_ms": 1765886405000,
+            "record": {
+              "summary": {
+                "schema_version": "circula.witness.anchor.v1",
+                "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+                "audit_seq": 42,
+                "audit_hash": "36dc64e9e0891e0833a6b9a85b93efdce50bc91d06b1bfb612789b22ab101a98",
+                "ledger_seq": 17,
+                "backup_seq": 12,
+                "state_root": "db0488f5dca64bcd3868211343b3c9c49e573822f3efe6342ffb0f556dd8aa37",
+                "created_at_ms": 1765886400000
+              },
+              "attestations": [
+                {
+                  "witness_id": "witness-alpha-01",
+                  "signature_hex": "8af5eb622ad30f347ab071f35afa05e82bba66fccab4daf611b7d6aeb75b633099550f75b2666db501c337dbaa5d95c42198db90cd92d4af1abdeb14da8c9a06"
+                },
+                {
+                  "witness_id": "witness-beta-02",
+                  "signature_hex": "64b0e05cca58dce6ee18cb9d35a3b07a884df7dc22aa7dd2bc9aba23a9c7884e762ac6c9aec3b3ccdd57d2d9acbea4f4694066f815405e0c42ed24bdac0e1401"
+                }
+              ]
+            },
+            "gossip_signature_hex": "0e0a68bbb58280b99172d461b90bf0a6896b8554d3b1c981d42a506376628f8d2451ccdd81e7bbe9a1c18bd442fef270e2d5dddf84ea70210ec870ae5a59b102"
+          }
+        },
+        {
+          "summary_preimage_sha256": "59002fae4dfa097316084c967afd9326c488a05440ad5557e26cba9a1acf75bf",
+          "gossip_preimage_sha256": "e25e4f6444b8da25b97b88a7df004f07b43c4fc8aad0ad73ce168a5b91c33cd5",
+          "observation": {
+            "schema_version": "circula.witness.gossip.v1",
+            "peer_witness_id": "witness-beta-02",
+            "observed_at_ms": 1765886415000,
+            "record": {
+              "summary": {
+                "schema_version": "circula.witness.anchor.v1",
+                "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+                "audit_seq": 42,
+                "audit_hash": "e53d8e8eb2a4c03d7bb240a3a084181dfda84f3ec27d36f4496c9833eae0e778",
+                "ledger_seq": 17,
+                "backup_seq": 12,
+                "state_root": "db0488f5dca64bcd3868211343b3c9c49e573822f3efe6342ffb0f556dd8aa37",
+                "created_at_ms": 1765886400000
+              },
+              "attestations": [
+                {
+                  "witness_id": "witness-beta-02",
+                  "signature_hex": "76e187d42e61786b305fc09c0e6ba774f99345016a43ef1f0ac1d6341dbb7bafb2df56b167cdfcfbb282edc97e0095f68744d6a4c9366e0892a0d38c4bd9c602"
+                },
+                {
+                  "witness_id": "witness-gamma-03",
+                  "signature_hex": "305d059491eb132066fcb38051e476c510e5b740e2eda7b09af7e649c1c1eda72fde2283aa94ed55e7837dc2929b573016fb2e208f1c8ba2583a4ab78c809108"
+                }
+              ]
+            },
+            "gossip_signature_hex": "b7721eeb30b455a02bdeb282f1220eff6574f25b24c117f2d083af12fed2d52edf362577fbf12c992b1a0e25c7f0f70a05fce3a7f3f5152dc3e3c1a2ea464609"
+          }
+        }
+      ],
+      "proof": {
+        "schema_version": "circula.witness.equivocation.v1",
+        "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+        "kind": "audit_hash_equivocation",
+        "record_a": {
+          "summary": {
+            "schema_version": "circula.witness.anchor.v1",
+            "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+            "audit_seq": 42,
+            "audit_hash": "36dc64e9e0891e0833a6b9a85b93efdce50bc91d06b1bfb612789b22ab101a98",
+            "ledger_seq": 17,
+            "backup_seq": 12,
+            "state_root": "db0488f5dca64bcd3868211343b3c9c49e573822f3efe6342ffb0f556dd8aa37",
+            "created_at_ms": 1765886400000
+          },
+          "attestations": [
+            {
+              "witness_id": "witness-alpha-01",
+              "signature_hex": "8af5eb622ad30f347ab071f35afa05e82bba66fccab4daf611b7d6aeb75b633099550f75b2666db501c337dbaa5d95c42198db90cd92d4af1abdeb14da8c9a06"
+            },
+            {
+              "witness_id": "witness-beta-02",
+              "signature_hex": "64b0e05cca58dce6ee18cb9d35a3b07a884df7dc22aa7dd2bc9aba23a9c7884e762ac6c9aec3b3ccdd57d2d9acbea4f4694066f815405e0c42ed24bdac0e1401"
+            }
+          ]
+        },
+        "record_b": {
+          "summary": {
+            "schema_version": "circula.witness.anchor.v1",
+            "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+            "audit_seq": 42,
+            "audit_hash": "e53d8e8eb2a4c03d7bb240a3a084181dfda84f3ec27d36f4496c9833eae0e778",
+            "ledger_seq": 17,
+            "backup_seq": 12,
+            "state_root": "db0488f5dca64bcd3868211343b3c9c49e573822f3efe6342ffb0f556dd8aa37",
+            "created_at_ms": 1765886400000
+          },
+          "attestations": [
+            {
+              "witness_id": "witness-beta-02",
+              "signature_hex": "76e187d42e61786b305fc09c0e6ba774f99345016a43ef1f0ac1d6341dbb7bafb2df56b167cdfcfbb282edc97e0095f68744d6a4c9366e0892a0d38c4bd9c602"
+            },
+            {
+              "witness_id": "witness-gamma-03",
+              "signature_hex": "305d059491eb132066fcb38051e476c510e5b740e2eda7b09af7e649c1c1eda72fde2283aa94ed55e7837dc2929b573016fb2e208f1c8ba2583a4ab78c809108"
+            }
+          ]
+        },
+        "detected_at_ms": 1765886415000
+      }
+    },
+    {
+      "id": "equiv-state-root-split-view",
+      "description": "Portable EquivocationProof for conflicting state_root digests at equal (audit_seq=42, ledger_seq=17).",
+      "observations": [
+        {
+          "summary_preimage_sha256": "c9da3b834ef8584e26e65fc87f86757ecd4283e1ee3a09627347edc4b94e8e70",
+          "gossip_preimage_sha256": "4b7c07b817583bb544438749223d8880320ff6701c31b4a2e9a249b5816299bf",
+          "observation": {
+            "schema_version": "circula.witness.gossip.v1",
+            "peer_witness_id": "witness-alpha-01",
+            "observed_at_ms": 1765886405000,
+            "record": {
+              "summary": {
+                "schema_version": "circula.witness.anchor.v1",
+                "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+                "audit_seq": 42,
+                "audit_hash": "36dc64e9e0891e0833a6b9a85b93efdce50bc91d06b1bfb612789b22ab101a98",
+                "ledger_seq": 17,
+                "backup_seq": 12,
+                "state_root": "db0488f5dca64bcd3868211343b3c9c49e573822f3efe6342ffb0f556dd8aa37",
+                "created_at_ms": 1765886400000
+              },
+              "attestations": [
+                {
+                  "witness_id": "witness-alpha-01",
+                  "signature_hex": "8af5eb622ad30f347ab071f35afa05e82bba66fccab4daf611b7d6aeb75b633099550f75b2666db501c337dbaa5d95c42198db90cd92d4af1abdeb14da8c9a06"
+                },
+                {
+                  "witness_id": "witness-beta-02",
+                  "signature_hex": "64b0e05cca58dce6ee18cb9d35a3b07a884df7dc22aa7dd2bc9aba23a9c7884e762ac6c9aec3b3ccdd57d2d9acbea4f4694066f815405e0c42ed24bdac0e1401"
+                }
+              ]
+            },
+            "gossip_signature_hex": "0e0a68bbb58280b99172d461b90bf0a6896b8554d3b1c981d42a506376628f8d2451ccdd81e7bbe9a1c18bd442fef270e2d5dddf84ea70210ec870ae5a59b102"
+          }
+        },
+        {
+          "summary_preimage_sha256": "4faefffc34cfe2799ca7f300d76d5dc93bb328b6f0161823e0bdd2f38003ea0d",
+          "gossip_preimage_sha256": "2358c7f461cfb69cf446058360e0e07ecf686571b0f9417145988877c7270c18",
+          "observation": {
+            "schema_version": "circula.witness.gossip.v1",
+            "peer_witness_id": "witness-gamma-03",
+            "observed_at_ms": 1765886425000,
+            "record": {
+              "summary": {
+                "schema_version": "circula.witness.anchor.v1",
+                "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+                "audit_seq": 42,
+                "audit_hash": "36dc64e9e0891e0833a6b9a85b93efdce50bc91d06b1bfb612789b22ab101a98",
+                "ledger_seq": 17,
+                "backup_seq": 12,
+                "state_root": "f65702bbaf62ad0d0387cd0a1b0b3188356b0ad88c79721f7b4ae0c5d0091d89",
+                "created_at_ms": 1765886400000
+              },
+              "attestations": [
+                {
+                  "witness_id": "witness-alpha-01",
+                  "signature_hex": "4bbb353697a25b469938acb0fd83b4a2d6824b66c819fd4429c379b8804487f5ded7aa53ae26b5a61978cc15b7ad2e352cab3d99a4f54870f666ff397205ad0a"
+                },
+                {
+                  "witness_id": "witness-gamma-03",
+                  "signature_hex": "d3e550fcde460d8bd1240c61871ab5de357f9b6f7a6ac63cd4dab9879d84de6caf0b90f691db2394d10a9a74a479f3841c9a0d4fcd7992cc585f5e3772ca9401"
+                }
+              ]
+            },
+            "gossip_signature_hex": "5750cba1d1305b187d93fe1df8de459ad30cae062d5987d15615a6a489e5bc4a44bb8ea79981a114a714f28d36bb89479b0dad3449606b71494ef9dfdb6bcc05"
+          }
+        }
+      ],
+      "proof": {
+        "schema_version": "circula.witness.equivocation.v1",
+        "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+        "kind": "state_root_equivocation",
+        "record_a": {
+          "summary": {
+            "schema_version": "circula.witness.anchor.v1",
+            "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+            "audit_seq": 42,
+            "audit_hash": "36dc64e9e0891e0833a6b9a85b93efdce50bc91d06b1bfb612789b22ab101a98",
+            "ledger_seq": 17,
+            "backup_seq": 12,
+            "state_root": "db0488f5dca64bcd3868211343b3c9c49e573822f3efe6342ffb0f556dd8aa37",
+            "created_at_ms": 1765886400000
+          },
+          "attestations": [
+            {
+              "witness_id": "witness-alpha-01",
+              "signature_hex": "8af5eb622ad30f347ab071f35afa05e82bba66fccab4daf611b7d6aeb75b633099550f75b2666db501c337dbaa5d95c42198db90cd92d4af1abdeb14da8c9a06"
+            },
+            {
+              "witness_id": "witness-beta-02",
+              "signature_hex": "64b0e05cca58dce6ee18cb9d35a3b07a884df7dc22aa7dd2bc9aba23a9c7884e762ac6c9aec3b3ccdd57d2d9acbea4f4694066f815405e0c42ed24bdac0e1401"
+            }
+          ]
+        },
+        "record_b": {
+          "summary": {
+            "schema_version": "circula.witness.anchor.v1",
+            "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+            "audit_seq": 42,
+            "audit_hash": "36dc64e9e0891e0833a6b9a85b93efdce50bc91d06b1bfb612789b22ab101a98",
+            "ledger_seq": 17,
+            "backup_seq": 12,
+            "state_root": "f65702bbaf62ad0d0387cd0a1b0b3188356b0ad88c79721f7b4ae0c5d0091d89",
+            "created_at_ms": 1765886400000
+          },
+          "attestations": [
+            {
+              "witness_id": "witness-alpha-01",
+              "signature_hex": "4bbb353697a25b469938acb0fd83b4a2d6824b66c819fd4429c379b8804487f5ded7aa53ae26b5a61978cc15b7ad2e352cab3d99a4f54870f666ff397205ad0a"
+            },
+            {
+              "witness_id": "witness-gamma-03",
+              "signature_hex": "d3e550fcde460d8bd1240c61871ab5de357f9b6f7a6ac63cd4dab9879d84de6caf0b90f691db2394d10a9a74a479f3841c9a0d4fcd7992cc585f5e3772ca9401"
+            }
+          ]
+        },
+        "detected_at_ms": 1765886425000
+      }
+    },
+    {
+      "id": "equiv-rollback-regression",
+      "description": "Portable EquivocationProof for cross-counter sequence rollback inversion (audit_seq=44, ledger_seq=17 vs audit_seq=42, ledger_seq=18).",
+      "observations": [
+        {
+          "summary_preimage_sha256": "a89a41421a3af82d29028640aa0490e25f33914d56b1146611f9c8d17bdcc281",
+          "gossip_preimage_sha256": "b53ef1e5cafeaa8cd62053c872a2701d2981b7de5bf2e2105686b749a5fef020",
+          "observation": {
+            "schema_version": "circula.witness.gossip.v1",
+            "peer_witness_id": "witness-alpha-01",
+            "observed_at_ms": 1765886440000,
+            "record": {
+              "summary": {
+                "schema_version": "circula.witness.anchor.v1",
+                "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+                "audit_seq": 44,
+                "audit_hash": "481abcf9d98782106bbe5196af74ee733901b6a385687c644de8f59cced9441e",
+                "ledger_seq": 17,
+                "backup_seq": 12,
+                "state_root": "3aa10940ccd131a3ef47db908d0cbe787d4a0238872eb89ff07e35158e5ce02e",
+                "created_at_ms": 1765886430000
+              },
+              "attestations": [
+                {
+                  "witness_id": "witness-alpha-01",
+                  "signature_hex": "8b8a21edc3468180c8020dea051b86be9c5379714a76ff0077274b426f0c089d972dadc7117e6c12b3304bc201d78eece1e4e69b7f745a2531e6cc094a4cba00"
+                },
+                {
+                  "witness_id": "witness-beta-02",
+                  "signature_hex": "4ce028ff6f1070b6d0be0dababbf96d8fb6047cf0c16d9b587b4af993d734d0f8eab6d86c8d5446f617604f6fdb081e1734db8829d414fcfe3e2fdf048f8a00e"
+                }
+              ]
+            },
+            "gossip_signature_hex": "803bdde71056ebe25daf6e26fc9811641ef6d4e28828c84db6facfbf2a3676b462bdf83e4179f764e83f0fe0aca4d004dc438ab4bb34aa71030500c025de0700"
+          }
+        },
+        {
+          "summary_preimage_sha256": "67b9c2fbc26fc58fc409b31b5c69e9c301d636c713e5a4a74cf54ec14489e87d",
+          "gossip_preimage_sha256": "e0178a9da53ec159243d6cdef2988a70564ac3f0f30da16f2079129983a2a755",
+          "observation": {
+            "schema_version": "circula.witness.gossip.v1",
+            "peer_witness_id": "witness-gamma-03",
+            "observed_at_ms": 1765886445000,
+            "record": {
+              "summary": {
+                "schema_version": "circula.witness.anchor.v1",
+                "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+                "audit_seq": 42,
+                "audit_hash": "bae25baa22498f8a6b646add575af3bb0101b1199cc26d120f21d70a80c36892",
+                "ledger_seq": 18,
+                "backup_seq": 12,
+                "state_root": "62b5597ffb6712dee523137453daacccd1ce69828e9ebde1e82942f1b679facb",
+                "created_at_ms": 1765886435000
+              },
+              "attestations": [
+                {
+                  "witness_id": "witness-beta-02",
+                  "signature_hex": "70c299758147fe4553b72a2198fcf95ad11772d36713de17d2691b2a49c25ed402adb3ac0e0d16476588d5091d3301abeb7b43d36f8a296963d52387960cc801"
+                },
+                {
+                  "witness_id": "witness-gamma-03",
+                  "signature_hex": "4e62c9adbc10cdaae2527ea4ee9ba1d42e08db2474e42107b4f8151022286c5fb6047c64f8cbd6d92f6adbdaa835aebe37a39fe69bd5d527bb2a3230200c5207"
+                }
+              ]
+            },
+            "gossip_signature_hex": "2a9ba3ab887dc7d5cf1da8a77f626f3f9673fd66a4a325fbe135f5d8ebbc3abeb55f6beda34b678fd005ef5e04aec5426be46d46c7eade5188289a84b869fd02"
+          }
+        }
+      ],
+      "proof": {
+        "schema_version": "circula.witness.equivocation.v1",
+        "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+        "kind": "rollback_regression",
+        "record_a": {
+          "summary": {
+            "schema_version": "circula.witness.anchor.v1",
+            "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+            "audit_seq": 42,
+            "audit_hash": "bae25baa22498f8a6b646add575af3bb0101b1199cc26d120f21d70a80c36892",
+            "ledger_seq": 18,
+            "backup_seq": 12,
+            "state_root": "62b5597ffb6712dee523137453daacccd1ce69828e9ebde1e82942f1b679facb",
+            "created_at_ms": 1765886435000
+          },
+          "attestations": [
+            {
+              "witness_id": "witness-beta-02",
+              "signature_hex": "70c299758147fe4553b72a2198fcf95ad11772d36713de17d2691b2a49c25ed402adb3ac0e0d16476588d5091d3301abeb7b43d36f8a296963d52387960cc801"
+            },
+            {
+              "witness_id": "witness-gamma-03",
+              "signature_hex": "4e62c9adbc10cdaae2527ea4ee9ba1d42e08db2474e42107b4f8151022286c5fb6047c64f8cbd6d92f6adbdaa835aebe37a39fe69bd5d527bb2a3230200c5207"
+            }
+          ]
+        },
+        "record_b": {
+          "summary": {
+            "schema_version": "circula.witness.anchor.v1",
+            "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+            "audit_seq": 44,
+            "audit_hash": "481abcf9d98782106bbe5196af74ee733901b6a385687c644de8f59cced9441e",
+            "ledger_seq": 17,
+            "backup_seq": 12,
+            "state_root": "3aa10940ccd131a3ef47db908d0cbe787d4a0238872eb89ff07e35158e5ce02e",
+            "created_at_ms": 1765886430000
+          },
+          "attestations": [
+            {
+              "witness_id": "witness-alpha-01",
+              "signature_hex": "8b8a21edc3468180c8020dea051b86be9c5379714a76ff0077274b426f0c089d972dadc7117e6c12b3304bc201d78eece1e4e69b7f745a2531e6cc094a4cba00"
+            },
+            {
+              "witness_id": "witness-beta-02",
+              "signature_hex": "4ce028ff6f1070b6d0be0dababbf96d8fb6047cf0c16d9b587b4af993d734d0f8eab6d86c8d5446f617604f6fdb081e1734db8829d414fcfe3e2fdf048f8a00e"
+            }
+          ]
+        },
+        "detected_at_ms": 1765886445000
+      }
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "neg-forged-equivocation-non-conflicting",
+      "description": "False-accusation EquivocationProof pairing two monotonically consistent 2-of-3 records (audit_seq 42 and 43) must be rejected.",
+      "target_type": "equivocation_proof",
+      "expect_schema_valid": true,
+      "expected_error": "no_equivocation_contradiction",
+      "proof": {
+        "schema_version": "circula.witness.equivocation.v1",
+        "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+        "kind": "audit_hash_equivocation",
+        "record_a": {
+          "summary": {
+            "schema_version": "circula.witness.anchor.v1",
+            "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+            "audit_seq": 42,
+            "audit_hash": "36dc64e9e0891e0833a6b9a85b93efdce50bc91d06b1bfb612789b22ab101a98",
+            "ledger_seq": 17,
+            "backup_seq": 12,
+            "state_root": "db0488f5dca64bcd3868211343b3c9c49e573822f3efe6342ffb0f556dd8aa37",
+            "created_at_ms": 1765886400000
+          },
+          "attestations": [
+            {
+              "witness_id": "witness-alpha-01",
+              "signature_hex": "8af5eb622ad30f347ab071f35afa05e82bba66fccab4daf611b7d6aeb75b633099550f75b2666db501c337dbaa5d95c42198db90cd92d4af1abdeb14da8c9a06"
+            },
+            {
+              "witness_id": "witness-beta-02",
+              "signature_hex": "64b0e05cca58dce6ee18cb9d35a3b07a884df7dc22aa7dd2bc9aba23a9c7884e762ac6c9aec3b3ccdd57d2d9acbea4f4694066f815405e0c42ed24bdac0e1401"
+            }
+          ]
+        },
+        "record_b": {
+          "summary": {
+            "schema_version": "circula.witness.anchor.v1",
+            "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+            "audit_seq": 43,
+            "audit_hash": "695b40b344ccdf6b7730669cb312432dd447908c936f22c0539186ae2245737a",
+            "ledger_seq": 18,
+            "backup_seq": 13,
+            "state_root": "17a1c004c1852c1327adde526a0742d7bf0de243efbab7667efe9344be4b97b8",
+            "created_at_ms": 1765886460000
+          },
+          "attestations": [
+            {
+              "witness_id": "witness-beta-02",
+              "signature_hex": "359395f2cd36a3168ae89f889dc0925672391e6bd00f50253c5a0828999388cf9e46414b24f6f7c6ca3d06ce5743f5bc8d2e39d6f97e32ca038011340b97e806"
+            },
+            {
+              "witness_id": "witness-gamma-03",
+              "signature_hex": "5ba1591ac5f7272eb2730fe269871c13aa49c123140781908859e7ed615bb2c3393c3afccc02a1e7c5fc0c3f8363c30e81272b8989f13d3588fcaafaf140a304"
+            }
+          ]
+        },
+        "detected_at_ms": 1765886500000
+      }
+    },
+    {
+      "id": "neg-invalid-gossip-signature",
+      "description": "WitnessGossipObservation with a modified gossip_signature_hex must fail strict Ed25519 verification.",
+      "target_type": "gossip_observation",
+      "expect_schema_valid": true,
+      "expected_error": "invalid_gossip_signature",
+      "observation": {
+        "schema_version": "circula.witness.gossip.v1",
+        "peer_witness_id": "witness-alpha-01",
+        "observed_at_ms": 1765886405000,
+        "record": {
+          "summary": {
+            "schema_version": "circula.witness.anchor.v1",
+            "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+            "audit_seq": 42,
+            "audit_hash": "36dc64e9e0891e0833a6b9a85b93efdce50bc91d06b1bfb612789b22ab101a98",
+            "ledger_seq": 17,
+            "backup_seq": 12,
+            "state_root": "db0488f5dca64bcd3868211343b3c9c49e573822f3efe6342ffb0f556dd8aa37",
+            "created_at_ms": 1765886400000
+          },
+          "attestations": [
+            {
+              "witness_id": "witness-alpha-01",
+              "signature_hex": "8af5eb622ad30f347ab071f35afa05e82bba66fccab4daf611b7d6aeb75b633099550f75b2666db501c337dbaa5d95c42198db90cd92d4af1abdeb14da8c9a06"
+            },
+            {
+              "witness_id": "witness-beta-02",
+              "signature_hex": "64b0e05cca58dce6ee18cb9d35a3b07a884df7dc22aa7dd2bc9aba23a9c7884e762ac6c9aec3b3ccdd57d2d9acbea4f4694066f815405e0c42ed24bdac0e1401"
+            }
+          ]
+        },
+        "gossip_signature_hex": "ae0a68bbb58280b99172d461b90bf0a6896b8554d3b1c981d42a506376628f8d2451ccdd81e7bbe9a1c18bd442fef270e2d5dddf84ea70210ec870ae5a59b102"
+      }
+    },
+    {
+      "id": "neg-insufficient-underlying-quorum",
+      "description": "Validly peer-signed WitnessGossipObservation whose underlying WitnessRecord carries only 1 of 2 required witness attestations must be rejected.",
+      "target_type": "gossip_observation",
+      "expect_schema_valid": true,
+      "expected_error": "insufficient_quorum",
+      "observation": {
+        "schema_version": "circula.witness.gossip.v1",
+        "peer_witness_id": "witness-alpha-01",
+        "observed_at_ms": 1765886510000,
+        "record": {
+          "summary": {
+            "schema_version": "circula.witness.anchor.v1",
+            "blinded_scope_id": "5ecc38062bc55cd50e8402beed8cc1ac55717cd2416864d78a9ffef3534f9f39",
+            "audit_seq": 42,
+            "audit_hash": "36dc64e9e0891e0833a6b9a85b93efdce50bc91d06b1bfb612789b22ab101a98",
+            "ledger_seq": 17,
+            "backup_seq": 12,
+            "state_root": "db0488f5dca64bcd3868211343b3c9c49e573822f3efe6342ffb0f556dd8aa37",
+            "created_at_ms": 1765886400000
+          },
+          "attestations": [
+            {
+              "witness_id": "witness-alpha-01",
+              "signature_hex": "8af5eb622ad30f347ab071f35afa05e82bba66fccab4daf611b7d6aeb75b633099550f75b2666db501c337dbaa5d95c42198db90cd92d4af1abdeb14da8c9a06"
+            }
+          ]
+        },
+        "gossip_signature_hex": "cb89deda0b16869d1cd64c8653bfed246528ce5caf9a9188858ba2f4861dc1250ef1d452e316054e2dd243aa86a69654ffbb1a1509de31af0acb5b4b6a234a00"
+      }
+    }
+  ]
+}

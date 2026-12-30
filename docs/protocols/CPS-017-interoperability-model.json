@@ -1,0 +1,220 @@
+{
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "schema_version": "circula.protocol-model.v1",
+  "volume": "CPS-017",
+  "title": "Interoperability, Wire Minor-Unit Profile, strict_json, RFC 9457 Error Catalog, and Semver Rules",
+  "baseline": "376b22732da713570beb39fd866b2621a9b4dfec",
+  "authority_citations": [
+    {
+      "id": "API-003-004-070",
+      "source": "docs/protocols/CPS-017-interoperability-versioning.md",
+      "status": "implemented-as-built",
+      "summary": "Signed 64-bit integer decimal-string minor-unit wire encoding (_minor suffix, max_decimals=4, ±2^62 balance bound) and strict JSON decoding rejecting duplicate keys, non-canonical field casing, unknown fields, and trailing tokens"
+    },
+    {
+      "id": "API-073..078",
+      "source": "docs/protocols/CPS-017-interoperability-versioning.md",
+      "status": "implemented-as-built",
+      "summary": "Major version prefix /api/v1, additive non-breaking evolution rules, breaking change major-bump requirement, and RFC 9745 Deprecation / RFC 8594 Sunset headers"
+    },
+    {
+      "id": "RFC-9457-ERR",
+      "source": "internal/api/respond.go",
+      "status": "implemented-as-built",
+      "summary": "All /api/v1 error responses emit application/problem+json; charset=utf-8 with stable machine-readable code, URN type urn:circula:problem:<code>, request_id, and canonical JSON Pointer field translations"
+    },
+    {
+      "id": "D4-D5",
+      "source": "docs/protocols/DISCREPANCY-REGISTER.md",
+      "status": "owner-decision-pending",
+      "summary": "Capability negotiation encoding (D4: string identifiers vs u64 bit flags) and circula.idem.v1 / 19-vs-20 domain.Code count (D5) remain explicitly unresolved pending owner sign-off"
+    }
+  ],
+  "source_refs": [
+    {
+      "file": "internal/api/decode.go",
+      "symbols": [
+        "strictUnmarshal",
+        "checkDuplicateKeys",
+        "parseMinor",
+        "minor",
+        "minorPtr",
+        "ts",
+        "requireIfMatch"
+      ]
+    },
+    {
+      "file": "internal/api/canonical_fields.go",
+      "symbols": [
+        "checkCanonicalFields"
+      ]
+    },
+    {
+      "file": "internal/api/respond.go",
+      "symbols": [
+        "problemBody",
+        "titles",
+        "fieldNames",
+        "pointerFor",
+        "codeStatus",
+        "fromErr",
+        "writeProblem"
+      ]
+    },
+    {
+      "file": "internal/domain/errors.go",
+      "symbols": [
+        "Code",
+        "FieldError",
+        "Error",
+        "IsRetryable",
+        "CodeOf"
+      ]
+    }
+  ],
+  "related_vectors": [
+    "minor-unit-vectors.json",
+    "canonical-serialization.json"
+  ],
+  "constants": {
+    "api_major_prefix": "/api/v1",
+    "supported_semver_range": ">=1.0.0 <2.0.0",
+    "minor_unit_wire_encoding": "signed-decimal-string",
+    "max_balance_minor": "4611686018427387904",
+    "min_balance_minor": "-4611686018427387904",
+    "max_int64_minor": "9223372036854775807",
+    "min_int64_minor": "-9223372036854775808",
+    "max_decimals": 4,
+    "max_inbound_minor_chars": 19,
+    "strict_json_max_depth": 64,
+    "strict_json_conformance_max_bytes": 1048576,
+    "api_default_max_body_bytes": 65536,
+    "problem_media_type": "application/problem+json; charset=utf-8",
+    "problem_type_prefix": "urn:circula:problem:",
+    "go_domain_code_count": 20,
+    "minor_unit_profiles": [
+      "signed",
+      "nonnegative",
+      "positive"
+    ],
+    "balance_directions": [
+      "in_credit",
+      "in_debt",
+      "zero"
+    ]
+  },
+  "decision_precedence": [
+    {
+      "step": 1,
+      "id": "enforce-media-type-and-body-size",
+      "condition": "request exceeds MaxBodyBytes (64 KiB API default) or uses wrong Content-Type (application/json for POST/PUT/DELETE; application/merge-patch+json for PATCH)",
+      "outcome": "refuse",
+      "error_code": "payload-too-large|unsupported-media-type",
+      "notes": "Evaluated before JSON decoding so oversized or non-JSON payloads fail fast."
+    },
+    {
+      "step": 2,
+      "id": "strict-json-and-canonical-field-decode",
+      "condition": "payload fails UTF-8, has duplicate object keys, non-canonical field casing, unknown fields, trailing tokens, floats/non-finite numbers (conformance profile), depth > 64, or empty required body",
+      "outcome": "refuse",
+      "error_code": "invalid-body",
+      "notes": "checkDuplicateKeys and checkCanonicalFields block Go's case-insensitive fallback and client-supplied authoritative fields (API-003, API-070)."
+    },
+    {
+      "step": 3,
+      "id": "parse-minor-unit-string",
+      "condition": "inbound _minor field is not a canonical unsigned base-10 ASCII digit string of length 1..19 (no sign, no leading zeros except '0', fits int64, > 0 unless allowZero)",
+      "outcome": "refuse",
+      "error_code": "validation-failed",
+      "notes": "JSON numbers are already rejected at step 2 with invalid-body; string syntax or zero violations map to field error code invalid-amount."
+    },
+    {
+      "step": 4,
+      "id": "map-domain-error-to-rfc9457",
+      "condition": "service layer returns *domain.Error or API adapter error",
+      "outcome": "problem-json",
+      "error_code": "urn:circula:problem:<code>",
+      "notes": "Emit RFC 9457 application/problem+json with translated JSON Pointers (e.g., amount -> /amount_minor), request_id, and Retry-After on 409/429/503."
+    },
+    {
+      "step": 5,
+      "id": "semver-forward-compatibility",
+      "condition": "client encounters unknown response field, unknown error code, or additive optional capability",
+      "outcome": "tolerate",
+      "notes": "Clients MUST ignore unknown response fields and fall back to HTTP status for unknown codes; breaking wire or invariant changes require a major version increment (/api/v2)."
+    }
+  ],
+  "rules": [
+    {
+      "id": "INT-01",
+      "title": "Minor-Unit Integer String Wire Profile",
+      "predicate": "any monetary value transmitted over HTTP JSON or protocol vectors",
+      "effect": "Encode as base-10 integer string with zero floating-point arithmetic, enforcing signed/nonnegative/positive profiles, max_decimals <= 4, and ±2^62 account balance bounds; exact base-10 re-encoding must reproduce the decoded string."
+    },
+    {
+      "id": "INT-02",
+      "title": "Strict JSON Conformance and Request Profile",
+      "predicate": "parsing any JSON protocol artifact or /api/v1 request body",
+      "effect": "Reject invalid UTF-8, duplicate object keys at any nesting depth, floating-point or non-finite numbers (in protocol artifacts), depth > 64, size > 1 MiB (conformance) / 64 KiB (API default), non-canonical casing, unknown fields, and trailing tokens.",
+      "error_code": "invalid-body"
+    },
+    {
+      "id": "INT-03",
+      "title": "RFC 9457 Problem Contract and Domain Code Taxonomy",
+      "predicate": "emitting any /api/v1 error response",
+      "effect": "Return application/problem+json; charset=utf-8 containing type, title, status, detail, instance, code, and request_id, applying exact service-to-API pointer renames. Preserve domain-only CodeMFARequired and reserved-only member-has-open-balance notes."
+    },
+    {
+      "id": "INT-04",
+      "title": "Semantic Versioning and Wire Compatibility Boundaries",
+      "predicate": "evolving protocol schemas, vectors, or /api/v1 endpoints",
+      "effect": "Major bump required for breaking wire, encoding, or invariant changes; minor bump permits additive optional fields/modules; patch permits editorial clarifications and additive conformance vectors."
+    },
+    {
+      "id": "INT-05",
+      "title": "Mandatory Adapter Vocabulary Translation and Boundary Isolation",
+      "predicate": "translating between external wire surfaces and internal service domain",
+      "effect": "Translate wire 'receive' <-> service 'request' and dispute outcomes faithfully, collapse tenant/ID/existence misses to 404 not-found (API-017), and reject credentials in query strings with 400 credentials-in-query (API-012)."
+    }
+  ],
+  "invariants": [
+    "Floating-point numbers are never permitted for monetary amounts or inside strict_json protocol artifacts",
+    "All inbound JSON object keys are strictly deduplicated and matched case-sensitively against declared lowercase snake_case wire names",
+    "Every /api/v1 error response conforms to RFC 9457 with stable machine-readable code and request_id without leaking secrets or stack traces",
+    "Go internal/domain defines 20 domain.Code constants (16 in errors.go plus terms, MFA, dual-control, and recovery codes), with CodeMFARequired domain-only and member-has-open-balance reserved-only",
+    "Breaking changes to wire encoding, error semantics, or ledger invariants require incrementing the major protocol version"
+  ],
+  "open_owner_decisions": [
+    {
+      "id": "D4",
+      "status": "owner-decision-pending",
+      "summary": "CPS-017 §4.2 capability negotiation encoding: string capability identifiers vs Rust circula-core::version u64 bit flags (not yet wired in Go /api/v1)"
+    },
+    {
+      "id": "D5",
+      "status": "owner-decision-pending",
+      "summary": "Registration or deprecation of Rust helper domain tag circula.idem.v1\\x00 alongside Go JSON idempotency fingerprints, and reconciling INTERFACE-CONTRACT.md §3.1 domain.Code count (19 documented vs 20 defined in Go)"
+    },
+    {
+      "id": "D1",
+      "status": "owner-decision-pending",
+      "summary": "Canonical JSON escaping of U+0008/U+000C (\\b/\\f in Go >=1.22 vs \\u0008/\\u000c in Rust go_json.rs) and Go 1.27 jsonv2 invalid UTF-8 escaping"
+    },
+    {
+      "id": "D13",
+      "status": "owner-decision-pending",
+      "summary": "WASM canonical integer string validation scope beyond spec-backed minor-unit and u64 version fields"
+    },
+    {
+      "id": "DEC-079",
+      "status": "owner-decision-pending",
+      "summary": "Alignment between 64 KiB API default MaxBodyBytes and 1 MiB web edge max-body-bytes limit"
+    },
+    {
+      "id": "D8",
+      "status": "owner-decision-pending",
+      "summary": "Owner sign-off classifying CPS-017 as an owner-approved normative specification volume remains pending"
+    }
+  ]
+}

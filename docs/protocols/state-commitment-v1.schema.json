@@ -1,0 +1,710 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circula.protocol/schemas/state-commitment-v1.schema.json",
+  "title": "Circula State Commitment v1 Schema and Conformance Vectors",
+  "description": "Draft 2020-12 schema for canonical StateCommitment roots, RFC 6962 SHA-256 Merkle inclusion and consistency proofs, and authenticated LedgerTransition chains matching internal/statecommit byte-for-byte.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "version",
+    "status",
+    "baseline",
+    "schema_version",
+    "domain_tags",
+    "empty_merkle_root_hex",
+    "snapshot_commitment_vectors",
+    "merkle_inclusion_vectors",
+    "merkle_consistency_vectors",
+    "transition_chain_vectors",
+    "open_owner_decisions"
+  ],
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "const": "CPS-013"
+    },
+    "version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "recovered-not-approved",
+        "owner-approved"
+      ]
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "circula.state.commitment.v1"
+    },
+    "domain_tags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state_commitment",
+        "ledger_transition",
+        "merkle_account",
+        "merkle_entry",
+        "merkle_audit",
+        "merkle_empty",
+        "merkle_leaf_byte",
+        "merkle_node_byte"
+      ],
+      "properties": {
+        "state_commitment": {
+          "type": "string",
+          "const": "circula.state.commitment.v1\n"
+        },
+        "ledger_transition": {
+          "type": "string",
+          "const": "circula.ledger.transition.v1\n"
+        },
+        "merkle_account": {
+          "type": "string",
+          "const": "circula.merkle.account.v1\n"
+        },
+        "merkle_entry": {
+          "type": "string",
+          "const": "circula.merkle.entry.v1\n"
+        },
+        "merkle_audit": {
+          "type": "string",
+          "const": "circula.merkle.audit.v1\n"
+        },
+        "merkle_empty": {
+          "type": "string",
+          "const": "circula.merkle.empty.v1\n"
+        },
+        "merkle_leaf_byte": {
+          "type": "integer",
+          "const": 0
+        },
+        "merkle_node_byte": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "empty_merkle_root_hex": {
+      "$ref": "#/$defs/Hex64"
+    },
+    "snapshot_commitment_vectors": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "$ref": "#/$defs/SnapshotCommitmentVector"
+      }
+    },
+    "merkle_inclusion_vectors": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "$ref": "#/$defs/MerkleInclusionVector"
+      }
+    },
+    "merkle_consistency_vectors": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "$ref": "#/$defs/MerkleConsistencyVector"
+      }
+    },
+    "transition_chain_vectors": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "$ref": "#/$defs/TransitionChainVector"
+      }
+    },
+    "open_owner_decisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/OpenOwnerDecision"
+      }
+    }
+  },
+  "$defs": {
+    "Hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Hex64OrEmpty": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{64})?$"
+    },
+    "OpenOwnerDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "const": "owner-decision-pending"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "DomainContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "instance_id",
+        "network_id"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "string"
+        },
+        "instance_id": {
+          "type": "string"
+        },
+        "network_id": {
+          "type": "string"
+        }
+      }
+    },
+    "AccountState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_id",
+        "is_system",
+        "balance"
+      ],
+      "properties": {
+        "account_id": {
+          "type": "string"
+        },
+        "is_system": {
+          "type": "boolean"
+        },
+        "balance": {
+          "type": "integer"
+        }
+      }
+    },
+    "EntryRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "tx_id",
+        "account_id",
+        "ledger_seq",
+        "amount",
+        "posted_at_ms"
+      ],
+      "properties": {
+        "entry_id": {
+          "type": "string"
+        },
+        "tx_id": {
+          "type": "string"
+        },
+        "account_id": {
+          "type": "string"
+        },
+        "ledger_seq": {
+          "type": "integer"
+        },
+        "amount": {
+          "type": "integer"
+        },
+        "posted_at_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "AuditAnchorPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "hash"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer"
+        },
+        "hash": {
+          "type": "string"
+        }
+      }
+    },
+    "LedgerSnapshotInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context",
+        "ledger_seq",
+        "accounts",
+        "entries",
+        "audit"
+      ],
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/DomainContext"
+        },
+        "ledger_seq": {
+          "type": "integer"
+        },
+        "accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AccountState"
+          }
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntryRecord"
+          }
+        },
+        "audit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuditAnchorPoint"
+          }
+        }
+      }
+    },
+    "StateCommitment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "instance_id",
+        "network_id",
+        "ledger_seq",
+        "audit_seq",
+        "audit_hash",
+        "account_count",
+        "entry_count",
+        "accounts_root",
+        "entries_root",
+        "audit_root",
+        "commitment_hash"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "string"
+        },
+        "instance_id": {
+          "type": "string"
+        },
+        "network_id": {
+          "type": "string"
+        },
+        "ledger_seq": {
+          "type": "integer"
+        },
+        "audit_seq": {
+          "type": "integer"
+        },
+        "audit_hash": {
+          "$ref": "#/$defs/Hex64OrEmpty"
+        },
+        "account_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entry_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accounts_root": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "entries_root": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "audit_root": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "commitment_hash": {
+          "$ref": "#/$defs/Hex64"
+        }
+      }
+    },
+    "SnapshotCommitmentVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "operation",
+        "snapshot",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "build",
+            "verify"
+          ]
+        },
+        "snapshot": {
+          "$ref": "#/$defs/LedgerSnapshotInput"
+        },
+        "expected_commitment": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/StateCommitment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "canonical_commitment_preimage_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]+$"
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "ErrInvalidDomainContext",
+            "ErrInvalidAccount",
+            "ErrDuplicateAccount",
+            "ErrInvalidSystemAccount",
+            "ErrBalanceOutOfBounds",
+            "ErrBalanceAdjustment",
+            "ErrConservationViolation",
+            "ErrEntryTampered",
+            "ErrUnknownAccount",
+            "ErrSequenceViolation",
+            "ErrInvalidAuditHash",
+            "ErrCommitmentMismatch",
+            "ErrCrossNetworkReplay",
+            "ErrCrossInstanceReplay",
+            "ErrProtocolVersionMismatch"
+          ]
+        }
+      }
+    },
+    "InclusionProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leaf_index",
+        "tree_size",
+        "leaf_hash",
+        "audit_path"
+      ],
+      "properties": {
+        "leaf_index": {
+          "type": "integer"
+        },
+        "tree_size": {
+          "type": "integer"
+        },
+        "leaf_hash": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "audit_path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hex64"
+          }
+        }
+      }
+    },
+    "MerkleInclusionVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "leaf_domain",
+        "leaves_hex",
+        "expected_tree_size",
+        "expected_root_hex",
+        "proof",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "leaf_domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "leaves_hex": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Hex64"
+          }
+        },
+        "expected_tree_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_root_hex": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "proof": {
+          "$ref": "#/$defs/InclusionProof"
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "ErrInvalidMerkleProof",
+            "ErrMerkleProofFailed"
+          ]
+        }
+      }
+    },
+    "ConsistencyProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "old_size",
+        "new_size",
+        "old_root",
+        "new_root",
+        "proof_path"
+      ],
+      "properties": {
+        "old_size": {
+          "type": "integer"
+        },
+        "new_size": {
+          "type": "integer"
+        },
+        "old_root": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "new_root": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "proof_path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hex64"
+          }
+        }
+      }
+    },
+    "MerkleConsistencyVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "leaves_hex",
+        "proof",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "leaves_hex": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hex64"
+          }
+        },
+        "proof": {
+          "$ref": "#/$defs/ConsistencyProof"
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "ErrInvalidMerkleProof",
+            "ErrMerkleProofFailed"
+          ]
+        }
+      }
+    },
+    "LedgerTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context",
+        "prev_commitment_hash",
+        "next_commitment_hash",
+        "tx_id",
+        "tx_kind",
+        "ledger_seq",
+        "payer_account_id",
+        "payee_account_id",
+        "amount",
+        "entries_digest",
+        "audit_seq",
+        "audit_hash",
+        "transition_hash"
+      ],
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/DomainContext"
+        },
+        "prev_commitment_hash": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "next_commitment_hash": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "tx_id": {
+          "type": "string"
+        },
+        "tx_kind": {
+          "type": "string"
+        },
+        "ledger_seq": {
+          "type": "integer"
+        },
+        "payer_account_id": {
+          "type": "string"
+        },
+        "payee_account_id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "integer"
+        },
+        "entries_digest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "audit_seq": {
+          "type": "integer"
+        },
+        "audit_hash": {
+          "$ref": "#/$defs/Hex64OrEmpty"
+        },
+        "transition_hash": {
+          "$ref": "#/$defs/Hex64"
+        }
+      }
+    },
+    "TransitionChainVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "context",
+        "genesis_commitment_hash",
+        "transitions",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "context": {
+          "$ref": "#/$defs/DomainContext"
+        },
+        "genesis_commitment_hash": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LedgerTransition"
+          }
+        },
+        "canonical_transition_preimages_hex": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]+$"
+          }
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "ErrInvalidDomainContext",
+            "ErrProtocolVersionMismatch",
+            "ErrCrossInstanceReplay",
+            "ErrCrossNetworkReplay",
+            "ErrTransitionInvalid",
+            "ErrSequenceViolation",
+            "ErrInvalidAuditHash",
+            "ErrDuplicateTransition",
+            "ErrTransitionHashMismatch",
+            "ErrTransitionChainBroken",
+            "ErrAuditHashEquivocation"
+          ]
+        }
+      }
+    }
+  }
+}

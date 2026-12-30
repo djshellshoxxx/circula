@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circula.invalid/cps/witness-gossip-v1.schema.json",
+  "title": "Circula Blinded Witness Gossip & Portable Equivocation Proofs (circula.witness.gossip.v1 / circula.witness.equivocation.v1)",
+  "description": "Strict Draft 2020-12 JSON Schema for blockchain-agnostic blinded witness gossip observations (circula.witness.gossip.v1) and portable cryptographic equivocation proofs (circula.witness.equivocation.v1).",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/witness_gossip_observation"
+    },
+    {
+      "$ref": "#/$defs/witness_equivocation_proof"
+    }
+  ],
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "hex128": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$(?![\\s\\S])"
+    },
+    "positive_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "non_negative_seq": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "witness_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$(?![\\s\\S])"
+    },
+    "witness_attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "witness_id",
+        "signature_hex"
+      ],
+      "properties": {
+        "witness_id": {
+          "$ref": "#/$defs/witness_id"
+        },
+        "signature_hex": {
+          "$ref": "#/$defs/hex128"
+        }
+      }
+    },
+    "witness_checkpoint_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "blinded_scope_id",
+        "audit_seq",
+        "audit_hash",
+        "ledger_seq",
+        "backup_seq",
+        "state_root",
+        "created_at_ms"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "circula.witness.anchor.v1"
+        },
+        "blinded_scope_id": {
+          "$ref": "#/$defs/hex64"
+        },
+        "audit_seq": {
+          "$ref": "#/$defs/non_negative_seq"
+        },
+        "audit_hash": {
+          "type": "string"
+        },
+        "ledger_seq": {
+          "$ref": "#/$defs/non_negative_seq"
+        },
+        "backup_seq": {
+          "$ref": "#/$defs/non_negative_seq"
+        },
+        "state_root": {
+          "$ref": "#/$defs/hex64"
+        },
+        "created_at_ms": {
+          "$ref": "#/$defs/positive_ms"
+        }
+      },
+      "if": {
+        "properties": {
+          "audit_seq": {
+            "const": 0
+          }
+        },
+        "required": [
+          "audit_seq"
+        ]
+      },
+      "then": {
+        "properties": {
+          "audit_hash": {
+            "const": ""
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "audit_hash": {
+            "$ref": "#/$defs/hex64"
+          }
+        }
+      }
+    },
+    "witness_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "attestations"
+      ],
+      "properties": {
+        "summary": {
+          "$ref": "#/$defs/witness_checkpoint_summary"
+        },
+        "attestations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/witness_attestation"
+          }
+        }
+      }
+    },
+    "witness_gossip_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "peer_witness_id",
+        "observed_at_ms",
+        "record",
+        "gossip_signature_hex"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "circula.witness.gossip.v1"
+        },
+        "peer_witness_id": {
+          "$ref": "#/$defs/witness_id"
+        },
+        "observed_at_ms": {
+          "$ref": "#/$defs/positive_ms"
+        },
+        "record": {
+          "$ref": "#/$defs/witness_record"
+        },
+        "gossip_signature_hex": {
+          "$ref": "#/$defs/hex128"
+        }
+      }
+    },
+    "witness_equivocation_proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "blinded_scope_id",
+        "kind",
+        "record_a",
+        "record_b",
+        "detected_at_ms"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "circula.witness.equivocation.v1"
+        },
+        "blinded_scope_id": {
+          "$ref": "#/$defs/hex64"
+        },
+        "kind": {
+          "enum": [
+            "audit_hash_equivocation",
+            "state_root_equivocation",
+            "rollback_regression"
+          ]
+        },
+        "record_a": {
+          "$ref": "#/$defs/witness_record"
+        },
+        "record_b": {
+          "$ref": "#/$defs/witness_record"
+        },
+        "detected_at_ms": {
+          "$ref": "#/$defs/positive_ms"
+        }
+      }
+    }
+  }
+}

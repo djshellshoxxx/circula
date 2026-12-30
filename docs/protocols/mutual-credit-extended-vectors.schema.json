@@ -1,0 +1,641 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circula.protocol/schemas/mutual-credit-extended-vectors.v1.schema.json",
+  "title": "Circula Extended Mutual-Credit Conformance Vectors (CPS-002 / CPS-003)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "version",
+    "status",
+    "baseline",
+    "schema_version",
+    "proposal_gates",
+    "decline_cancel_replay",
+    "reversal_guards",
+    "snapshot_witness_tampering"
+  ],
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "const": "CPS-002"
+    },
+    "version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "recovered-not-approved",
+        "owner-approved"
+      ]
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "circula.mutual-credit-extended-vectors.v1"
+    },
+    "proposal_gates": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "$ref": "#/$defs/ProposalGateCase"
+      }
+    },
+    "decline_cancel_replay": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "$ref": "#/$defs/DeclineCancelScenario"
+      }
+    },
+    "reversal_guards": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "$ref": "#/$defs/ReversalGuardScenario"
+      }
+    },
+    "snapshot_witness_tampering": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "$ref": "#/$defs/WitnessTamperCase"
+      }
+    }
+  },
+  "$defs": {
+    "MinorInt": {
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+    },
+    "DomainOutcome": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "completed",
+        "declined",
+        "cancelled",
+        "reversed",
+        "replayed",
+        "validation-failed",
+        "insufficient-available-credit",
+        "amount-exceeds-policy",
+        "counterparty-not-active",
+        "idempotency-key-reused",
+        "idempotency-key-required",
+        "forbidden",
+        "not-found",
+        "invalid-transaction-state",
+        "terms-acceptance-required",
+        "rate-limited",
+        "network-frozen"
+      ]
+    },
+    "ProposalGateCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "policy",
+        "setup",
+        "proposal",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "default_credit_limit",
+            "default_flag_blocks_payer",
+            "terms_published",
+            "max_open_proposals_per_member",
+            "max_open_requests_per_pair"
+          ],
+          "properties": {
+            "default_credit_limit": {
+              "$ref": "#/$defs/MinorInt"
+            },
+            "default_flag_blocks_payer": {
+              "type": "boolean"
+            },
+            "terms_published": {
+              "type": "boolean"
+            },
+            "max_open_proposals_per_member": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_open_requests_per_pair": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "setup": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "proposer_accepted_terms",
+            "default_flagged_members",
+            "prior_open_pay_by_proposer",
+            "prior_open_requests_same_pair",
+            "prior_open_request_amount_each"
+          ],
+          "properties": {
+            "proposer_accepted_terms": {
+              "type": "boolean"
+            },
+            "default_flagged_members": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ]
+              }
+            },
+            "prior_open_pay_by_proposer": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "prior_open_requests_same_pair": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "prior_open_request_amount_each": {
+              "$ref": "#/$defs/MinorInt"
+            }
+          }
+        },
+        "proposal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "proposer",
+            "counterparty",
+            "direction",
+            "amount"
+          ],
+          "properties": {
+            "proposer": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "counterparty": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "pay",
+                "request"
+              ]
+            },
+            "amount": {
+              "$ref": "#/$defs/MinorInt"
+            }
+          }
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outcome"
+          ],
+          "properties": {
+            "outcome": {
+              "$ref": "#/$defs/DomainOutcome"
+            },
+            "payer_reserved_after": {
+              "$ref": "#/$defs/MinorInt"
+            }
+          }
+        }
+      }
+    },
+    "DeclineCancelScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "proposals",
+        "steps"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "suspended_members": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        },
+        "admin_members": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "ADMIN"
+            ]
+          }
+        },
+        "proposals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "proposer",
+              "counterparty",
+              "direction",
+              "amount"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "proposer": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ]
+              },
+              "counterparty": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ]
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "pay",
+                  "request"
+                ]
+              },
+              "amount": {
+                "$ref": "#/$defs/MinorInt"
+              }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "advance_ms",
+              "op",
+              "actor",
+              "tx",
+              "idempotency_key",
+              "reason",
+              "expected"
+            ],
+            "properties": {
+              "advance_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "op": {
+                "type": "string",
+                "enum": [
+                  "tx.decline",
+                  "tx.cancel"
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "ADMIN"
+                ]
+              },
+              "tx": {
+                "type": "string",
+                "minLength": 1
+              },
+              "idempotency_key": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "expected": {
+                "$ref": "#/$defs/DomainOutcome"
+              },
+              "expected_tx_status": {
+                "type": "string",
+                "enum": [
+                  "proposed",
+                  "declined",
+                  "cancelled"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "ReversalGuardScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "initial_trade_state",
+        "trade_amount",
+        "payee_credit_limit",
+        "payee_extra_debit",
+        "steps"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "initial_trade_state": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "completed",
+            "disputed"
+          ]
+        },
+        "trade_amount": {
+          "$ref": "#/$defs/MinorInt"
+        },
+        "payee_credit_limit": {
+          "$ref": "#/$defs/MinorInt"
+        },
+        "payee_extra_debit": {
+          "$ref": "#/$defs/MinorInt"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "actor",
+              "target",
+              "amount",
+              "reason",
+              "expected"
+            ],
+            "properties": {
+              "actor": {
+                "type": "string",
+                "enum": [
+                  "ADMIN",
+                  "PAYER_ADMIN",
+                  "PAYEE_ADMIN",
+                  "BREAK_GLASS_ADMIN"
+                ]
+              },
+              "target": {
+                "type": "string",
+                "enum": [
+                  "original",
+                  "last_reversal"
+                ]
+              },
+              "amount": {
+                "$ref": "#/$defs/MinorInt"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "expected": {
+                "$ref": "#/$defs/DomainOutcome"
+              },
+              "expected_original_status": {
+                "type": "string",
+                "enum": [
+                  "proposed",
+                  "completed",
+                  "disputed",
+                  "reversed"
+                ]
+              },
+              "expected_reversed_total": {
+                "$ref": "#/$defs/MinorInt"
+              }
+            }
+          }
+        }
+      }
+    },
+    "WitnessTamperCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "policy_default_limit",
+        "posted_at_ms",
+        "debit_amount",
+        "tamper_kind",
+        "witness",
+        "expected_ok",
+        "expected_failure_code",
+        "expected_go_finding_substring",
+        "expected_coverage"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policy_default_limit": {
+          "$ref": "#/$defs/MinorInt"
+        },
+        "posted_at_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "debit_amount": {
+          "$ref": "#/$defs/MinorInt"
+        },
+        "tamper_kind": {
+          "type": "string",
+          "enum": [
+            "none",
+            "delete_debit_witness",
+            "tamper_balance_before",
+            "tamper_effective_limit",
+            "expired_override_wrong_effective",
+            "expired_override_over_limit_debit",
+            "tamper_checked_at",
+            "tamper_is_system",
+            "tamper_missing_policy_version",
+            "attach_witness_to_credit",
+            "tamper_override_exceeds_max_policy"
+          ]
+        },
+        "witness": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "target_leg",
+            "checked_at_ms",
+            "policy_version",
+            "balance_before",
+            "is_system",
+            "limit_override",
+            "limit_override_until_ms",
+            "effective_limit"
+          ],
+          "properties": {
+            "target_leg": {
+              "type": "string",
+              "enum": [
+                "debit",
+                "credit"
+              ]
+            },
+            "checked_at_ms": {
+              "type": "integer"
+            },
+            "policy_version": {
+              "type": "integer"
+            },
+            "balance_before": {
+              "$ref": "#/$defs/MinorInt"
+            },
+            "is_system": {
+              "type": "boolean"
+            },
+            "limit_override": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/MinorInt"
+                }
+              ]
+            },
+            "limit_override_until_ms": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "effective_limit": {
+              "$ref": "#/$defs/MinorInt"
+            }
+          }
+        },
+        "expected_ok": {
+          "type": "boolean"
+        },
+        "expected_failure_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_go_finding_substring": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "checked_debits",
+            "unverifiable_debits"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "partial"
+              ]
+            },
+            "checked_debits": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unverifiable_debits": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

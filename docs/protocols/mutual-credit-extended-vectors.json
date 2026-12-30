@@ -1,0 +1,998 @@
+{
+  "protocol": "CPS-002",
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "baseline": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "schema_version": "circula.mutual-credit-extended-vectors.v1",
+  "proposal_gates": [
+    {
+      "id": "gate-terms-precedes-default-flag",
+      "description": "Published network terms check (requireTerms) runs BEFORE DefaultFlagBlocksPayer inside ProposeTransaction",
+      "policy": {
+        "default_credit_limit": "500",
+        "default_flag_blocks_payer": true,
+        "terms_published": true,
+        "max_open_proposals_per_member": 200,
+        "max_open_requests_per_pair": 5
+      },
+      "setup": {
+        "proposer_accepted_terms": false,
+        "default_flagged_members": [
+          "A"
+        ],
+        "prior_open_pay_by_proposer": 0,
+        "prior_open_requests_same_pair": 0,
+        "prior_open_request_amount_each": "0"
+      },
+      "proposal": {
+        "proposer": "A",
+        "counterparty": "B",
+        "direction": "pay",
+        "amount": "10"
+      },
+      "expected": {
+        "outcome": "terms-acceptance-required"
+      }
+    },
+    {
+      "id": "gate-default-flag-blocks-payer-pay",
+      "description": "Flagged payer cannot propose a pay trade when DefaultFlagBlocksPayer is true",
+      "policy": {
+        "default_credit_limit": "500",
+        "default_flag_blocks_payer": true,
+        "terms_published": true,
+        "max_open_proposals_per_member": 200,
+        "max_open_requests_per_pair": 5
+      },
+      "setup": {
+        "proposer_accepted_terms": true,
+        "default_flagged_members": [
+          "A"
+        ],
+        "prior_open_pay_by_proposer": 0,
+        "prior_open_requests_same_pair": 0,
+        "prior_open_request_amount_each": "0"
+      },
+      "proposal": {
+        "proposer": "A",
+        "counterparty": "B",
+        "direction": "pay",
+        "amount": "10"
+      },
+      "expected": {
+        "outcome": "forbidden"
+      }
+    },
+    {
+      "id": "gate-default-flag-blocks-payer-request",
+      "description": "Payee B cannot request payment from flagged payer A when DefaultFlagBlocksPayer is true",
+      "policy": {
+        "default_credit_limit": "500",
+        "default_flag_blocks_payer": true,
+        "terms_published": true,
+        "max_open_proposals_per_member": 200,
+        "max_open_requests_per_pair": 5
+      },
+      "setup": {
+        "proposer_accepted_terms": true,
+        "default_flagged_members": [
+          "A"
+        ],
+        "prior_open_pay_by_proposer": 0,
+        "prior_open_requests_same_pair": 0,
+        "prior_open_request_amount_each": "0"
+      },
+      "proposal": {
+        "proposer": "B",
+        "counterparty": "A",
+        "direction": "request",
+        "amount": "10"
+      },
+      "expected": {
+        "outcome": "forbidden"
+      }
+    },
+    {
+      "id": "gate-default-flag-allows-flagged-payee",
+      "description": "Flagged payee B may still receive a pay proposal from unflagged payer A",
+      "policy": {
+        "default_credit_limit": "500",
+        "default_flag_blocks_payer": true,
+        "terms_published": true,
+        "max_open_proposals_per_member": 200,
+        "max_open_requests_per_pair": 5
+      },
+      "setup": {
+        "proposer_accepted_terms": true,
+        "default_flagged_members": [
+          "B"
+        ],
+        "prior_open_pay_by_proposer": 0,
+        "prior_open_requests_same_pair": 0,
+        "prior_open_request_amount_each": "0"
+      },
+      "proposal": {
+        "proposer": "A",
+        "counterparty": "B",
+        "direction": "pay",
+        "amount": "10"
+      },
+      "expected": {
+        "outcome": "proposed",
+        "payer_reserved_after": "10"
+      }
+    },
+    {
+      "id": "gate-default-flag-disabled-allows-payer",
+      "description": "Flagged payer A may propose pay when policy DefaultFlagBlocksPayer is false",
+      "policy": {
+        "default_credit_limit": "500",
+        "default_flag_blocks_payer": false,
+        "terms_published": true,
+        "max_open_proposals_per_member": 200,
+        "max_open_requests_per_pair": 5
+      },
+      "setup": {
+        "proposer_accepted_terms": true,
+        "default_flagged_members": [
+          "A"
+        ],
+        "prior_open_pay_by_proposer": 0,
+        "prior_open_requests_same_pair": 0,
+        "prior_open_request_amount_each": "0"
+      },
+      "proposal": {
+        "proposer": "A",
+        "counterparty": "B",
+        "direction": "pay",
+        "amount": "10"
+      },
+      "expected": {
+        "outcome": "proposed",
+        "payer_reserved_after": "10"
+      }
+    },
+    {
+      "id": "gate-max-open-proposals-per-member-200",
+      "description": "201st live open proposal by member A hits MaxOpenProposalsPerMember=200 and returns rate-limited",
+      "policy": {
+        "default_credit_limit": "10000",
+        "default_flag_blocks_payer": true,
+        "terms_published": false,
+        "max_open_proposals_per_member": 200,
+        "max_open_requests_per_pair": 5
+      },
+      "setup": {
+        "proposer_accepted_terms": true,
+        "default_flagged_members": [],
+        "prior_open_pay_by_proposer": 200,
+        "prior_open_requests_same_pair": 0,
+        "prior_open_request_amount_each": "0"
+      },
+      "proposal": {
+        "proposer": "A",
+        "counterparty": "B",
+        "direction": "pay",
+        "amount": "1"
+      },
+      "expected": {
+        "outcome": "rate-limited",
+        "payer_reserved_after": "200"
+      }
+    },
+    {
+      "id": "gate-max-open-requests-per-pair-5",
+      "description": "6th live open request from B to payer A hits MaxOpenRequestsPerPair=5 and returns rate-limited without reserving A's credit",
+      "policy": {
+        "default_credit_limit": "500",
+        "default_flag_blocks_payer": true,
+        "terms_published": false,
+        "max_open_proposals_per_member": 200,
+        "max_open_requests_per_pair": 5
+      },
+      "setup": {
+        "proposer_accepted_terms": true,
+        "default_flagged_members": [],
+        "prior_open_pay_by_proposer": 0,
+        "prior_open_requests_same_pair": 5,
+        "prior_open_request_amount_each": "10"
+      },
+      "proposal": {
+        "proposer": "B",
+        "counterparty": "A",
+        "direction": "request",
+        "amount": "10"
+      },
+      "expected": {
+        "outcome": "rate-limited",
+        "payer_reserved_after": "0"
+      }
+    },
+    {
+      "id": "gate-same-pair-request-exposure-limit-exceeded",
+      "description": "Cumulative open requests from B to A (2x40=80) plus new request 21 exceeds payer A's available credit 100",
+      "policy": {
+        "default_credit_limit": "100",
+        "default_flag_blocks_payer": true,
+        "terms_published": false,
+        "max_open_proposals_per_member": 200,
+        "max_open_requests_per_pair": 5
+      },
+      "setup": {
+        "proposer_accepted_terms": true,
+        "default_flagged_members": [],
+        "prior_open_pay_by_proposer": 0,
+        "prior_open_requests_same_pair": 2,
+        "prior_open_request_amount_each": "40"
+      },
+      "proposal": {
+        "proposer": "B",
+        "counterparty": "A",
+        "direction": "request",
+        "amount": "21"
+      },
+      "expected": {
+        "outcome": "insufficient-available-credit",
+        "payer_reserved_after": "0"
+      }
+    },
+    {
+      "id": "gate-same-pair-request-exposure-exact-boundary",
+      "description": "Cumulative open requests from B to A (2x40=80) plus new request 20 fits payer A's available credit 100 while leaving A's reserved outgoing at 0",
+      "policy": {
+        "default_credit_limit": "100",
+        "default_flag_blocks_payer": true,
+        "terms_published": false,
+        "max_open_proposals_per_member": 200,
+        "max_open_requests_per_pair": 5
+      },
+      "setup": {
+        "proposer_accepted_terms": true,
+        "default_flagged_members": [],
+        "prior_open_pay_by_proposer": 0,
+        "prior_open_requests_same_pair": 2,
+        "prior_open_request_amount_each": "40"
+      },
+      "proposal": {
+        "proposer": "B",
+        "counterparty": "A",
+        "direction": "request",
+        "amount": "20"
+      },
+      "expected": {
+        "outcome": "proposed",
+        "payer_reserved_after": "0"
+      }
+    }
+  ],
+  "decline_cancel_replay": [
+    {
+      "id": "decline-replay-conflict-and-expiry",
+      "description": "tx.decline replays idempotently, rejects same key on different tx before 7-day TTL with idempotency-key-reused, and reuses key after TTL expiry",
+      "proposals": [
+        {
+          "name": "T1",
+          "proposer": "A",
+          "counterparty": "B",
+          "direction": "pay",
+          "amount": "30"
+        },
+        {
+          "name": "T2",
+          "proposer": "A",
+          "counterparty": "B",
+          "direction": "pay",
+          "amount": "40"
+        }
+      ],
+      "steps": [
+        {
+          "advance_ms": 0,
+          "op": "tx.decline",
+          "actor": "B",
+          "tx": "T1",
+          "idempotency_key": "dec-key-1",
+          "reason": "",
+          "expected": "declined",
+          "expected_tx_status": "declined"
+        },
+        {
+          "advance_ms": 1000,
+          "op": "tx.decline",
+          "actor": "B",
+          "tx": "T1",
+          "idempotency_key": "dec-key-1",
+          "reason": "",
+          "expected": "replayed",
+          "expected_tx_status": "declined"
+        },
+        {
+          "advance_ms": 1000,
+          "op": "tx.decline",
+          "actor": "B",
+          "tx": "T2",
+          "idempotency_key": "dec-key-1",
+          "reason": "",
+          "expected": "idempotency-key-reused",
+          "expected_tx_status": "proposed"
+        },
+        {
+          "advance_ms": 604800000,
+          "op": "tx.decline",
+          "actor": "B",
+          "tx": "T2",
+          "idempotency_key": "dec-key-1",
+          "reason": "",
+          "expected": "declined",
+          "expected_tx_status": "declined"
+        }
+      ]
+    },
+    {
+      "id": "cancel-replay-reason-conflict-and-expiry",
+      "description": "tx.cancel hashes both TxID and Reason; replay with identical payload succeeds, changing Reason with same key returns idempotency-key-reused, and expiry frees the key",
+      "proposals": [
+        {
+          "name": "T1",
+          "proposer": "A",
+          "counterparty": "B",
+          "direction": "pay",
+          "amount": "30"
+        },
+        {
+          "name": "T2",
+          "proposer": "A",
+          "counterparty": "B",
+          "direction": "pay",
+          "amount": "40"
+        }
+      ],
+      "steps": [
+        {
+          "advance_ms": 0,
+          "op": "tx.cancel",
+          "actor": "A",
+          "tx": "T1",
+          "idempotency_key": "can-key-1",
+          "reason": "",
+          "expected": "cancelled",
+          "expected_tx_status": "cancelled"
+        },
+        {
+          "advance_ms": 1000,
+          "op": "tx.cancel",
+          "actor": "A",
+          "tx": "T1",
+          "idempotency_key": "can-key-1",
+          "reason": "",
+          "expected": "replayed",
+          "expected_tx_status": "cancelled"
+        },
+        {
+          "advance_ms": 1000,
+          "op": "tx.cancel",
+          "actor": "A",
+          "tx": "T1",
+          "idempotency_key": "can-key-1",
+          "reason": "different reason",
+          "expected": "idempotency-key-reused",
+          "expected_tx_status": "cancelled"
+        },
+        {
+          "advance_ms": 604800000,
+          "op": "tx.cancel",
+          "actor": "A",
+          "tx": "T2",
+          "idempotency_key": "can-key-1",
+          "reason": "withdrawn after ttl",
+          "expected": "cancelled",
+          "expected_tx_status": "cancelled"
+        }
+      ]
+    },
+    {
+      "id": "non-party-not-found-sa01",
+      "description": "SA-01 / API-017: non-party member C gets not-found on both decline and cancel; non-party admin also gets not-found on decline",
+      "proposals": [
+        {
+          "name": "T1",
+          "proposer": "A",
+          "counterparty": "B",
+          "direction": "pay",
+          "amount": "25"
+        }
+      ],
+      "steps": [
+        {
+          "advance_ms": 0,
+          "op": "tx.decline",
+          "actor": "C",
+          "tx": "T1",
+          "idempotency_key": "np-dec-1",
+          "reason": "",
+          "expected": "not-found",
+          "expected_tx_status": "proposed"
+        },
+        {
+          "advance_ms": 0,
+          "op": "tx.cancel",
+          "actor": "C",
+          "tx": "T1",
+          "idempotency_key": "np-can-1",
+          "reason": "meddle",
+          "expected": "not-found",
+          "expected_tx_status": "proposed"
+        },
+        {
+          "advance_ms": 0,
+          "op": "tx.decline",
+          "actor": "ADMIN",
+          "tx": "T1",
+          "idempotency_key": "np-adm-dec-1",
+          "reason": "",
+          "expected": "not-found",
+          "expected_tx_status": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "wrong-party-verb-forbidden",
+      "description": "Proposer A calling tx.decline gets forbidden; counterparty B calling tx.cancel gets forbidden even when B holds admin",
+      "admin_members": [
+        "B"
+      ],
+      "proposals": [
+        {
+          "name": "T1",
+          "proposer": "A",
+          "counterparty": "B",
+          "direction": "pay",
+          "amount": "25"
+        }
+      ],
+      "steps": [
+        {
+          "advance_ms": 0,
+          "op": "tx.decline",
+          "actor": "A",
+          "tx": "T1",
+          "idempotency_key": "wp-dec-1",
+          "reason": "",
+          "expected": "forbidden",
+          "expected_tx_status": "proposed"
+        },
+        {
+          "advance_ms": 0,
+          "op": "tx.cancel",
+          "actor": "B",
+          "tx": "T1",
+          "idempotency_key": "wp-can-1",
+          "reason": "party admin cannot cancel",
+          "expected": "forbidden",
+          "expected_tx_status": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "admin-cancel-with-reason-cps003",
+      "description": "CPS-003: non-party admin cancellation requires a non-empty reason (validation-failed when blank) and succeeds when reasoned",
+      "proposals": [
+        {
+          "name": "T1",
+          "proposer": "A",
+          "counterparty": "B",
+          "direction": "pay",
+          "amount": "25"
+        }
+      ],
+      "steps": [
+        {
+          "advance_ms": 0,
+          "op": "tx.cancel",
+          "actor": "ADMIN",
+          "tx": "T1",
+          "idempotency_key": "adm-can-1",
+          "reason": "",
+          "expected": "validation-failed",
+          "expected_tx_status": "proposed"
+        },
+        {
+          "advance_ms": 0,
+          "op": "tx.cancel",
+          "actor": "ADMIN",
+          "tx": "T1",
+          "idempotency_key": "adm-can-1",
+          "reason": "duplicate erroneous proposal",
+          "expected": "cancelled",
+          "expected_tx_status": "cancelled"
+        }
+      ]
+    },
+    {
+      "id": "suspended-parties-may-decline-or-withdraw",
+      "description": "DOM-039: suspended counterparty may decline and suspended proposer may withdraw open proposals",
+      "suspended_members": [
+        "A",
+        "B"
+      ],
+      "proposals": [
+        {
+          "name": "T1",
+          "proposer": "A",
+          "counterparty": "B",
+          "direction": "pay",
+          "amount": "20"
+        },
+        {
+          "name": "T2",
+          "proposer": "A",
+          "counterparty": "B",
+          "direction": "pay",
+          "amount": "20"
+        }
+      ],
+      "steps": [
+        {
+          "advance_ms": 0,
+          "op": "tx.decline",
+          "actor": "B",
+          "tx": "T1",
+          "idempotency_key": "susp-dec-1",
+          "reason": "",
+          "expected": "declined",
+          "expected_tx_status": "declined"
+        },
+        {
+          "advance_ms": 0,
+          "op": "tx.cancel",
+          "actor": "A",
+          "tx": "T2",
+          "idempotency_key": "susp-can-1",
+          "reason": "",
+          "expected": "cancelled",
+          "expected_tx_status": "cancelled"
+        }
+      ]
+    }
+  ],
+  "reversal_guards": [
+    {
+      "id": "reverse-refuses-proposed-trade",
+      "description": "Direct admin reversal refuses an unposted proposed trade with invalid-transaction-state",
+      "initial_trade_state": "proposed",
+      "trade_amount": "100",
+      "payee_credit_limit": "200",
+      "payee_extra_debit": "0",
+      "steps": [
+        {
+          "actor": "ADMIN",
+          "target": "original",
+          "amount": "100",
+          "reason": "cannot reverse proposed",
+          "expected": "invalid-transaction-state",
+          "expected_original_status": "proposed",
+          "expected_reversed_total": "0"
+        }
+      ]
+    },
+    {
+      "id": "reverse-refuses-disputed-trade-dec052",
+      "description": "DEC-052: direct admin reversal refuses a disputed trade (must go through dispute resolution)",
+      "initial_trade_state": "disputed",
+      "trade_amount": "100",
+      "payee_credit_limit": "200",
+      "payee_extra_debit": "0",
+      "steps": [
+        {
+          "actor": "ADMIN",
+          "target": "original",
+          "amount": "50",
+          "reason": "cannot bypass dispute",
+          "expected": "invalid-transaction-state",
+          "expected_original_status": "disputed",
+          "expected_reversed_total": "0"
+        }
+      ]
+    },
+    {
+      "id": "reverse-refuses-party-admin-dom037",
+      "description": "DOM-037: administrator who is payer or payee on the trade cannot reverse it",
+      "initial_trade_state": "completed",
+      "trade_amount": "100",
+      "payee_credit_limit": "200",
+      "payee_extra_debit": "0",
+      "steps": [
+        {
+          "actor": "PAYER_ADMIN",
+          "target": "original",
+          "amount": "50",
+          "reason": "self reversal attempt",
+          "expected": "forbidden",
+          "expected_original_status": "completed",
+          "expected_reversed_total": "0"
+        },
+        {
+          "actor": "PAYEE_ADMIN",
+          "target": "original",
+          "amount": "50",
+          "reason": "self reversal attempt",
+          "expected": "forbidden",
+          "expected_original_status": "completed",
+          "expected_reversed_total": "0"
+        }
+      ]
+    },
+    {
+      "id": "reverse-cumulative-partial-cap-and-non-reversibility-dec040",
+      "description": "DEC-040 / DOM-019: cumulative partial reversals cap at original amount, full completion transitions to reversed, and reversals themselves cannot be reversed",
+      "initial_trade_state": "completed",
+      "trade_amount": "100",
+      "payee_credit_limit": "200",
+      "payee_extra_debit": "0",
+      "steps": [
+        {
+          "actor": "ADMIN",
+          "target": "original",
+          "amount": "40",
+          "reason": "first partial reversal",
+          "expected": "completed",
+          "expected_original_status": "completed",
+          "expected_reversed_total": "40"
+        },
+        {
+          "actor": "ADMIN",
+          "target": "original",
+          "amount": "61",
+          "reason": "exceeds remaining 60",
+          "expected": "validation-failed",
+          "expected_original_status": "completed",
+          "expected_reversed_total": "40"
+        },
+        {
+          "actor": "ADMIN",
+          "target": "last_reversal",
+          "amount": "10",
+          "reason": "cannot reverse a reversal",
+          "expected": "invalid-transaction-state",
+          "expected_original_status": "completed",
+          "expected_reversed_total": "40"
+        },
+        {
+          "actor": "ADMIN",
+          "target": "original",
+          "amount": "0",
+          "reason": "reverse remaining 60 via 0 default",
+          "expected": "completed",
+          "expected_original_status": "reversed",
+          "expected_reversed_total": "100"
+        },
+        {
+          "actor": "ADMIN",
+          "target": "original",
+          "amount": "1",
+          "reason": "already fully reversed",
+          "expected": "invalid-transaction-state",
+          "expected_original_status": "reversed",
+          "expected_reversed_total": "100"
+        }
+      ]
+    },
+    {
+      "id": "reverse-refuses-break-glass-admin-a3f02",
+      "description": "A3-F02 / DEC-014: administrator holding authority only through a live break-glass grant cannot reverse transactions",
+      "initial_trade_state": "completed",
+      "trade_amount": "100",
+      "payee_credit_limit": "200",
+      "payee_extra_debit": "0",
+      "steps": [
+        {
+          "actor": "BREAK_GLASS_ADMIN",
+          "target": "original",
+          "amount": "50",
+          "reason": "break glass cannot move value",
+          "expected": "forbidden",
+          "expected_original_status": "completed",
+          "expected_reversed_total": "0"
+        }
+      ]
+    },
+    {
+      "id": "reverse-refuses-led5-breach",
+      "description": "LED-5: reversal debiting original payee past their effective credit limit fails with insufficient-available-credit",
+      "initial_trade_state": "completed",
+      "trade_amount": "100",
+      "payee_credit_limit": "0",
+      "payee_extra_debit": "60",
+      "steps": [
+        {
+          "actor": "ADMIN",
+          "target": "original",
+          "amount": "50",
+          "reason": "would push payee to -10 with limit 0",
+          "expected": "insufficient-available-credit",
+          "expected_original_status": "completed",
+          "expected_reversed_total": "0"
+        }
+      ]
+    }
+  ],
+  "snapshot_witness_tampering": [
+    {
+      "id": "witness-valid-forward-debit",
+      "description": "Valid forward debit with intact immutable posting_credit_checks witness passes CheckLedger with complete coverage",
+      "policy_default_limit": "100",
+      "posted_at_ms": 1765843200000,
+      "debit_amount": "60",
+      "tamper_kind": "none",
+      "witness": {
+        "target_leg": "debit",
+        "checked_at_ms": 1765843200000,
+        "policy_version": 1,
+        "balance_before": "0",
+        "is_system": false,
+        "limit_override": null,
+        "limit_override_until_ms": null,
+        "effective_limit": "100"
+      },
+      "expected_ok": true,
+      "expected_failure_code": null,
+      "expected_go_finding_substring": null,
+      "expected_coverage": {
+        "status": "complete",
+        "checked_debits": 1,
+        "unverifiable_debits": 0
+      }
+    },
+    {
+      "id": "witness-missing-forward-debit",
+      "description": "Forward debit entry missing its posting_credit_checks row fails verification and marks coverage partial",
+      "policy_default_limit": "100",
+      "posted_at_ms": 1765843200000,
+      "debit_amount": "60",
+      "tamper_kind": "delete_debit_witness",
+      "witness": null,
+      "expected_ok": false,
+      "expected_failure_code": "CREDIT_WITNESS_MISSING",
+      "expected_go_finding_substring": "forward debit has no immutable witness",
+      "expected_coverage": {
+        "status": "partial",
+        "checked_debits": 0,
+        "unverifiable_debits": 1
+      }
+    },
+    {
+      "id": "witness-tampered-balance-before",
+      "description": "Witness balance_before altered from reconstructed 0 to 50 fails with prior-balance mismatch",
+      "policy_default_limit": "100",
+      "posted_at_ms": 1765843200000,
+      "debit_amount": "60",
+      "tamper_kind": "tamper_balance_before",
+      "witness": {
+        "target_leg": "debit",
+        "checked_at_ms": 1765843200000,
+        "policy_version": 1,
+        "balance_before": "50",
+        "is_system": false,
+        "limit_override": null,
+        "limit_override_until_ms": null,
+        "effective_limit": "100"
+      },
+      "expected_ok": false,
+      "expected_failure_code": "CREDIT_WITNESS_BALANCE_BEFORE_MISMATCH",
+      "expected_go_finding_substring": "recorded prior balance 50 does not match entry history 0",
+      "expected_coverage": {
+        "status": "complete",
+        "checked_debits": 1,
+        "unverifiable_debits": 0
+      }
+    },
+    {
+      "id": "witness-tampered-effective-limit",
+      "description": "Witness effective_limit forged to 200 when policy default is 100 with no override",
+      "policy_default_limit": "100",
+      "posted_at_ms": 1765843200000,
+      "debit_amount": "60",
+      "tamper_kind": "tamper_effective_limit",
+      "witness": {
+        "target_leg": "debit",
+        "checked_at_ms": 1765843200000,
+        "policy_version": 1,
+        "balance_before": "0",
+        "is_system": false,
+        "limit_override": null,
+        "limit_override_until_ms": null,
+        "effective_limit": "200"
+      },
+      "expected_ok": false,
+      "expected_failure_code": "CREDIT_WITNESS_EFFECTIVE_LIMIT_MISMATCH",
+      "expected_go_finding_substring": "recorded effective limit does not match",
+      "expected_coverage": {
+        "status": "partial",
+        "checked_debits": 0,
+        "unverifiable_debits": 1
+      }
+    },
+    {
+      "id": "witness-expired-override-ignored-effective-mismatch",
+      "description": "Override expiring at exact checked_at boundary (limit_override_until == checked_at) is ignored; claiming effective_limit=200 instead of default 100 fails",
+      "policy_default_limit": "100",
+      "posted_at_ms": 1765843200000,
+      "debit_amount": "60",
+      "tamper_kind": "expired_override_wrong_effective",
+      "witness": {
+        "target_leg": "debit",
+        "checked_at_ms": 1765843200000,
+        "policy_version": 1,
+        "balance_before": "0",
+        "is_system": false,
+        "limit_override": "200",
+        "limit_override_until_ms": 1765843200000,
+        "effective_limit": "200"
+      },
+      "expected_ok": false,
+      "expected_failure_code": "CREDIT_WITNESS_EFFECTIVE_LIMIT_MISMATCH",
+      "expected_go_finding_substring": "recorded effective limit does not match",
+      "expected_coverage": {
+        "status": "partial",
+        "checked_debits": 0,
+        "unverifiable_debits": 1
+      }
+    },
+    {
+      "id": "witness-expired-override-ignored-over-limit-debit",
+      "description": "Override expiring at checked_at boundary yields effective_limit=100, so debit of 120 fails historical LED-5 limit check",
+      "policy_default_limit": "100",
+      "posted_at_ms": 1765843200000,
+      "debit_amount": "120",
+      "tamper_kind": "expired_override_over_limit_debit",
+      "witness": {
+        "target_leg": "debit",
+        "checked_at_ms": 1765843200000,
+        "policy_version": 1,
+        "balance_before": "0",
+        "is_system": false,
+        "limit_override": "200",
+        "limit_override_until_ms": 1765843200000,
+        "effective_limit": "100"
+      },
+      "expected_ok": false,
+      "expected_failure_code": "CREDIT_LIMIT_EXCEEDED",
+      "expected_go_finding_substring": "below its then-effective limit 100",
+      "expected_coverage": {
+        "status": "complete",
+        "checked_debits": 1,
+        "unverifiable_debits": 0
+      }
+    },
+    {
+      "id": "witness-mismatched-checked-at",
+      "description": "Witness checked_at shifted +1ms from entry posted_at fails binding check",
+      "policy_default_limit": "100",
+      "posted_at_ms": 1765843200000,
+      "debit_amount": "60",
+      "tamper_kind": "tamper_checked_at",
+      "witness": {
+        "target_leg": "debit",
+        "checked_at_ms": 1765843200001,
+        "policy_version": 1,
+        "balance_before": "0",
+        "is_system": false,
+        "limit_override": null,
+        "limit_override_until_ms": null,
+        "effective_limit": "100"
+      },
+      "expected_ok": false,
+      "expected_failure_code": "CREDIT_WITNESS_INVALID",
+      "expected_go_finding_substring": "witness does not match",
+      "expected_coverage": {
+        "status": "partial",
+        "checked_debits": 0,
+        "unverifiable_debits": 1
+      }
+    },
+    {
+      "id": "witness-mismatched-is-system",
+      "description": "Witness falsely marking a member account debit as is_system=true fails binding check",
+      "policy_default_limit": "100",
+      "posted_at_ms": 1765843200000,
+      "debit_amount": "60",
+      "tamper_kind": "tamper_is_system",
+      "witness": {
+        "target_leg": "debit",
+        "checked_at_ms": 1765843200000,
+        "policy_version": 1,
+        "balance_before": "0",
+        "is_system": true,
+        "limit_override": null,
+        "limit_override_until_ms": null,
+        "effective_limit": "100"
+      },
+      "expected_ok": false,
+      "expected_failure_code": "CREDIT_WITNESS_INVALID",
+      "expected_go_finding_substring": "witness does not match",
+      "expected_coverage": {
+        "status": "partial",
+        "checked_debits": 0,
+        "unverifiable_debits": 1
+      }
+    },
+    {
+      "id": "witness-missing-policy-version",
+      "description": "Witness referencing nonexistent policy_version=99 fails with missing policy version",
+      "policy_default_limit": "100",
+      "posted_at_ms": 1765843200000,
+      "debit_amount": "60",
+      "tamper_kind": "tamper_missing_policy_version",
+      "witness": {
+        "target_leg": "debit",
+        "checked_at_ms": 1765843200000,
+        "policy_version": 99,
+        "balance_before": "0",
+        "is_system": false,
+        "limit_override": null,
+        "limit_override_until_ms": null,
+        "effective_limit": "100"
+      },
+      "expected_ok": false,
+      "expected_failure_code": "CREDIT_WITNESS_POLICY_MISSING",
+      "expected_go_finding_substring": "witness policy version is missing",
+      "expected_coverage": {
+        "status": "partial",
+        "checked_debits": 0,
+        "unverifiable_debits": 1
+      }
+    },
+    {
+      "id": "witness-attached-to-credit-entry",
+      "description": "Spurious posting_credit_checks witness attached to a positive credit entry fails verification",
+      "policy_default_limit": "100",
+      "posted_at_ms": 1765843200000,
+      "debit_amount": "60",
+      "tamper_kind": "attach_witness_to_credit",
+      "witness": {
+        "target_leg": "credit",
+        "checked_at_ms": 1765843200000,
+        "policy_version": 1,
+        "balance_before": "0",
+        "is_system": false,
+        "limit_override": null,
+        "limit_override_until_ms": null,
+        "effective_limit": "100"
+      },
+      "expected_ok": false,
+      "expected_failure_code": "CREDIT_WITNESS_NON_DEBIT_ATTACHMENT",
+      "expected_go_finding_substring": "credit evidence is attached to a non-debit entry",
+      "expected_coverage": {
+        "status": "complete",
+        "checked_debits": 1,
+        "unverifiable_debits": 0
+      }
+    },
+    {
+      "id": "witness-override-exceeds-2-pow-50",
+      "description": "Witness with limit_override = 2^50 + 1 (1125899906842625) exceeds MaxPolicyAmount and fails closed",
+      "policy_default_limit": "100",
+      "posted_at_ms": 1765843200000,
+      "debit_amount": "60",
+      "tamper_kind": "tamper_override_exceeds_max_policy",
+      "witness": {
+        "target_leg": "debit",
+        "checked_at_ms": 1765843200000,
+        "policy_version": 1,
+        "balance_before": "0",
+        "is_system": false,
+        "limit_override": "1125899906842625",
+        "limit_override_until_ms": null,
+        "effective_limit": "1125899906842625"
+      },
+      "expected_ok": false,
+      "expected_failure_code": "CREDIT_WITNESS_INVALID",
+      "expected_go_finding_substring": "credit witness has missing or invalid decision inputs",
+      "expected_coverage": {
+        "status": "partial",
+        "checked_debits": 0,
+        "unverifiable_debits": 1
+      }
+    }
+  ]
+}

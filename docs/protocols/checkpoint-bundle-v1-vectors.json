@@ -1,0 +1,1895 @@
+{
+  "protocol": "CPS-013",
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "baseline": "376b22732da713570beb39fd866b2621a9b4dfec",
+  "schema_version": "circula.checkpoint.bundle.v1",
+  "domain_prefix": "circula.checkpoint.bundle.v1\n",
+  "domain_prefix_hex": "63697263756c612e636865636b706f696e742e62756e646c652e76310a",
+  "signers": [
+    {
+      "signer_id": "witness-01",
+      "trusted": true,
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "public_hex": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+    },
+    {
+      "signer_id": "witness-02",
+      "trusted": true,
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "public_hex": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+    },
+    {
+      "signer_id": "witness-03",
+      "trusted": true,
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "public_hex": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1"
+    },
+    {
+      "signer_id": "rogue-witness",
+      "trusted": false,
+      "seed_hex": "9999999999999999999999999999999999999999999999999999999999999999",
+      "public_hex": "332ebe8d27cb7323b3a401c1c13b5dd64bccc0e10ecda1c2b5d11a03779a85e5"
+    }
+  ],
+  "preimage_vectors": [
+    {
+      "id": "bundle-preimage-genesis-multi-scope",
+      "description": "Genesis multi-scope checkpoint bundle (checkpoint_seq=1, prev_bundle_hash=\"\", platform + 2 networks)",
+      "payload": {
+        "protocol_version": "1.0.0",
+        "db_id": "0123456789abcdef",
+        "checkpoint_seq": 1,
+        "prev_bundle_hash": "",
+        "backup_seq": 1,
+        "created_at_ms": 1765843200000,
+        "scopes": [
+          {
+            "scope_id": "",
+            "audit_seq": 2,
+            "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+            "ledger_seq": 0,
+            "state_commitment_hash": ""
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000010",
+            "audit_seq": 10,
+            "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+            "ledger_seq": 5,
+            "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000020",
+            "audit_seq": 8,
+            "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+            "ledger_seq": 4,
+            "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+          }
+        ]
+      },
+      "canonical_preimage_hex": "63697263756c612e636865636b706f696e742e62756e646c652e76310a0000000000000005312e302e300000000000000010303132333435363738396162636465660000000000000001000000000000000000000000000000010000019b2474e80000000000000000030000000000000000000000000000000200000000000000403038396137366162666530376135613937646332666539636164376161306438623564343039383137633130313165626436346130616532336564373732653100000000000000000000000000000000000000000000002430313935303030302d303030302d373030302d383030302d303030303030303030303130000000000000000a0000000000000040666332383637643361303061346538636434336233363531633834393364363536303466343732393166333838396663346537626130333133343562386132650000000000000005000000000000004036636233306264343631646431653964313463336139643233363834343935343733646431326331303136363630643334316565636164306163373265623562000000000000002430313935303030302d303030302d373030302d383030302d30303030303030303030323000000000000000080000000000000040313962313563313333306137633635393362663266323264636331646632313737313637353564613031363864316533663863346636663438303565343731370000000000000004000000000000004032383363386130336232613734316261396630306638626636623630616333323330343539653164393135333434616532333561393963643033646661643735",
+      "bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e"
+    },
+    {
+      "id": "bundle-preimage-chained-seq2",
+      "description": "Chained multi-scope checkpoint bundle (checkpoint_seq=2, prev_bundle_hash=ComputeBundleHash(genesis), platform + 3 networks)",
+      "payload": {
+        "protocol_version": "1.0.0",
+        "db_id": "0123456789abcdef",
+        "checkpoint_seq": 2,
+        "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+        "backup_seq": 2,
+        "created_at_ms": 1765886400000,
+        "scopes": [
+          {
+            "scope_id": "",
+            "audit_seq": 3,
+            "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+            "ledger_seq": 0,
+            "state_commitment_hash": ""
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000010",
+            "audit_seq": 12,
+            "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+            "ledger_seq": 7,
+            "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000020",
+            "audit_seq": 9,
+            "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+            "ledger_seq": 5,
+            "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000030",
+            "audit_seq": 1,
+            "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+            "ledger_seq": 0,
+            "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+          }
+        ]
+      },
+      "canonical_preimage_hex": "63697263756c612e636865636b706f696e742e62756e646c652e76310a0000000000000005312e302e30000000000000001030313233343536373839616263646566000000000000000200000000000000403561383035316137346563393635333566393465323634663938353464356433353762303932626463303332373764386334323933396364356461396264376500000000000000020000019b2708160000000000000000040000000000000000000000000000000300000000000000403665323364353661396132636261363336633165396563373939643632646632623462303665616234633866353038383539333435633235343631346266363300000000000000000000000000000000000000000000002430313935303030302d303030302d373030302d383030302d303030303030303030303130000000000000000c0000000000000040656231396566373038623234636238626135393833383637643962633234363834313934666164366466613165656530633466333564663562613437656330310000000000000007000000000000004065356132613836653162613035393663663361373739373865353738353139626364306430343730313531633732643037633537333163316137343837393535000000000000002430313935303030302d303030302d373030302d383030302d30303030303030303030323000000000000000090000000000000040646361333430613066333839313730373631616138656666313665326535666562633766396334396138653237633332323261653031353034663466346630340000000000000005000000000000004035343863373163343461663961643236643035663034336633366664616434376238373336643835306262333239313335313538303764373633393732333866000000000000002430313935303030302d303030302d373030302d383030302d30303030303030303030333000000000000000010000000000000040643461393738636236646362393633643464316233376162333832333831373633653037613966343538346134376463356664623632373332613438386162630000000000000000000000000000004033313739343164313863306238653162333036396134363335343164666130646366386564326438313936386266646232386433383038383138356333376366",
+      "bundle_hash": "27f94dc4afe33ebed2d4c92279c66085128c613cf27a99662ea4f02e385b9c3f"
+    },
+    {
+      "id": "bundle-preimage-empty-audit-scope",
+      "description": "Genesis bundle with empty audit scope (audit_seq=0, audit_hash=\"\", state_commitment_hash=\"\")",
+      "payload": {
+        "protocol_version": "1.0.0",
+        "db_id": "0123456789abcdef",
+        "checkpoint_seq": 1,
+        "prev_bundle_hash": "",
+        "backup_seq": 0,
+        "created_at_ms": 1765843200000,
+        "scopes": [
+          {
+            "scope_id": "",
+            "audit_seq": 0,
+            "audit_hash": "",
+            "ledger_seq": 0,
+            "state_commitment_hash": ""
+          }
+        ]
+      },
+      "canonical_preimage_hex": "63697263756c612e636865636b706f696e742e62756e646c652e76310a0000000000000005312e302e300000000000000010303132333435363738396162636465660000000000000001000000000000000000000000000000000000019b2474e800000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "bundle_hash": "69723dc77d481c0d74600ceeafaffdfaf542f27937c1b0d579029e53f7f060f2"
+    }
+  ],
+  "payload_validation_vectors": [
+    {
+      "id": "payload-valid-multi-scope",
+      "description": "Valid ascending unique multi-scope genesis payload",
+      "payload": {
+        "protocol_version": "1.0.0",
+        "db_id": "0123456789abcdef",
+        "checkpoint_seq": 1,
+        "prev_bundle_hash": "",
+        "backup_seq": 1,
+        "created_at_ms": 1765843200000,
+        "scopes": [
+          {
+            "scope_id": "",
+            "audit_seq": 2,
+            "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+            "ledger_seq": 0,
+            "state_commitment_hash": ""
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000010",
+            "audit_seq": 10,
+            "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+            "ledger_seq": 5,
+            "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000020",
+            "audit_seq": 8,
+            "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+            "ledger_seq": 4,
+            "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+          }
+        ]
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "payload-reject-unsorted-scopes",
+      "description": "Scopes out of ascending UTF-8 byte order rejected",
+      "payload": {
+        "protocol_version": "1.0.0",
+        "db_id": "0123456789abcdef",
+        "checkpoint_seq": 1,
+        "prev_bundle_hash": "",
+        "backup_seq": 1,
+        "created_at_ms": 1765843200000,
+        "scopes": [
+          {
+            "scope_id": "",
+            "audit_seq": 2,
+            "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+            "ledger_seq": 0,
+            "state_commitment_hash": ""
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000020",
+            "audit_seq": 8,
+            "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+            "ledger_seq": 4,
+            "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000010",
+            "audit_seq": 10,
+            "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+            "ledger_seq": 5,
+            "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "UnsortedOrDuplicateScope"
+    },
+    {
+      "id": "payload-reject-duplicate-scope",
+      "description": "Duplicate scope_id rejected",
+      "payload": {
+        "protocol_version": "1.0.0",
+        "db_id": "0123456789abcdef",
+        "checkpoint_seq": 1,
+        "prev_bundle_hash": "",
+        "backup_seq": 1,
+        "created_at_ms": 1765843200000,
+        "scopes": [
+          {
+            "scope_id": "",
+            "audit_seq": 2,
+            "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+            "ledger_seq": 0,
+            "state_commitment_hash": ""
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000010",
+            "audit_seq": 10,
+            "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+            "ledger_seq": 5,
+            "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000010",
+            "audit_seq": 8,
+            "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+            "ledger_seq": 4,
+            "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "UnsortedOrDuplicateScope"
+    },
+    {
+      "id": "payload-reject-negative-sequence",
+      "description": "Negative audit_seq in scope entry rejected",
+      "payload": {
+        "protocol_version": "1.0.0",
+        "db_id": "0123456789abcdef",
+        "checkpoint_seq": 1,
+        "prev_bundle_hash": "",
+        "backup_seq": 1,
+        "created_at_ms": 1765843200000,
+        "scopes": [
+          {
+            "scope_id": "",
+            "audit_seq": 2,
+            "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+            "ledger_seq": 0,
+            "state_commitment_hash": ""
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000010",
+            "audit_seq": -1,
+            "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+            "ledger_seq": 5,
+            "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000020",
+            "audit_seq": 8,
+            "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+            "ledger_seq": 4,
+            "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "NegativeSequence"
+    },
+    {
+      "id": "payload-reject-invalid-audit-hash-state",
+      "description": "Non-zero audit_seq with empty audit_hash rejected",
+      "payload": {
+        "protocol_version": "1.0.0",
+        "db_id": "0123456789abcdef",
+        "checkpoint_seq": 1,
+        "prev_bundle_hash": "",
+        "backup_seq": 1,
+        "created_at_ms": 1765843200000,
+        "scopes": [
+          {
+            "scope_id": "",
+            "audit_seq": 2,
+            "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+            "ledger_seq": 0,
+            "state_commitment_hash": ""
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000010",
+            "audit_seq": 10,
+            "audit_hash": "",
+            "ledger_seq": 5,
+            "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000020",
+            "audit_seq": 8,
+            "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+            "ledger_seq": 4,
+            "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "InvalidAuditHashState"
+    },
+    {
+      "id": "payload-reject-missing-prev-bundle-hash",
+      "description": "checkpoint_seq=2 with empty prev_bundle_hash rejected",
+      "payload": {
+        "protocol_version": "1.0.0",
+        "db_id": "0123456789abcdef",
+        "checkpoint_seq": 2,
+        "prev_bundle_hash": "",
+        "backup_seq": 2,
+        "created_at_ms": 1765886400000,
+        "scopes": [
+          {
+            "scope_id": "",
+            "audit_seq": 3,
+            "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+            "ledger_seq": 0,
+            "state_commitment_hash": ""
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000010",
+            "audit_seq": 12,
+            "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+            "ledger_seq": 7,
+            "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000020",
+            "audit_seq": 9,
+            "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+            "ledger_seq": 5,
+            "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+          },
+          {
+            "scope_id": "01950000-0000-7000-8000-000000000030",
+            "audit_seq": 1,
+            "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+            "ledger_seq": 0,
+            "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "InvalidPrevBundleHash"
+    }
+  ],
+  "single_signer_vectors": [
+    {
+      "id": "bundle-single-valid-witness01",
+      "description": "Valid Ed25519 signature over circula.checkpoint.bundle.v1\\n by witness-01",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "bundle": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "730e876dfe06ff8b19bc9d53a129a1d76ec7d9bac9ae41ba0245927a40a58b75e9f7a6f2b2c30c2c9011160b2b798a55a348ae1a40a3c6b9617b1d0b3dee760d"
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "bundle-single-reject-tampered-scope",
+      "description": "Mutating one tenant scope audit_seq after signing fails InvalidSignature",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "bundle": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 13,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "730e876dfe06ff8b19bc9d53a129a1d76ec7d9bac9ae41ba0245927a40a58b75e9f7a6f2b2c30c2c9011160b2b798a55a348ae1a40a3c6b9617b1d0b3dee760d"
+      },
+      "expected_valid": false,
+      "expected_error": "InvalidSignature"
+    },
+    {
+      "id": "bundle-single-reject-unknown-signer",
+      "description": "Bundle signed by untrusted rogue-witness fails UnknownSigner",
+      "trusted_signers": [
+        "witness-01",
+        "witness-02"
+      ],
+      "bundle": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "rogue-witness",
+        "signature_hex": "df30527f726c0a71289207781e86dd2b7831b81b4d89d5349354a626b0c214fd845484618f7340d19a59fe6e9043f6090e6419b1a52c44bb0743101a1f829c0c"
+      },
+      "expected_valid": false,
+      "expected_error": "UnknownSigner"
+    },
+    {
+      "id": "bundle-single-reject-signer-id-mismatch",
+      "description": "Valid signature by witness-02 fails SignerIdMismatch when only witness-01 is pinned",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "bundle": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-02",
+        "signature_hex": "ed7bd17c89c474fb927a068e3403e5f9680c8708aaf5f46118569cfa50eecc7308d66448adf5edf5bcd8765f3906a8d6389c4071e4f0c319bd43fbf2a31c7500"
+      },
+      "expected_valid": false,
+      "expected_error": "SignerIdMismatch"
+    },
+    {
+      "id": "bundle-single-reject-cross-domain-checkpoint-v1-sig",
+      "description": "Ed25519 signature computed over circula.checkpoint.v1\\n domain MUST fail verification under circula.checkpoint.bundle.v1\\n",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "bundle": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "ec287c80770254657e4b4fdda74bce68be120630d4400c44b38c3f11077435a57a69a44bd3a220f6c61330acf3ada7801dc675f6082343d391fef06f7591570a"
+      },
+      "expected_valid": false,
+      "expected_error": "InvalidSignature"
+    }
+  ],
+  "quorum_vectors": [
+    {
+      "id": "bundle-quorum-2of3-valid",
+      "description": "Valid 2-of-3 Ed25519 quorum bundle attested by witness-01 and witness-02",
+      "trusted_signers": [
+        "witness-01",
+        "witness-02",
+        "witness-03"
+      ],
+      "threshold": 2,
+      "bundle": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "attestations": [
+          {
+            "signer_id": "witness-01",
+            "signature_hex": "730e876dfe06ff8b19bc9d53a129a1d76ec7d9bac9ae41ba0245927a40a58b75e9f7a6f2b2c30c2c9011160b2b798a55a348ae1a40a3c6b9617b1d0b3dee760d"
+          },
+          {
+            "signer_id": "witness-02",
+            "signature_hex": "ed7bd17c89c474fb927a068e3403e5f9680c8708aaf5f46118569cfa50eecc7308d66448adf5edf5bcd8765f3906a8d6389c4071e4f0c319bd43fbf2a31c7500"
+          }
+        ]
+      },
+      "expected_valid": true,
+      "expected_verified_signers": [
+        "witness-01",
+        "witness-02"
+      ],
+      "expected_error": null
+    },
+    {
+      "id": "bundle-quorum-2of3-insufficient",
+      "description": "Only 1 valid attestation fails 2-of-3 threshold with InsufficientQuorum",
+      "trusted_signers": [
+        "witness-01",
+        "witness-02",
+        "witness-03"
+      ],
+      "threshold": 2,
+      "bundle": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "attestations": [
+          {
+            "signer_id": "witness-01",
+            "signature_hex": "730e876dfe06ff8b19bc9d53a129a1d76ec7d9bac9ae41ba0245927a40a58b75e9f7a6f2b2c30c2c9011160b2b798a55a348ae1a40a3c6b9617b1d0b3dee760d"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "InsufficientQuorum"
+    },
+    {
+      "id": "bundle-quorum-2of3-duplicate-signer",
+      "description": "Duplicate witness-01 attestation fails DuplicateSigner",
+      "trusted_signers": [
+        "witness-01",
+        "witness-02",
+        "witness-03"
+      ],
+      "threshold": 2,
+      "bundle": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "attestations": [
+          {
+            "signer_id": "witness-01",
+            "signature_hex": "730e876dfe06ff8b19bc9d53a129a1d76ec7d9bac9ae41ba0245927a40a58b75e9f7a6f2b2c30c2c9011160b2b798a55a348ae1a40a3c6b9617b1d0b3dee760d"
+          },
+          {
+            "signer_id": "witness-01",
+            "signature_hex": "730e876dfe06ff8b19bc9d53a129a1d76ec7d9bac9ae41ba0245927a40a58b75e9f7a6f2b2c30c2c9011160b2b798a55a348ae1a40a3c6b9617b1d0b3dee760d"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "DuplicateSigner"
+    },
+    {
+      "id": "bundle-quorum-2of3-one-forged-attestation",
+      "description": "Two valid attestations plus one forged third attestation MUST fail InvalidSignature (no silent skipping)",
+      "trusted_signers": [
+        "witness-01",
+        "witness-02",
+        "witness-03"
+      ],
+      "threshold": 2,
+      "bundle": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "attestations": [
+          {
+            "signer_id": "witness-01",
+            "signature_hex": "730e876dfe06ff8b19bc9d53a129a1d76ec7d9bac9ae41ba0245927a40a58b75e9f7a6f2b2c30c2c9011160b2b798a55a348ae1a40a3c6b9617b1d0b3dee760d"
+          },
+          {
+            "signer_id": "witness-02",
+            "signature_hex": "ed7bd17c89c474fb927a068e3403e5f9680c8708aaf5f46118569cfa50eecc7308d66448adf5edf5bcd8765f3906a8d6389c4071e4f0c319bd43fbf2a31c7500"
+          },
+          {
+            "signer_id": "witness-03",
+            "signature_hex": "cb4e9d594a867460238dc4d14ed9112711325ca72ca2b8328b1573a7e8aed67c613d99ac72487aad7737770d19c65e839d6e514a84adb2631e90776c386c970d"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "InvalidSignature"
+    }
+  ],
+  "progression_vectors": [
+    {
+      "id": "bundle-prog-valid-multi-scope-advance",
+      "description": "Valid chained progression advancing all scopes and onboarding a new tenant scope",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "730e876dfe06ff8b19bc9d53a129a1d76ec7d9bac9ae41ba0245927a40a58b75e9f7a6f2b2c30c2c9011160b2b798a55a348ae1a40a3c6b9617b1d0b3dee760d"
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "bundle-prog-valid-idempotent-scope-hold",
+      "description": "Valid chained progression where net1 advances while platform and net2 remain at identical state",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "7080bd1886bbbcc0bee040f1e4451931a865dd0ce5c1fdcb3018e337519d9b23c0803abf74ae627397bf6e5658a06d7ae6bdafc0957249bd4a503f54167df909"
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "bundle-prog-reject-tenant-deletion",
+      "description": "Omitting previously witnessed tenant net2 in successor bundle fails TenantScopeDeleted",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "ff6c9eeb099cbe8fb6f390236949b6c9ae6612d60099c0d6fe6557f12f19ff217b66b0b61f7ec47e66cec3aff03991ef850b74ad8ebdd1eec46c776239317702"
+      },
+      "expected_valid": false,
+      "expected_error": "TenantScopeDeleted"
+    },
+    {
+      "id": "bundle-prog-reject-single-tenant-audit-rollback",
+      "description": "Rolling back net2 audit_seq (8 -\u003e 7) while net1 advances fails AuditSeqRollback",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 7,
+              "audit_hash": "4c5b865811ecdcfadeb9614100e04a66e46b7226135f9e04dbf1904ed8b1a8f1",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "bc7451c7f0ab9befc3e3a283e20df5e030f009a1cc66801a8190ab33baa97421869219b8d6ead3f0f589207eb4d049bb143938fac55b06d78178f7d49c78a801"
+      },
+      "expected_valid": false,
+      "expected_error": "AuditSeqRollback"
+    },
+    {
+      "id": "bundle-prog-reject-single-tenant-ledger-rollback",
+      "description": "Rolling back net2 ledger_seq (4 -\u003e 3) fails LedgerSeqRollback",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 3,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "b477c1a778dae1a866a13c6f7fc6e25d0e8b8872b01f547d698571822361f88c57f2870289a89712b5b44945c5bb50657c3aaf6faad5e88a760e3e377ad11000"
+      },
+      "expected_valid": false,
+      "expected_error": "LedgerSeqRollback"
+    },
+    {
+      "id": "bundle-prog-reject-backup-seq-rollback",
+      "description": "Rolling back bundle backup_seq (1 -\u003e 0) fails BackupSeqRollback",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 0,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "4a4bf0fd6ec6d152c722b01d95d2557e40dd9c331639a171201059a852585f4f7b4a30d0bd2e5342cd3162f4e73a3e50a389e50a372fedeb0acb37d25679f902"
+      },
+      "expected_valid": false,
+      "expected_error": "BackupSeqRollback"
+    },
+    {
+      "id": "bundle-prog-reject-checkpoint-seq-rollback",
+      "description": "Rolling back checkpoint_seq (2 -\u003e 1) fails CheckpointSeqRollback",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "730e876dfe06ff8b19bc9d53a129a1d76ec7d9bac9ae41ba0245927a40a58b75e9f7a6f2b2c30c2c9011160b2b798a55a348ae1a40a3c6b9617b1d0b3dee760d"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "expected_valid": false,
+      "expected_error": "CheckpointSeqRollback"
+    },
+    {
+      "id": "bundle-prog-reject-prev-bundle-hash-break",
+      "description": "Broken prev_bundle_hash link between checkpoint_seq 1 and 2 fails PrevBundleHashMismatch",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "563638d9f66b7351510be95e8ccc71bb6d2683d24fc1521df9fd5dcfc4b85171",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "745de699e5caf027499bee4a08801c52c022633123857dfc0aabee764da7bd640e0777d23de6ade5b25767658eafe3466b8024104aa577e032d86d85960eab09"
+      },
+      "expected_valid": false,
+      "expected_error": "PrevBundleHashMismatch"
+    },
+    {
+      "id": "bundle-prog-reject-scope-audit-hash-equivocation",
+      "description": "Conflicting audit_hash for net2 at unchanged audit_seq=8 fails AuditHashEquivocation",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "f9193b2b5faf8f267926f21368d4cb88133b20d83d13c3f1373977f280c38da0",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "40a99b54ce58360c75443006794a32c612f53f83ec1d0bb1788b02c18c6166c11d7e801b5de66d6c66edee85cdb5650057df9f01f3e631e7d2ecac87863f180e"
+      },
+      "expected_valid": false,
+      "expected_error": "AuditHashEquivocation"
+    },
+    {
+      "id": "bundle-prog-reject-scope-commitment-equivocation",
+      "description": "Conflicting state_commitment_hash for net2 at unchanged (audit_seq, ledger_seq) fails CommitmentEquivocation",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "f7365bd151a01abe5d709661c6970a2f9ea6d85b8c1d08a2ec2578d49f305c59"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "7791b530be5dc197ec2b2586d3dece8d427edd86e96289a71ab5bb949106f47dcef48894a784eb8dcab5241f0f9e288024b141e464a617ab85bdfdb912ee0e05"
+      },
+      "expected_valid": false,
+      "expected_error": "CommitmentEquivocation"
+    },
+    {
+      "id": "bundle-prog-reject-db-id-mismatch",
+      "description": "Different db_id across consecutive bundles fails DBIDMismatch",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "fedcba9876543210",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "5e8a9245b837a23382bf88131ef362c3c0edf62ababc924fc95139638944910099c546a6a8f7211f850453d7ea00e444c4d62c2ccc33ce56fbfcb8ca114d7a08"
+      },
+      "expected_valid": false,
+      "expected_error": "DBIDMismatch"
+    },
+    {
+      "id": "bundle-prog-reject-unsorted-scopes",
+      "description": "Candidate bundle with unsorted scopes fails UnsortedOrDuplicateScope",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 1,
+          "prev_bundle_hash": "",
+          "backup_seq": 1,
+          "created_at_ms": 1765843200000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 2,
+              "audit_hash": "089a76abfe07a5a97dc2fe9cad7aa0d8b5d409817c1011ebd64a0ae23ed772e1",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 10,
+              "audit_hash": "fc2867d3a00a4e8cd43b3651c8493d65604f47291f3889fc4e7ba031345b8a2e",
+              "ledger_seq": 5,
+              "state_commitment_hash": "6cb30bd461dd1e9d14c3a9d23684495473dd12c1016660d341eecad0ac72eb5b"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 8,
+              "audit_hash": "19b15c1330a7c6593bf2f22dcc1df217716755da0168d1e3f8c4f6f4805e4717",
+              "ledger_seq": 4,
+              "state_commitment_hash": "283c8a03b2a741ba9f00f8bf6b60ac3230459e1d915344ae235a99cd03dfad75"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "0aba7605a669c63ffdf7a85ccf3e00187749e98e440f4596b9cd6e22fb6887d4780d7b2444bdc78e6fe2ae00149842b24f7dac948037f0ba395c3cd0edbfe904"
+      },
+      "candidate": {
+        "payload": {
+          "protocol_version": "1.0.0",
+          "db_id": "0123456789abcdef",
+          "checkpoint_seq": 2,
+          "prev_bundle_hash": "5a8051a74ec96535f94e264f9854d5d357b092bdc03277d8c42939cd5da9bd7e",
+          "backup_seq": 2,
+          "created_at_ms": 1765886400000,
+          "scopes": [
+            {
+              "scope_id": "",
+              "audit_seq": 3,
+              "audit_hash": "6e23d56a9a2cba636c1e9ec799d62df2b4b06eab4c8f508859345c254614bf63",
+              "ledger_seq": 0,
+              "state_commitment_hash": ""
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000020",
+              "audit_seq": 9,
+              "audit_hash": "dca340a0f389170761aa8eff16e2e5febc7f9c49a8e27c3222ae01504f4f4f04",
+              "ledger_seq": 5,
+              "state_commitment_hash": "548c71c44af9ad26d05f043f36fdad47b8736d850bb32913515807d76397238f"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000010",
+              "audit_seq": 12,
+              "audit_hash": "eb19ef708b24cb8ba5983867d9bc24684194fad6dfa1eee0c4f35df5ba47ec01",
+              "ledger_seq": 7,
+              "state_commitment_hash": "e5a2a86e1ba0596cf3a77978e578519bcd0d0470151c72d07c5731c1a7487955"
+            },
+            {
+              "scope_id": "01950000-0000-7000-8000-000000000030",
+              "audit_seq": 1,
+              "audit_hash": "d4a978cb6dcb963d4d1b37ab382381763e07a9f4584a47dc5fdb62732a488abc",
+              "ledger_seq": 0,
+              "state_commitment_hash": "317941d18c0b8e1b3069a463541dfa0dcf8ed2d81968bfdb28d38088185c37cf"
+            }
+          ]
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "bea5a69a89076cba1b6db84aa23bf473ca9ab710eba2dddae507ad90891d38b798d688f42f560c438221910e18ec3f94f510b865875f57e7c1e3147f5f62150c"
+      },
+      "expected_valid": false,
+      "expected_error": "UnsortedOrDuplicateScope"
+    }
+  ],
+  "open_owner_decisions": [
+    {
+      "id": "D3",
+      "status": "owner-decision-pending",
+      "summary": "Normative promotion of circula.checkpoint.v1 and circula.checkpoint.bundle.v1 and Go cmd/circula integration remain pending owner sign-off"
+    },
+    {
+      "id": "D8",
+      "status": "owner-decision-pending",
+      "summary": "Owner sign-off classifying CPS-013 §6.5 multi-scope bundles as approved remains pending"
+    }
+  ]
+}

@@ -1,0 +1,3592 @@
+{
+  "protocol": "CPS-011/012/013",
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "baseline": "376b22732da713570beb39fd866b2621a9b4dfec",
+  "schema_version": "circula.admin.transitions.v1",
+  "governance_domains": [
+    "dual_control",
+    "break_glass",
+    "dispute_independence",
+    "policy_continuity"
+  ],
+  "vectors": [
+    {
+      "id": "admin-valid-complete-governance",
+      "domain": "all",
+      "description": "Complete valid governance history across policy continuity, dual control (including exact 24h boundary), 2-operator break-glass <=4h, and independent dispute at exact 72h post-recovery boundary",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": true,
+      "expected_guarantee_level": "self_consistent_only",
+      "expected_failure_codes": []
+    },
+    {
+      "id": "admin-valid-single-admin-under-threshold",
+      "domain": "dual_control",
+      "description": "Single active admin performing repeated <=threshold adjustments and adjustment reversal (rolling cap and reversal gate inactive when active_admin_count < 2)",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 1,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [],
+        "adjustments": [
+          {
+            "tx_id": "adj-s1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-s2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765976400000
+          },
+          {
+            "tx_id": "rev-s1",
+            "kind": "reversal",
+            "original_kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 1500,
+            "posted_at_unix_ms": 1765980000000
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": true,
+      "expected_guarantee_level": "self_consistent_only",
+      "expected_failure_codes": []
+    },
+    {
+      "id": "dual-control-reject-above-threshold-direct",
+      "domain": "dual_control",
+      "description": "Direct adjustment above dual_control_threshold without pending_adjustment_id fails E_ADMIN_DUAL_CONTROL_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DUAL_CONTROL_VIOLATION"
+      ]
+    },
+    {
+      "id": "dual-control-reject-rolling-24h-cap",
+      "domain": "dual_control",
+      "description": "Two direct adjustments of 600 within 24h-1ms exceed threshold 1000 and fail E_ADMIN_DUAL_CONTROL_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059199999
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DUAL_CONTROL_VIOLATION"
+      ]
+    },
+    {
+      "id": "dual-control-reject-reversal-rolling-cap",
+      "domain": "dual_control",
+      "description": "Direct adjustment 600 plus adjustment reversal 500 within 1h exceed 24h rolling cap 1000",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          },
+          {
+            "tx_id": "rev-adj-1",
+            "kind": "reversal",
+            "original_kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 500,
+            "posted_at_unix_ms": 1765976400000
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DUAL_CONTROL_VIOLATION"
+      ]
+    },
+    {
+      "id": "dual-control-reject-self-approval",
+      "domain": "dual_control",
+      "description": "Pending adjustment approved by proposer (self-approval) fails E_ADMIN_DUAL_CONTROL_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-1",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DUAL_CONTROL_VIOLATION"
+      ]
+    },
+    {
+      "id": "dual-control-reject-insufficient-24h-tenure",
+      "domain": "dual_control",
+      "description": "Approver granted admin only 23h before approval fails mandatory 24h tenure check (SEC-011)",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-3",
+            "granted_at_unix_ms": 1765893600000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-3",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DUAL_CONTROL_VIOLATION"
+      ]
+    },
+    {
+      "id": "dual-control-reject-pending-not-approved",
+      "domain": "dual_control",
+      "description": "Adjustment referencing unapproved pending_adjustment record fails E_ADMIN_DUAL_CONTROL_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "pending",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DUAL_CONTROL_VIOLATION"
+      ]
+    },
+    {
+      "id": "dual-control-reject-approver-break-glass",
+      "domain": "dual_control",
+      "description": "Approver acting under break-glass authority fails E_ADMIN_DUAL_CONTROL_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000,
+            "approver_break_glass": true
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DUAL_CONTROL_VIOLATION"
+      ]
+    },
+    {
+      "id": "break-glass-reject-missing-second-operator",
+      "domain": "break_glass",
+      "description": "Break-glass session with blank second_operator fails E_ADMIN_BREAK_GLASS_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "   ",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_BREAK_GLASS_VIOLATION"
+      ]
+    },
+    {
+      "id": "break-glass-reject-duplicate-second-operator",
+      "domain": "break_glass",
+      "description": "Break-glass session where second_operator matches primary operator case-insensitively fails E_ADMIN_BREAK_GLASS_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "OP-ALICE@EXAMPLE.TEST",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_BREAK_GLASS_VIOLATION"
+      ]
+    },
+    {
+      "id": "break-glass-reject-duration-over-4h",
+      "domain": "break_glass",
+      "description": "Break-glass session exceeding 4h hard TTL by 1ms fails E_ADMIN_BREAK_GLASS_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766160000001,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_BREAK_GLASS_VIOLATION"
+      ]
+    },
+    {
+      "id": "break-glass-reject-forbidden-value-moving-action",
+      "domain": "break_glass",
+      "description": "Break-glass actor emitting forbidden adjustment.posted audit action fails E_ADMIN_BREAK_GLASS_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "adjustment.posted",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_BREAK_GLASS_VIOLATION"
+      ]
+    },
+    {
+      "id": "break-glass-reject-forbidden-erasure-action",
+      "domain": "break_glass",
+      "description": "Break-glass actor emitting forbidden member.erased audit action fails E_ADMIN_BREAK_GLASS_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.erased",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_BREAK_GLASS_VIOLATION"
+      ]
+    },
+    {
+      "id": "break-glass-reject-direct-adjustment-via-bg",
+      "domain": "break_glass",
+      "description": "Adjustment marked via_break_glass=true fails E_ADMIN_BREAK_GLASS_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000,
+            "via_break_glass": true
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_BREAK_GLASS_VIOLATION"
+      ]
+    },
+    {
+      "id": "dispute-reject-reviewer-is-payer",
+      "domain": "dispute_independence",
+      "description": "Dispute reviewer who was transaction payer/proposer/opener fails E_ADMIN_DISPUTE_CONFLICT",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "mem-a",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DISPUTE_CONFLICT"
+      ]
+    },
+    {
+      "id": "dispute-reject-reviewer-is-acceptor",
+      "domain": "dispute_independence",
+      "description": "Dispute reviewer who was transaction payee/acceptor fails E_ADMIN_DISPUTE_CONFLICT",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "mem-b",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DISPUTE_CONFLICT"
+      ]
+    },
+    {
+      "id": "dispute-reject-reviewer-is-prior-reverser",
+      "domain": "dispute_independence",
+      "description": "Dispute reviewer listed in prior_reverser_ids fails E_ADMIN_DISPUTE_CONFLICT",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000,
+            "prior_reverser_ids": [
+              "rev-1"
+            ]
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DISPUTE_CONFLICT"
+      ]
+    },
+    {
+      "id": "dispute-reject-rereview-by-original-reviewer",
+      "domain": "dispute_independence",
+      "description": "Re-review decided by original_reviewer_id fails E_ADMIN_DISPUTE_CONFLICT",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000,
+            "is_re_review": true,
+            "original_reviewer_id": "rev-1"
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DISPUTE_CONFLICT"
+      ]
+    },
+    {
+      "id": "dispute-reject-within-72h-recovery-cooldown",
+      "domain": "dispute_independence",
+      "description": "Reviewer deciding 1ms inside 72h post-recovery cooldown fails E_ADMIN_DISPUTE_CONFLICT (AUD4-F02)",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800001
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DISPUTE_CONFLICT"
+      ]
+    },
+    {
+      "id": "dispute-reject-resetter-conflict-reviewer-reset-party",
+      "domain": "dispute_independence",
+      "description": "Reviewer who previously reset a transaction party's credentials fails E_ADMIN_DISPUTE_CONFLICT (AUD4-F02)",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ],
+        "credential_resets": [
+          {
+            "target_member_id": "mem-b",
+            "performed_by_member_id": "rev-1",
+            "occurred_at_unix_ms": 1765872000000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DISPUTE_CONFLICT"
+      ]
+    },
+    {
+      "id": "dispute-reject-resetter-conflict-party-reset-reviewer",
+      "domain": "dispute_independence",
+      "description": "Transaction party who previously reset the reviewer's credentials fails E_ADMIN_DISPUTE_CONFLICT (AUD4-F02)",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ],
+        "credential_resets": [
+          {
+            "target_member_id": "rev-1",
+            "performed_by_member_id": "mem-a",
+            "occurred_at_unix_ms": 1765872000000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_DISPUTE_CONFLICT"
+      ]
+    },
+    {
+      "id": "policy-reject-version-gap",
+      "domain": "policy_continuity",
+      "description": "Non-contiguous policy version jump (1 -> 3) fails E_ADMIN_POLICY_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 3,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_POLICY_VIOLATION"
+      ]
+    },
+    {
+      "id": "policy-reject-timestamp-regression",
+      "domain": "policy_continuity",
+      "description": "Policy v2 effective_at_unix_ms preceding v1 fails E_ADMIN_POLICY_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765799999999,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_POLICY_VIOLATION"
+      ]
+    },
+    {
+      "id": "policy-reject-decimals-mutation",
+      "domain": "policy_continuity",
+      "description": "Changing immutable decimals from 2 to 3 in policy v2 fails E_ADMIN_POLICY_VIOLATION (DOM-031)",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 3,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_POLICY_VIOLATION"
+      ]
+    },
+    {
+      "id": "policy-reject-out-of-range-limits",
+      "domain": "policy_continuity",
+      "description": "Policy default_credit_limit > 2^50 and proposal_expiry_days > 365 fail E_ADMIN_POLICY_VIOLATION (DEC-050)",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 1125899906842625,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 366,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_POLICY_VIOLATION"
+      ]
+    },
+    {
+      "id": "policy-reject-changed-by-break-glass",
+      "domain": "policy_continuity",
+      "description": "Policy modified under changed_by_break_glass=true fails E_ADMIN_POLICY_VIOLATION (SEC-013)",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "admin-2",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000,
+            "changed_by_break_glass": true
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_POLICY_VIOLATION"
+      ]
+    },
+    {
+      "id": "policy-reject-unauthorized-actor",
+      "domain": "policy_continuity",
+      "description": "Policy v2 changed by ordinary member lacking active lasting admin grant fails E_ADMIN_POLICY_VIOLATION",
+      "evidence": {
+        "schema_version": "circula.verification.evidence.v1",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "active_admin_count": 2,
+        "admin_grants": [
+          {
+            "member_id": "admin-1",
+            "granted_at_unix_ms": 1764936000000
+          },
+          {
+            "member_id": "admin-2",
+            "granted_at_unix_ms": 1764936000000
+          }
+        ],
+        "policies": [
+          {
+            "version": 1,
+            "effective_at_unix_ms": 1765800000000,
+            "changed_by": "admin-1",
+            "decimals": 2,
+            "default_credit_limit": 5000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          },
+          {
+            "version": 2,
+            "effective_at_unix_ms": 1765886400000,
+            "changed_by": "member-ordinary",
+            "decimals": 2,
+            "default_credit_limit": 6000,
+            "max_tx_amount": 100000,
+            "proposal_expiry_days": 7,
+            "dispute_window_days": 30,
+            "dual_control_threshold": 1000
+          }
+        ],
+        "pending_adjustments": [
+          {
+            "id": "pa-1",
+            "proposer_id": "admin-1",
+            "approver_id": "admin-2",
+            "amount": 2500,
+            "status": "approved",
+            "proposed_at_unix_ms": 1765972800000,
+            "decided_at_unix_ms": 1765976400000
+          }
+        ],
+        "adjustments": [
+          {
+            "tx_id": "adj-1",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1765972800000
+          },
+          {
+            "tx_id": "adj-2",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 600,
+            "posted_at_unix_ms": 1766059200000
+          },
+          {
+            "tx_id": "adj-3",
+            "kind": "adjustment",
+            "actor_id": "admin-1",
+            "amount": 2500,
+            "posted_at_unix_ms": 1765976400000,
+            "pending_adjustment_id": "pa-1"
+          }
+        ],
+        "break_glass_sessions": [
+          {
+            "id": "bg-1",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "operator_label": "op-alice@example.test",
+            "second_operator": "op-bob@example.test",
+            "reason": "emergency network stabilization",
+            "opened_at_unix_ms": 1766145600000,
+            "expires_at_unix_ms": 1766152800000,
+            "actor_ids": [
+              "bg-helper"
+            ]
+          }
+        ],
+        "audit_events": [
+          {
+            "id": "au-bg-ok",
+            "network_id": "01950000-0000-7000-8000-000000000010",
+            "seq": 1,
+            "occurred_at_unix_ms": 1766149200000,
+            "actor_type": "network_administrator",
+            "actor_id": "bg-helper",
+            "action": "member.restored",
+            "target_type": "member",
+            "target_id": "mem-9"
+          }
+        ],
+        "dispute_decisions": [
+          {
+            "dispute_id": "disp-1",
+            "tx_id": "tx-9",
+            "reviewer_id": "rev-1",
+            "reviewer_person_id": "pers-rev-1",
+            "decided_at_unix_ms": 1766232000000,
+            "outcome": "dismissed",
+            "payer_id": "mem-a",
+            "payee_id": "mem-b",
+            "proposer_id": "mem-a",
+            "acceptor_id": "mem-b",
+            "opener_id": "mem-a",
+            "reviewer_last_recovered_at_unix_ms": 1765972800000
+          }
+        ]
+      },
+      "expected_ok": false,
+      "expected_guarantee_level": "failed",
+      "expected_failure_codes": [
+        "E_ADMIN_POLICY_VIOLATION"
+      ]
+    }
+  ],
+  "open_owner_decisions": [
+    {
+      "id": "DEC-077",
+      "status": "owner-decision-pending",
+      "summary": "Dispute reviewer identity disclosure policy remains pending owner sign-off"
+    },
+    {
+      "id": "DEC-013-B2",
+      "status": "owner-decision-pending",
+      "summary": "Optional cumulative pending workflow for multi-step credit-limit raises remains deferred"
+    },
+    {
+      "id": "D6",
+      "status": "owner-decision-pending",
+      "summary": "CPS-012 initial upheld decision semantics when remaining reversible amount R == 0 remains pending owner clarification"
+    }
+  ]
+}

@@ -49,8 +49,12 @@
         "mutual-credit-model.json",
         "mutual-credit-model.schema.json",
         "mutual-credit-vectors.json",
+        "mutual-credit-extended-vectors.json",
+        "mutual-credit-extended-vectors.schema.json",
         "acceptance-vector.schema.json",
-        "acceptance-vectors.json"
+        "acceptance-vectors.json",
+        "canonical-serialization.json",
+        "canonical-serialization.schema.json"
       ]
     },
     {
@@ -68,7 +72,11 @@
         "transaction-model.json",
         "workflow-graphs.json",
         "transaction-model.schema.json",
-        "workflow-graphs.schema.json"
+        "workflow-graphs.schema.json",
+        "state-machines.json",
+        "state-machines.schema.json",
+        "mutual-credit-extended-vectors.json",
+        "mutual-credit-extended-vectors.schema.json"
       ]
     },
     {
@@ -208,7 +216,11 @@
       ],
       "available": [
         "dual-control-vector.schema.json",
-        "dual-control-vectors.json"
+        "dual-control-vectors.json",
+        "CPS-011-dual-control-model.json",
+        "protocol-models.schema.json",
+        "state-machines.json",
+        "state-machines.schema.json"
       ]
     },
     {
@@ -224,7 +236,11 @@
       ],
       "available": [
         "dispute-vector.schema.json",
-        "dispute-vectors.json"
+        "dispute-vectors.json",
+        "CPS-012-dispute-model.json",
+        "protocol-models.schema.json",
+        "state-machines.json",
+        "state-machines.schema.json"
       ]
     },
     {
@@ -241,7 +257,21 @@
       "available": [
         "audit-chain-model.json",
         "audit-chain-model.schema.json",
-        "audit-chain-vectors.json"
+        "audit-chain-vectors.json",
+        "canonical-serialization.json",
+        "canonical-serialization.schema.json",
+        "checkpoint-v1.schema.json",
+        "checkpoint-v1-vectors.json",
+        "state-commitment-v1.schema.json",
+        "state-commitment-v1-vectors.json",
+        "checkpoint-bundle-v1.schema.json",
+        "checkpoint-bundle-v1-vectors.json",
+        "admin-transitions-v1.schema.json",
+        "admin-transitions-v1-vectors.json",
+        "verification-evidence.schema.json",
+        "verification-result.schema.json",
+        "state-machines.json",
+        "state-machines.schema.json"
       ]
     },
     {
@@ -257,7 +287,13 @@
       ],
       "available": [
         "export-vector.schema.json",
-        "export-vectors.json"
+        "export-vectors.json",
+        "CPS-014-export-model.json",
+        "protocol-models.schema.json",
+        "disclosure-bundle.schema.json",
+        "disclosure-vectors.json",
+        "witness-gossip-v1.schema.json",
+        "witness-gossip-v1-vectors.json"
       ]
     },
     {
@@ -273,7 +309,11 @@
       ],
       "available": [
         "network-scope-vector.schema.json",
-        "network-scope-vectors.json"
+        "network-scope-vectors.json",
+        "CPS-015-network-scope-model.json",
+        "protocol-models.schema.json",
+        "state-machines.json",
+        "state-machines.schema.json"
       ]
     },
     {
@@ -291,7 +331,9 @@
         "atomicity-vector.schema.json",
         "atomicity-vectors.json",
         "settlement-compatibility-vector.schema.json",
-        "settlement-compatibility-vectors.json"
+        "settlement-compatibility-vectors.json",
+        "CPS-016-atomicity-model.json",
+        "protocol-models.schema.json"
       ]
     },
     {
@@ -307,7 +349,13 @@
       ],
       "available": [
         "minor-unit-vector.schema.json",
-        "minor-unit-vectors.json"
+        "minor-unit-vectors.json",
+        "canonical-serialization.json",
+        "canonical-serialization.schema.json",
+        "verification-evidence.schema.json",
+        "verification-result.schema.json",
+        "CPS-017-interoperability-model.json",
+        "protocol-models.schema.json"
       ]
     },
     {
@@ -336,7 +384,11 @@
       ],
       "available": [
         "conformance-profile.json",
-        "conformance-profile.schema.json"
+        "conformance-profile.schema.json",
+        "protocol-integrity-manifest.json",
+        "protocol-integrity-manifest.schema.json",
+        "verification-flows.schema.json",
+        "verification-flows.json"
       ]
     }
   ]
