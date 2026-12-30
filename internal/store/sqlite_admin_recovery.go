@@ -162,3 +162,26 @@ func (t *txImpl) EndedAdminRecoveryTerms(now time.Time, afterID string, limit in
 	}
 	return out, rows.Err()
 }
+
+func (t *txImpl) ListActiveAdminRecoveryTerms(netID string, now time.Time) ([]*domain.AdminRecoveryTerm, error) {
+	rows, err := t.query(`SELECT term.id, term.network_id, term.request_id, term.member_id, term.role_assignment_id,
+		term.applied_at, term.term_ends_at FROM admin_recovery_terms term
+		JOIN role_assignments r ON r.id = term.role_assignment_id
+		WHERE term.network_id = ? AND term.term_ends_at > ? AND r.revoked_at IS NULL
+		ORDER BY term.term_ends_at ASC, term.id ASC`, netID, ms(now))
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	var out []*domain.AdminRecoveryTerm
+	for rows.Next() {
+		var a domain.AdminRecoveryTerm
+		var applied, ends int64
+		if err := rows.Scan(&a.ID, &a.NetworkID, &a.RequestID, &a.MemberID, &a.RoleAssignmentID, &applied, &ends); err != nil {
+			return nil, err
+		}
+		a.AppliedAt, a.TermEndsAt = fromMS(applied), fromMS(ends)
+		out = append(out, &a)
+	}
+	return out, rows.Err()
+}

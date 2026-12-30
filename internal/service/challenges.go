@@ -197,6 +197,9 @@ func (s *Service) DecideChallenge(ctx context.Context, actor domain.Actor, netID
 		}); err != nil {
 			return err
 		}
+		if err := s.requireNotRecused(tx, netID, domain.RecusalTargetChallenge, c.ID, p.member.ID); err != nil {
+			return err
+		}
 		if in.Outcome != ChallengeUpheld && in.Outcome != ChallengeRejected {
 			return domain.Invalid("outcome", "must be upheld or rejected")
 		}

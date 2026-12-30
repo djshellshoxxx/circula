@@ -1,0 +1,46 @@
+{{define "content"}}
+<p>{{msg "gov_proposals.intro"}}</p>
+<p class="notice" role="note">{{msg "gov_proposals.nonbinding_note"}}</p>
+{{with .D}}{{$sf := .StatusFilter}}
+<nav aria-label="{{msg "gov_proposals.filter_label"}}">
+  <ul class="nav">
+    {{range .Filters}}
+    <li><a href="/n/{{$.Slug}}/governance/proposals{{if .Value}}?status={{qv .Value}}{{end}}"{{if eq .Value $sf}} aria-current="page"{{end}}>{{.Label}}</a></li>
+    {{end}}
+  </ul>
+</nav>
+
+{{if .CanSubmit}}
+<section aria-labelledby="gp-new-h">
+  <h2 id="gp-new-h">{{msg "gov_proposals.new_heading"}}</h2>
+  <form method="post" action="/n/{{$.Slug}}/governance/proposals" novalidate>
+    {{template "csrf" $}}{{template "idem" $}}
+    {{template "select" dict "P" $ "Name" "category" "Label" (msg "gov_proposals.category_label") "Opts" .Categories}}
+    {{template "field" dict "P" $ "Name" "title" "Label" (msg "gov_proposals.title_label") "Hint" (msg "gov_proposals.title_hint") "Max" 120 "Req" true}}
+    {{template "field" dict "P" $ "Name" "body" "Label" (msg "gov_proposals.body_label") "Hint" (msg "gov_proposals.body_hint") "Type" "textarea" "Max" 2000 "Req" true}}
+    {{template "field" dict "P" $ "Name" "rationale" "Label" (msg "gov_proposals.rationale_label") "Hint" (msg "gov_proposals.rationale_hint") "Type" "textarea" "Max" 1000 "Req" true}}
+    <div class="actions"><button type="submit">{{msg "gov_proposals.submit"}}</button></div>
+  </form>
+</section>
+{{else}}
+<p class="hint">{{msg "gov_proposals.active_only"}}</p>
+{{end}}
+
+<section aria-labelledby="gp-list-h">
+  <h2 id="gp-list-h">{{msg "gov_proposals.list_heading"}}</h2>
+  {{if .Rows}}
+  <ul class="rows">
+    {{range .Rows}}<li>
+      <p><strong>{{.Title}}</strong> &middot; <span class="tag">{{.CategoryLabel}}</span> &middot; <span class="tag">{{.StatusLabel}}</span></p>
+      <p>{{.AuthorLabel}} &middot; {{$sub := msgAround "gov_proposals.created_at"}}{{$sub.Before}}{{.Created}}{{$sub.After}} &middot; {{.Counts}}</p>
+      {{if .ObjectionEnds}}<p>{{$oe := msgAround "gov_proposals.objection_ends_at"}}{{$oe.Before}}{{.ObjectionEnds}}{{$oe.After}}</p>{{end}}
+      {{if .AdoptedVersion}}<p>{{msg "gov_proposals.adopted_policy_link" (printf "%d" .AdoptedVersion)}}</p>{{end}}
+      <p class="gov-actions"><a href="/n/{{$.Slug}}/governance/proposals/{{.ID}}">{{msg "gov_proposals.view_detail"}}</a></p>
+    </li>{{end}}
+  </ul>
+  {{template "pager" dict "Next" .Next "Href" (printf "/n/%s/governance/proposals?status=%s&after=" $.Slug (qv $sf))}}
+  {{else}}<p>{{msg "gov_proposals.empty"}}</p>{{end}}
+</section>
+{{end}}
+<p class="gov-actions"><a href="/n/{{.Slug}}/governance">{{msg "gov_proposals.back_hub"}}</a></p>
+{{end}}

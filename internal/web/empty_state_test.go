@@ -36,6 +36,11 @@ var emptyStateExempt = map[string]string{
 	"review_queue/content: range .Filters":                        "fixed status filter options",
 	"terms/content: range $.D.Paras":                              "inside {{with .D.Terms}}: published terms have paragraphs",
 	"rules/content: range .D.Rows":                                "a network always has its initial rules version",
+	"admin_break_glass/content: range $.D.Outcomes":               "fixed review outcome select options",
+	"admin_delegations/content: range .ScopeDescs":                "fixed list of the five narrow delegated scopes and their limits",
+	"governance/content: range .MyDelegations":                    "optional section shown only when the caller holds active delegated scopes",
+	"governance_proposals/content: range .Filters":                "fixed status filter options",
+	"governance_reviewers/content: range .Objections":             "objections listed only when recorded; the count line states zero otherwise",
 }
 
 // listTemplates are shared list definitions; every {{template}} call of one

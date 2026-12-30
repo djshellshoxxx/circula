@@ -1,0 +1,30 @@
+{{define "content"}}
+<p>{{msg "challenges.intro"}}</p>
+<p>{{msg "challenges.upheld_effect"}}</p>
+{{$dis := msgAround "challenges.disputes_note"}}<p>{{$dis.Before}}<a href="/n/{{.Slug}}/disputes">{{msg "challenges.disputes_link"}}</a>{{$dis.After}}</p>
+{{if .D.IsDecider}}<p class="gov-actions"><a href="/n/{{.Slug}}/admin/challenges">{{msg "challenges.queue_link"}}</a></p>{{end}}
+<section aria-labelledby="ch-new-h">
+  <h2 id="ch-new-h">{{msg "challenges.new_heading"}}</h2>
+  <form method="post" action="/n/{{.Slug}}/challenges" novalidate>
+    {{template "csrf" .}}{{template "idem" .}}
+    {{template "select" dict "P" . "Name" "kind" "Label" (msg "challenges.kind_label") "Hint" (msg "challenges.kind_hint") "Opts" .D.Kinds}}
+    {{template "field" dict "P" . "Name" "subject_id" "Label" (msg "challenges.subject_label") "Hint" (msg "challenges.subject_hint") "Max" 64}}
+    {{template "field" dict "P" . "Name" "reason" "Label" (msg "challenges.reason_label") "Hint" (msg "challenges.reason_hint") "Type" "textarea" "Max" 2000 "Req" true}}
+    <div class="actions"><button type="submit">{{msg "challenges.submit"}}</button></div>
+  </form>
+</section>
+<section aria-labelledby="ch-mine-h">
+  <h2 id="ch-mine-h">{{msg "challenges.mine_heading"}}</h2>
+  {{if .D.Rows}}
+  <ul class="rows">
+  {{range .D.Rows}}<li>
+    <p><strong>{{.Kind}}</strong> &middot; <span class="tag">{{.Status}}</span>{{if .Decided}} &middot; <span class="tag">{{.Outcome}}</span>{{end}}</p>
+    <p>{{$sub := msgAround "challenges.submitted_at"}}{{$sub.Before}}{{.Submitted}}{{$sub.After}}{{if and .Decided .DecidedAt}} &middot; {{$dec := msgAround "challenges.decided_at"}}{{$dec.Before}}{{.DecidedAt}}{{$dec.After}}{{end}}</p>
+    <p>{{msg "challenges.reason_prefix" .Reason}}</p>
+    {{if .Rationale}}<p>{{msg "challenges.rationale_prefix" .Rationale}}</p>{{end}}
+    <p class="gov-actions"><a href="/n/{{$.Slug}}/challenges/{{.ID}}">{{msg "challenges.view_detail"}}</a></p>
+  </li>{{end}}
+  </ul>
+  {{else}}<p>{{msg "challenges.mine_empty"}}</p>{{end}}
+</section>
+{{end}}

@@ -76,6 +76,9 @@ func (s *Service) resolve(tx store.Tx, p *principal, in ResolveInput) (string, e
 	if err := s.requireNoResetByParty(tx, netID, p.member.PersonID, disputeConflict(tx, netID, t, d)); err != nil { // AUD4-F02
 		return "", err
 	}
+	if err := s.requireNotRecused(tx, netID, domain.RecusalTargetDispute, d.ID, p.member.ID); err != nil {
+		return "", err
+	}
 	if strings.TrimSpace(in.Rationale) == "" {
 		return "", domain.Invalid("rationale", "required")
 	}
@@ -205,6 +208,9 @@ func (s *Service) RetryDisputePosting(ctx context.Context, actor domain.Actor, n
 			return err
 		}
 		if err := s.requireNoResetByParty(tx, netID, p.member.PersonID, disputeConflict(tx, netID, t, d)); err != nil { // AUD4-F02
+			return err
+		}
+		if err := s.requireNotRecused(tx, netID, domain.RecusalTargetDispute, d.ID, p.member.ID); err != nil {
 			return err
 		}
 		next, err := domain.NextDisputeStatus(d.Status, domain.DCmdRetryPost)

@@ -19,13 +19,13 @@ func TestBreakGlassAdminGetsAdministratorSessionLifetime(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w.openBG(4 * time.Hour)
+	w.openBG(120 * time.Minute)
 	tu.Must(w.Svc.GrantBreakGlassAdmin(w.Ctx, sys, service.GrantBreakGlassInput{Network: "demo", Login: "ana@example.org", Reason: "admin locked out"}))
-	w.Clock.Advance(59 * time.Minute)
+	w.Clock.Advance(58 * time.Minute)
 	if _, err := w.Svc.Authenticate(w.Ctx, tok); err != nil {
 		t.Fatalf("session ended before the administrator idle timeout: %v", err)
 	}
-	w.Clock.Advance(61 * time.Minute)
+	w.Clock.Advance(61 * time.Minute) // 119m total: grant still live (< 120m), session idle > 60m
 	if _, err := w.Svc.Authenticate(w.Ctx, tok); err == nil {
 		t.Error("break-glass administrator session accepted after 61 minutes idle")
 	}

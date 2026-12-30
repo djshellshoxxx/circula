@@ -24,6 +24,7 @@ type signalRow struct {
 	ID, Kind, Text string
 	Raised         template.HTML
 	Open           bool
+	Failed         bool
 	Resolution     string // resolved: who, when, outcome and reason
 }
 
@@ -37,6 +38,10 @@ type signalsData struct {
 }
 
 func (s *server) activitySignals(w http.ResponseWriter, r *http.Request, c *rc) {
+	s.renderActivitySignals(w, r, c, http.StatusOK, &page{}, "")
+}
+
+func (s *server) renderActivitySignals(w http.ResponseWriter, r *http.Request, c *rc, httpStatus int, p *page, failedID string) {
 	kind := r.URL.Query().Get("kind")
 	if kind != domain.SignalVelocity && kind != domain.SignalReciprocal {
 		kind = ""
@@ -57,8 +62,12 @@ func (s *server) activitySignals(w http.ResponseWriter, r *http.Request, c *rc) 
 		vs = vs[:per]
 		d.Next = vs[per-1].ID
 	}
+	openRendered := map[string]bool{}
 	for _, v := range vs {
-		row := signalRow{ID: v.ID, Raised: c.when(v.RaisedAt), Open: v.Open()}
+		row := signalRow{ID: v.ID, Raised: c.when(v.RaisedAt), Open: v.Open(), Failed: failedID != "" && v.ID == failedID}
+		if v.Open() {
+			openRendered[v.ID] = true
+		}
 		switch v.Kind {
 		case domain.SignalReciprocal:
 			row.Kind = messages.Text("signals.kind_reciprocal")
@@ -82,7 +91,12 @@ func (s *server) activitySignals(w http.ResponseWriter, r *http.Request, c *rc) 
 	} else {
 		d.Settings = messages.Text("signals.settings_off")
 	}
-	s.render(w, r, c, "review_signals", 200, &page{Title: messages.Text("signals.title"), D: d})
+	if len(p.Errors) > 0 && (failedID == "" || !openRendered[failedID]) {
+		p.Errors = nil
+	}
+	p.Title = messages.Text("signals.title")
+	p.D = d
+	s.render(w, r, c, "review_signals", httpStatus, p)
 }
 
 // apiStatus maps the page's "all" filter to the service's empty status.
@@ -97,12 +111,27 @@ func apiStatus(s string) string {
 // reviewer entered (SEC-026). Like every POST it passes the CSRF check; the
 // service refuses a signal that names the reader or is already resolved.
 func (s *server) activitySignalResolve(w http.ResponseWriter, r *http.Request, c *rc) {
-	_, err := s.svc.ResolveActivitySignal(r.Context(), c.actor, c.netID(), service.ResolveSignalInput{SignalID: r.PathValue("id"),
-		Outcome: r.PostFormValue("outcome"), Reason: r.PostFormValue("reason"), IdempotencyKey: idemKey(r)})
+	id := r.PathValue("id")
+	v := formValues(r)
+	_, err := s.svc.ResolveActivitySignal(r.Context(), c.actor, c.netID(), service.ResolveSignalInput{SignalID: id,
+		Outcome: v["outcome"], Reason: v["reason"], IdempotencyKey: idemKey(r)})
 	if err != nil {
-		if sum, _, ok := c.refuse(err); ok {
-			s.setFlash(w, r, sum)
-			http.Redirect(w, r, c.base()+"/review/activity-signals", http.StatusSeeOther)
+		if sum, fe, ok := c.refuse(err); ok {
+			st := http.StatusUnprocessableEntity
+			switch domain.CodeOf(err) {
+			case domain.CodeValidation:
+				sum = messages.Text("signals.invalid")
+				for i := range fe {
+					if fe[i].Field == "outcome" || fe[i].Field == "reason" {
+						fe[i].Field = fe[i].Field + "-" + id
+					}
+				}
+			case domain.CodeInvalidState, domain.CodeConflict:
+				st = http.StatusConflict
+				sum = messages.Text("signals.conflict")
+				fe = nil
+			}
+			s.renderActivitySignals(w, r, c, st, &page{V: v, Summary: sum, Errors: fe}, id)
 			return
 		}
 		s.fail(w, r, err)

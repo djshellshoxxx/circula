@@ -4,13 +4,26 @@ import "time"
 
 // Audit actions for the operator break-glass trail (SEC-013) and for erasure (SEC-018).
 const (
-	ActBreakGlassOpened        = "break_glass.opened"
-	ActBreakGlassClosed        = "break_glass.closed"
-	ActBreakGlassExpired       = "break_glass.expired"
-	ActBreakGlassRoleGranted   = "break_glass.role_granted"
-	ActMemberAnonymised        = "member.anonymised"
-	BreakGlassMaxTTL           = 4 * time.Hour // hard maximum (DEC-014, ARC-009)
-	BreakGlassDefaultTTL       = 4 * time.Hour
+	ActBreakGlassOpened          = "break_glass.opened"
+	ActBreakGlassClosed          = "break_glass.closed"
+	ActBreakGlassExpired         = "break_glass.expired"
+	ActBreakGlassRoleGranted     = "break_glass.role_granted"
+	ActBreakGlassNoticeDeferred  = "break_glass.notice_deferred"
+	ActBreakGlassNoticeDelivered = "break_glass.notice_delivered"
+	ActBreakGlassReportSubmitted = "break_glass.report_submitted"
+	ActBreakGlassReviewed        = "break_glass.reviewed"
+	ActBreakGlassAdminReviewed   = "break_glass.admin_reviewed"
+	ActBreakGlassAbuseBlocked    = "break_glass.abuse_blocked"
+	ActMemberAnonymised          = "member.anonymised"
+
+	BreakGlassMaxTTL                          = 120 * time.Minute // approved maximum (docs/DECISIONS.md §6, SEC-013)
+	BreakGlassDefaultTTL                      = 120 * time.Minute
+	BreakGlassMaxNotifyDelay                  = 24 * time.Hour   // default maximum notice deferral
+	BreakGlassApprovedConditionMaxNotifyDelay = 72 * time.Hour   // hard ceiling under documented approved conditions
+	BreakGlassReportSLA                       = 24 * time.Hour   // deadline for post-emergency accountability report
+	BreakGlassDefaultMaxSessions24h           = 3                // rolling 24h cap before distinct third-operator escalation is required
+	BreakGlassDefaultCooldown                 = 30 * time.Minute // configurable cooldown between consecutive sessions
+
 	BreakGlassClosedByOperator = "closed by operator"
 	BreakGlassClosedExpired    = "expired"
 )

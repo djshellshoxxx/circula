@@ -304,12 +304,14 @@ func (c *rc) nav(cur string) []navItem {
 		items = append(items, navItem{Label: messages.Text("navigation.trades"), Href: b + "/trades"},
 			navItem{Label: messages.Text("navigation.directory"), Href: b + "/directory"}, navItem{Label: messages.Text("navigation.listings"), Href: b + "/listings"},
 			navItem{Label: messages.Text("navigation.history"), Href: b + "/history"}, navItem{Label: messages.Text("navigation.disputes"), Href: b + "/disputes"},
-			navItem{Label: messages.Text("navigation.rules"), Href: b + "/policy"})
+			navItem{Label: messages.Text("navigation.rules"), Href: b + "/policy"},
+			navItem{Label: messages.Text("navigation.governance"), Href: b + "/governance"})
 	case domain.MemberSuspended, domain.MemberDeparted:
 		// Me is resolved by GetNetworkAccess for this request. These members
 		// retain their own records and rules even though they cannot trade.
 		items = append(items, navItem{Label: messages.Text("navigation.trades"), Href: b + "/trades"}, navItem{Label: messages.Text("navigation.history"), Href: b + "/history"},
-			navItem{Label: messages.Text("navigation.disputes"), Href: b + "/disputes"}, navItem{Label: messages.Text("navigation.rules"), Href: b + "/policy"})
+			navItem{Label: messages.Text("navigation.disputes"), Href: b + "/disputes"}, navItem{Label: messages.Text("navigation.rules"), Href: b + "/policy"},
+			navItem{Label: messages.Text("navigation.governance"), Href: b + "/governance"})
 	default:
 		items = append(items, navItem{Label: messages.Text("navigation.history"), Href: b + "/history"})
 	}

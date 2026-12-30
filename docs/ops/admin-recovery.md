@@ -10,8 +10,8 @@ administrator, and it is deliberately narrow (T-17):
 - The operator **cannot appoint on its own authority**. A request needs **two approvals by two different operators**,
   then a **48-hour objection period** in which any other active member can stop it, then **finalisation by a third
   operator**. One person must not give more than one of these steps (see [Residual risk](#residual-risk)).
-- The operator **cannot change balances**. Finalising a request creates one ordinary, permanent administrator role
-  assignment and nothing else: no entry, transaction, balance, credit limit or policy changes.
+- The operator **cannot change balances**. Finalising a request creates one **temporary 14-day administrator role
+  assignment** (recorded in `admin_recovery_terms`) and nothing else: no entry, transaction, balance, credit limit or policy changes.
 - **Every current member** (active and suspended) is told at each step by an inbox notice, and every step is written to
   the network's audit log and at platform scope.
 
@@ -131,19 +131,23 @@ after the applied time). The term is never extended or shortened.
   permanent needs an approved process that the owner has not yet specified.
 - **When the term has ended**, the role stops counting as administrator at once, based on the clock: the network is
   again *administrator required*, and a new request can be made (by anyone eligible, including the former appointee).
-- **Revocation.** The operator runs, on a schedule of their choosing:
+- **Revocation.** The background job runner in `serve` (`jobRunner.expire` in `cmd/circula/serve.go`) runs term expiry
+  automatically on its schedule, so revocation and its audit event do not wait for manual intervention. Operators can
+  also trigger it explicitly on demand:
 
   ```
   circula admin-recovery expire
   ```
 
-  It revokes the role assignment of every appointment whose term has ended, audits each as `admin_recovery.term_ended`
-  (network and platform scope, actor type system) and tells every current member. It is **idempotent**: a second run
-  revokes nothing. It never touches a lasting administrator role, including one the same member holds. It takes no
-  `-operator` or `-reason`, because the term end is a clock fact, like the expiry job.
+  Both paths call `ExpireAdminRecoveryTerms`: it revokes the role assignment of every appointment whose term has ended,
+  audits each as `admin_recovery.term_ended` (network and platform scope, actor type system) and tells every current
+  member. It is **idempotent**: a second run revokes nothing. It never touches a lasting administrator role, including
+  one the same member holds. It takes no `-operator` or `-reason`, because the term end is a clock fact, like the
+  expiry job.
 
-Until the command runs, an ended role is still listed in the member directory as held, but it confers no authority:
-authorization checks (including dual-control approval of a pending adjustment) stop counting it from the moment the term ends.
+Until an ended term is revoked by `jobRunner.expire` or the CLI command, the role row is still listed in the member
+directory as held, but it confers no authority: authorization checks (including dual-control approval of a pending
+adjustment) and `ListActiveRecoveryTerms` stop counting it from the exact moment the 14-day term ends.
 
 ## What is recorded
 

@@ -24,7 +24,8 @@ func policyValues(p domain.Policy) map[string]string {
 	v := map[string]string{
 		"currency_name": p.CurrencyName, "default_credit_limit": domain.FormatAmount(p.DefaultCreditLimit, d),
 		"max_tx_amount": domain.FormatAmount(p.MaxTxAmount, d), "signup_grant": domain.FormatAmount(p.SignupGrant, d),
-		"proposal_expiry_days": itoa(p.ProposalExpiryDays), "dispute_window_days": itoa(p.DisputeWindowDays),
+		"dual_control_threshold": domain.FormatAmount(p.DualControlThreshold, d),
+		"proposal_expiry_days":   itoa(p.ProposalExpiryDays), "dispute_window_days": itoa(p.DisputeWindowDays),
 		"limit_warning_days": itoa(p.LimitWarningDays), "response_period_days": itoa(p.ResponsePeriodDays),
 		"re_review_window_days": itoa(p.ReReviewWindowDays), "limit_warning_percent": itoa(p.LimitWarningPercent), "inactivity_days": itoa(p.InactivityDays), "join_mode": string(p.JoinMode), "departure_rule": string(p.DepartureRule),
 	}
@@ -48,12 +49,27 @@ func signalFields(p *domain.Policy) map[string]*int {
 
 // policyPageData is the policy form's screen data: the version in force, any scheduled change (GOV-003),
 // the recent versions in force (E09) and the old and new values of the latest of them.
+type adminPolicyObjectionRow struct {
+	ID            string
+	MemberName    string
+	StatusLabel   string
+	Reason        string
+	Created       any
+	Withdrawn     any
+	AdminResponse string
+	RespondedAt   any
+	CanRespond    bool
+	Failed        bool
+}
+
 type policyPageData struct {
 	Version       int
 	Pending       *ruleRow
 	Recent        []ruleRow
 	Latest        []policyChangeRow
 	LatestVersion int
+	Objections    []adminPolicyObjectionRow
+	IsBGAdmin     bool
 }
 
 // policyChangeRow is one setting in the latest change, before and after.
@@ -63,7 +79,11 @@ type policyChangeRow struct{ Field, Old, New string }
 const policyRecentLimit = 10
 
 func (s *server) policyData(r *http.Request, c *rc) *policyPageData {
-	d := &policyPageData{Version: c.Net.PolicyVersion}
+	return s.policyDataWithFailed(r, c, "")
+}
+
+func (s *server) policyDataWithFailed(r *http.Request, c *rc, failedObjID string) *policyPageData {
+	d := &policyPageData{Version: c.Net.PolicyVersion, IsBGAdmin: c.isBGAdmin()}
 	log, err := s.svc.PolicyLog(r.Context(), c.actor, c.netID())
 	if err != nil {
 		return d
@@ -87,7 +107,87 @@ func (s *server) policyData(r *http.Request, c *rc) *policyPageData {
 			d.Latest, d.LatestVersion = policyChangeRows(e, dec), e.Version
 		}
 	}
+	if d.Pending != nil {
+		if view, err := s.svc.ListPolicyObjections(r.Context(), c.actor, c.netID(), d.Pending.Version); err == nil && view != nil {
+			names := c.memberNames()
+			for _, obj := range view.Objections {
+				statusLbl := messages.Text("rules.objections.status_recorded")
+				if obj.Status == domain.PolicyObjectionWithdrawn {
+					statusLbl = messages.Text("rules.objections.status_withdrawn")
+				}
+				row := adminPolicyObjectionRow{
+					ID:            obj.ID,
+					MemberName:    names.of(obj.MemberID),
+					StatusLabel:   statusLbl,
+					Reason:        obj.Reason,
+					Created:       c.when(obj.CreatedAt),
+					AdminResponse: obj.AdminResponse,
+					CanRespond:    !c.isBGAdmin() && obj.Status == domain.PolicyObjectionRecorded && obj.RespondedAt == nil,
+					Failed:        failedObjID != "" && obj.ID == failedObjID,
+				}
+				if obj.WithdrawnAt != nil {
+					row.Withdrawn = c.when(*obj.WithdrawnAt)
+				}
+				if obj.RespondedAt != nil {
+					row.RespondedAt = c.when(*obj.RespondedAt)
+				}
+				d.Objections = append(d.Objections, row)
+			}
+		}
+	}
 	return d
+}
+
+func (s *server) adminPolicyObjectionRespondPost(w http.ResponseWriter, r *http.Request, c *rc) {
+	id := r.PathValue("id")
+	v := formValues(r)
+	resp := strings.TrimSpace(v["response"])
+	if resp == "" {
+		fieldKey := "response-" + id
+		d := s.policyDataWithFailed(r, c, id)
+		p := &page{
+			Title:   messages.Text("admin.policy.title"),
+			V:       policyValues(c.Net.Policy),
+			D:       d,
+			Summary: messages.Text("admin.policy.objections.invalid"),
+			Errors:  []fieldErr{{fieldKey, messages.Text("admin.policy.objections.response_required")}},
+		}
+		p.V["response"] = v["response"]
+		s.render(w, r, c, "admin_policy", http.StatusUnprocessableEntity, p)
+		return
+	}
+	if _, err := s.svc.RespondPolicyObjection(r.Context(), c.actor, c.netID(), id, resp); err != nil {
+		if domain.CodeOf(err) == domain.CodeForbidden || domain.CodeOf(err) == domain.CodeNotFound {
+			s.fail(w, r, err)
+			return
+		}
+		if sum, fe, ok := c.refuse(err); ok {
+			for i := range fe {
+				if fe[i].Field == "response" {
+					fe[i].Field = "response-" + id
+				}
+			}
+			d := s.policyDataWithFailed(r, c, id)
+			p := &page{
+				Title:   messages.Text("admin.policy.title"),
+				V:       policyValues(c.Net.Policy),
+				D:       d,
+				Summary: sum,
+				Errors:  fe,
+			}
+			p.V["response"] = v["response"]
+			st := http.StatusUnprocessableEntity
+			if domain.CodeOf(err) == domain.CodeConflict || domain.CodeOf(err) == domain.CodeInvalidState {
+				st = http.StatusConflict
+			}
+			s.render(w, r, c, "admin_policy", st, p)
+			return
+		}
+		s.fail(w, r, err)
+		return
+	}
+	s.setFlash(w, r, messages.Text("admin.policy.objections.responded_flash"))
+	http.Redirect(w, r, c.base()+"/admin/policy", http.StatusSeeOther)
 }
 
 // policyChangeRows lists the keys one version changed, with the value before and after, sorted by key.
@@ -127,6 +227,16 @@ func (s *server) policyPost(w http.ResponseWriter, r *http.Request, c *rc) {
 			continue
 		}
 		*dst[f] = n
+	}
+	if r.PostForm.Has("dual_control_threshold") {
+		n, err := domain.ParseAmount(v["dual_control_threshold"], dec)
+		if err != nil {
+			fe = append(fe, fieldErr{"dual_control_threshold", messages.Text("admin.policy.amount_invalid", dec, label("dual_control_threshold"), domain.FormatAmount(1250, dec))})
+		} else {
+			pol.DualControlThreshold = n
+		}
+	} else {
+		v["dual_control_threshold"] = domain.FormatAmount(pol.DualControlThreshold, dec)
 	}
 	days := map[string]*int{"proposal_expiry_days": &pol.ProposalExpiryDays, "dispute_window_days": &pol.DisputeWindowDays, "limit_warning_days": &pol.LimitWarningDays,
 		"response_period_days": &pol.ResponsePeriodDays, "re_review_window_days": &pol.ReReviewWindowDays, "limit_warning_percent": &pol.LimitWarningPercent, "inactivity_days": &pol.InactivityDays}
@@ -174,6 +284,12 @@ func (s *server) policyPost(w http.ResponseWriter, r *http.Request, c *rc) {
 		NoticeDays: notice, NoticeReason: strings.TrimSpace(v["notice_reason"]), IdempotencyKey: idemKey(r),
 		ConfirmOpenGrantRisk: v["confirm_open_grant_risk"] == "1"})
 	if err != nil {
+		if domain.CodeOf(err) == domain.CodeForbidden && strings.Contains(err.Error(), "dual control") {
+			p.Summary = messages.Text("admin.policy.dual_control_operator_summary")
+			p.Errors = append(p.Errors, fieldErr{"dual_control_threshold", messages.Text("admin.policy.dual_control_operator_field")})
+			s.render(w, r, c, "admin_policy", http.StatusForbidden, p)
+			return
+		}
 		s.formFail(w, r, c, "admin_policy", p, err)
 		return
 	}

@@ -41,4 +41,8 @@ type AdminRecoveryRepo interface {
 	// now whose role assignment is still live (not yet revoked by the expiry),
 	// ascending by term id strictly after afterID (keyset).
 	EndedAdminRecoveryTerms(now time.Time, afterID string, limit int) ([]*domain.AdminRecoveryTerm, error)
+	// ListActiveAdminRecoveryTerms lists running (unexpired, unrevoked)
+	// temporary administrator appointments for netID at now, ordered by
+	// term_ends_at ascending then id ascending.
+	ListActiveAdminRecoveryTerms(netID string, now time.Time) ([]*domain.AdminRecoveryTerm, error)
 }

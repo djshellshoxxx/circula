@@ -141,6 +141,7 @@ type rc struct {
 	Net                 *domain.Network
 	Me                  *domain.Member
 	canAdmin, canReview bool
+	bgAdmin, tempAdmin  bool
 	// loc is the person's display time zone; nil means UTC. Pages show times in it, the API stays UTC.
 	loc *time.Location
 }
@@ -159,7 +160,11 @@ func (c *rc) isAdmin() bool {
 func (c *rc) isReviewer() bool {
 	return c.canReview
 }
-func (c *rc) isActive() bool { return c.Me != nil && c.Me.Status == domain.MemberActive }
+func (c *rc) isBGAdmin() bool          { return c.bgAdmin }
+func (c *rc) isTempAdmin() bool        { return c.tempAdmin }
+func (c *rc) isLastingAdmin() bool     { return c.canAdmin && !c.bgAdmin }
+func (c *rc) isLastingFullAdmin() bool { return c.canAdmin && !c.bgAdmin && !c.tempAdmin }
+func (c *rc) isActive() bool           { return c.Me != nil && c.Me.Status == domain.MemberActive }
 
 func (s *server) authenticate(r *http.Request) (domain.Actor, string, bool) {
 	tok := s.opts.Edge.SessionToken(r)
@@ -217,6 +222,7 @@ func (s *server) netH(h func(http.ResponseWriter, *http.Request, *rc)) http.Hand
 		}
 		c.Net, c.Me = access.Network, access.Member
 		c.canAdmin, c.canReview = access.CanAdmin, access.CanReview
+		c.bgAdmin, c.tempAdmin = access.BGAdmin, access.TempAdmin
 		if c.Me == nil {
 			s.fail(w, r, domain.NotFound("network"))
 			return

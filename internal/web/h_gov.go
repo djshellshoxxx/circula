@@ -16,11 +16,14 @@ func init() {
 		s.mux.HandleFunc("GET /n/{slug}/terms", s.netH(s.termsPage))
 		s.mux.HandleFunc("POST /n/{slug}/terms", s.netH(s.termsAccept))
 		s.mux.HandleFunc("GET /n/{slug}/policy", s.netH(s.rulesPage))
+		s.mux.HandleFunc("POST /n/{slug}/policy/object", s.netH(s.policyObjectPost))
+		s.mux.HandleFunc("POST /n/{slug}/policy/objections/{id}/withdraw", s.netH(s.policyObjectionWithdrawPost))
 		s.mux.HandleFunc("GET /n/{slug}/leave", s.netH(s.leaveForm))
 		s.mux.HandleFunc("POST /n/{slug}/leave", s.netH(s.leavePost))
 		s.mux.HandleFunc("GET /n/{slug}/admin/terms", s.adminH(s.adminTermsForm))
 		s.mux.HandleFunc("POST /n/{slug}/admin/terms", s.adminH(s.adminTermsPost))
 		s.mux.HandleFunc("POST /n/{slug}/admin/policy/cancel", s.adminH(s.policyCancel))
+		s.mux.HandleFunc("POST /n/{slug}/admin/policy/objections/{id}/respond", s.adminH(s.adminPolicyObjectionRespondPost))
 	})
 }
 
@@ -105,7 +108,7 @@ type ruleRow struct {
 
 func fmtChangeValue(key string, v any, dec int) string {
 	switch key {
-	case "default_credit_limit", "max_tx_amount", "signup_grant":
+	case "default_credit_limit", "max_tx_amount", "signup_grant", "dual_control_threshold":
 		if n, ok := v.(int64); ok {
 			return domain.FormatAmount(n, dec)
 		}
@@ -153,13 +156,42 @@ func (c *rc) ruleRows(log []service.PolicyLogEntry, dec int) []ruleRow {
 	return out
 }
 
+type policyObjectionRow struct {
+	ID            string // populated ONLY when Mine is true
+	StatusLabel   string
+	Reason        string
+	Created       any
+	Withdrawn     any
+	AdminResponse string
+	RespondedAt   any
+	Mine          bool
+	CanWithdraw   bool
+}
+
+type policyObjectionSummaryVM struct {
+	Total     int
+	Recorded  int
+	Withdrawn int
+	Items     []policyObjectionRow
+}
+
 type rulesData struct {
-	Rows     []ruleRow
-	Terms    *domain.Terms
-	CanLeave bool
+	Rows               []ruleRow
+	Terms              *domain.Terms
+	CanLeave           bool
+	HasPending         bool
+	PendingVersion     int
+	Objections         *policyObjectionSummaryVM
+	CanObject          bool
+	HasActiveObjection bool
+	IsActiveMember     bool
 }
 
 func (s *server) rulesPage(w http.ResponseWriter, r *http.Request, c *rc) {
+	s.rulesRender(w, r, c, http.StatusOK, &page{})
+}
+
+func (s *server) rulesRender(w http.ResponseWriter, r *http.Request, c *rc, status int, p *page) {
 	log, err := s.svc.PolicyLog(r.Context(), c.actor, c.netID())
 	if err != nil {
 		s.fail(w, r, err)
@@ -170,8 +202,122 @@ func (s *server) rulesPage(w http.ResponseWriter, r *http.Request, c *rc) {
 		s.fail(w, r, err)
 		return
 	}
-	s.render(w, r, c, "rules", 200, &page{Title: messages.Text("rules.title"), D: &rulesData{Rows: c.ruleRows(log, c.Net.Policy.Decimals), Terms: tv.Current,
-		CanLeave: c.Me.Status == domain.MemberActive || c.Me.Status == domain.MemberSuspended}})
+	d := &rulesData{
+		Rows:           c.ruleRows(log, c.Net.Policy.Decimals),
+		Terms:          tv.Current,
+		CanLeave:       c.Me.Status == domain.MemberActive || c.Me.Status == domain.MemberSuspended,
+		IsActiveMember: c.isActive(),
+	}
+	for _, e := range log {
+		if e.Pending && !e.Withdrawn {
+			d.HasPending = true
+			d.PendingVersion = e.Version
+			break
+		}
+	}
+	if d.HasPending {
+		view, err := s.svc.ListPolicyObjections(r.Context(), c.actor, c.netID(), d.PendingVersion)
+		if err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		vm := &policyObjectionSummaryVM{
+			Total:     view.Summary.TotalCount,
+			Recorded:  view.Summary.RecordedCount,
+			Withdrawn: view.Summary.WithdrawnCount,
+			Items:     make([]policyObjectionRow, 0, len(view.Summary.Objections)),
+		}
+		for _, item := range view.Summary.Objections {
+			lbl := messages.Text("rules.objections.status_recorded")
+			if item.Status == domain.PolicyObjectionWithdrawn {
+				lbl = messages.Text("rules.objections.status_withdrawn")
+			}
+			row := policyObjectionRow{
+				StatusLabel:   lbl,
+				Reason:        item.Reason,
+				Created:       c.when(item.CreatedAt),
+				AdminResponse: item.AdminResponse,
+				Mine:          item.Mine,
+				CanWithdraw:   item.Mine && item.Status == domain.PolicyObjectionRecorded && c.isActive(),
+			}
+			if item.Mine {
+				row.ID = item.ID
+				if item.Status == domain.PolicyObjectionRecorded {
+					d.HasActiveObjection = true
+				}
+			}
+			if item.WithdrawnAt != nil {
+				row.Withdrawn = c.when(*item.WithdrawnAt)
+			}
+			if item.RespondedAt != nil {
+				row.RespondedAt = c.when(*item.RespondedAt)
+			}
+			vm.Items = append(vm.Items, row)
+		}
+		d.Objections = vm
+		d.CanObject = c.isActive() && !d.HasActiveObjection
+	}
+	if len(p.Errors) > 0 && !d.CanObject {
+		p.Errors = nil
+	}
+	p.Title = messages.Text("rules.title")
+	p.D = d
+	s.render(w, r, c, "rules", status, p)
+}
+
+func (s *server) policyObjectPost(w http.ResponseWriter, r *http.Request, c *rc) {
+	v := formValues(r)
+	ver, _ := strconv.Atoi(strings.TrimSpace(v["policy_version"]))
+	reason := strings.TrimSpace(v["reason"])
+	if reason == "" {
+		s.rulesRender(w, r, c, http.StatusUnprocessableEntity, &page{
+			V:       v,
+			Summary: messages.Text("rules.objections.invalid"),
+			Errors:  []fieldErr{{"reason", messages.Text("rules.objections.reason_required")}},
+		})
+		return
+	}
+	obj, err := s.svc.SubmitPolicyObjection(r.Context(), c.actor, c.netID(), service.PolicyObjectionInput{
+		PolicyVersion:  ver,
+		Reason:         reason,
+		IdempotencyKey: idemKey(r),
+	})
+	if err != nil {
+		if domain.CodeOf(err) == domain.CodeForbidden {
+			s.fail(w, r, err)
+			return
+		}
+		if sum, fe, ok := c.refuse(err); ok {
+			st := http.StatusUnprocessableEntity
+			if domain.CodeOf(err) == domain.CodeConflict || domain.CodeOf(err) == domain.CodeInvalidState {
+				st = http.StatusConflict
+			}
+			s.rulesRender(w, r, c, st, &page{V: v, Summary: sum, Errors: fe})
+			return
+		}
+		s.fail(w, r, err)
+		return
+	}
+	s.setFlash(w, r, messages.Text("rules.objections.submitted_flash", strconv.Itoa(obj.PolicyVersion)))
+	http.Redirect(w, r, c.base()+"/policy", http.StatusSeeOther)
+}
+
+func (s *server) policyObjectionWithdrawPost(w http.ResponseWriter, r *http.Request, c *rc) {
+	if _, err := s.svc.WithdrawPolicyObjection(r.Context(), c.actor, c.netID(), r.PathValue("id")); err != nil {
+		if domain.CodeOf(err) == domain.CodeForbidden || domain.CodeOf(err) == domain.CodeNotFound {
+			s.fail(w, r, err)
+			return
+		}
+		if sum, fe, ok := c.refuse(err); ok {
+			st := http.StatusConflict
+			s.rulesRender(w, r, c, st, &page{Summary: sum, Errors: fe})
+			return
+		}
+		s.fail(w, r, err)
+		return
+	}
+	s.setFlash(w, r, messages.Text("rules.objections.withdrawn_flash"))
+	http.Redirect(w, r, c.base()+"/policy", http.StatusSeeOther)
 }
 
 // ---- administrator: terms and scheduled policy changes ----

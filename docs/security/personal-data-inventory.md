@@ -86,12 +86,42 @@ and administrators are told not to write personal data into reasons ([erasure.md
 | `break_glass_sessions.operator_label` | identifier | Operator staff member who opened a break-glass session (SEC-013) | Lifetime of the network (append-only) | Not exported; the audit trail shows the access to the network's administrators | Not applicable: operator staff, not a member |
 | `break_glass_sessions.reason` | free text | Documented reason of the break-glass access | Lifetime of the network (append-only) | Not exported; the audit trail shows the access to the network's administrators | Kept: an operator record |
 | `break_glass_sessions.closed_reason` | free text | Why the session ended | As `break_glass_sessions.reason` | Not exported | Kept: an operator record |
+| `break_glass_notifications.delay_condition` | free text | Documented condition code or reference justifying notification deferral beyond 24 hours (SEC-013, DECISIONS §6) | Lifetime of the network (append-only after delivery) | Not exported; surfaced in operator audit summaries | Kept: an operator accountability record |
+| `break_glass_notifications.approved_by_second_operator` | identifier | Second operator staff member who approved the deferred notice | Lifetime of the network (append-only after delivery) | Not exported; visible in the audit trail | Not applicable: operator staff, not a member |
+| `break_glass_reports.author_operator` | identifier | Operator staff member who authored the post-emergency accountability report | Lifetime of the network (append-only) | Not exported; shown in accountability views for network administrators | Not applicable: operator staff, not a member |
+| `break_glass_reports.actions_summary` | free text | Post-emergency summary of operator actions taken during the session | Lifetime of the network (append-only) | Not exported; shown in accountability views for network administrators | Kept: an operator record; must not name members |
+| `break_glass_reports.data_accessed_summary` | free text | Post-emergency summary of data classes accessed during the session | Lifetime of the network (append-only) | Not exported; shown in accountability views for network administrators | Kept: an operator record; must not name members |
+| `break_glass_reports.follow_up_notes` | free text | Optional remediation follow-up notes for the break-glass session | Lifetime of the network (append-only) | Not exported; shown in accountability views for network administrators | Kept: an operator record; must not name members |
+| `break_glass_reviews.reviewer_label` | identifier | Independent operator staff member who reviewed the completed session | Lifetime of the network (append-only) | Not exported; shown in accountability views for network administrators | Not applicable: operator staff, not a member |
+| `break_glass_reviews.findings` | free text | Findings recorded during independent operator or network-admin review | Lifetime of the network (append-only) | Not exported; shown in accountability views for network administrators | Kept: an accountability review record; must not name members |
 | `admin_recovery_requests.first_operator` | identifier | Operator staff member who gave the first approval of an administrator recovery request (GOV-021) | Lifetime of the network (append-only) | Not exported; the audit trail shows it to the network's administrators | Not applicable: operator staff, not a member |
 | `admin_recovery_requests.first_reason` | free text | Documented reason of the first approval | As `admin_recovery_requests.first_operator` | Not exported; the audit trail shows it to the network's administrators | Kept: an operator record |
 | `admin_recovery_requests.closed_by` | identifier | Operator staff member who applied (second approval) or refused the request; empty when the system closed it | As `admin_recovery_requests.first_operator` | Not exported; the audit trail shows it to the network's administrators | Not applicable: operator staff, not a member |
 | `admin_recovery_requests.closed_reason` | free text | Documented reason of the second approval or refusal, or the fixed system reason | As `admin_recovery_requests.first_operator` | Not exported | Kept: an operator record |
 | `admin_recovery_requests.second_operator` | identifier | Operator staff member who gave the second approval of an administrator recovery request (GOV-021) | As `admin_recovery_requests.first_operator` | Not exported; the audit trail shows it to the network's administrators | Not applicable: operator staff, not a member |
 | `admin_recovery_requests.second_reason` | free text | Documented reason of the second approval | As `admin_recovery_requests.first_operator` | Not exported | Kept: an operator record |
+| `operator_identities.label` | identifier | Label of a registered platform operator identity in the optional operator roster (DEC-014, SEC-013) | Lifetime of the instance (append-only; revoked rather than deleted) | Not exported | Not applicable: operator staff, not a member |
+| `operator_identities.revoked_reason` | free text | Reason a platform operator identity was revoked | As `operator_identities.label` | Not exported | Kept: an operator record |
+| `operator_auth_requests.reason` | free text | Documented reason for a multi-party operator authorization request | Lifetime of the instance (append-only) | Not exported | Kept: an operator record |
+| `operator_auth_requests.proposed_by` | identifier | Operator staff member who proposed the authorization request | As `operator_auth_requests.reason` | Not exported | Not applicable: operator staff, not a member |
+| `operator_auth_requests.consumed_by` | identifier | Operator staff member who consumed the approved authorization request | As `operator_auth_requests.reason` | Not exported | Not applicable: operator staff, not a member |
+| `operator_auth_approvals.operator_label` | identifier | Operator staff member who approved or rejected an authorization request | Lifetime of the instance (append-only) | Not exported | Not applicable: operator staff, not a member |
+| `operator_auth_approvals.operator_norm` | identifier | Case- and whitespace-normalized operator label enforcing distinct approvers | As `operator_auth_approvals.operator_label` | Not exported | Not applicable: operator staff, not a member |
+| `operator_auth_approvals.reason` | free text | Reason recorded with an operator approval or rejection | As `operator_auth_approvals.operator_label` | Not exported | Kept: an operator record |
+| `authority_delegations.reason` | free text | Administrator's documented reason for granting a scoped delegation | Lifetime of the network (append-only) | Not exported | Kept: an administrator's record; reasons must not name people |
+| `authority_delegations.revoke_reason` | free text | Reason a delegation was revoked, renounced, or closed on expiry | As `authority_delegations.reason` | Not exported | Kept: an administrator's or system record |
+| `policy_objections.reason` | free text | Member's objection to a pending scheduled policy change (GOV-006, GOV-016, up to 500 characters) | Lifetime of the network (append-only) | Not exported; member views show anonymized reason without objector ID | Kept: governance record (reasons must not name people; DEC-020 open) |
+| `policy_objections.admin_response` | free text | Administrator's written governance response to a policy objection (up to 500 characters) | Lifetime of the network (append-only once set) | Not exported | Kept: an administrator's record |
+| `governance_proposals.title` | free text | Title of a community governance proposal (up to 120 characters) | Lifetime of the network (append-only) | Not exported | Kept: governance record |
+| `governance_proposals.body` | free text | Body text of a community governance proposal (up to 2000 characters) | Lifetime of the network (append-only) | Not exported | Kept: governance record |
+| `governance_proposals.rationale` | free text | Author's rationale for a community governance proposal (up to 500 characters) | Lifetime of the network (append-only) | Not exported | Kept: governance record |
+| `governance_proposals.review_notes` | free text | Reviewer's written notes on a governance proposal (up to 2000 characters) | Lifetime of the network | Not exported | Kept: a reviewer's record |
+| `governance_proposals.decision_rationale` | free text | Administrator's written final disposition rationale (up to 2000 characters) | Lifetime of the network (append-only once set) | Not exported | Kept: an administrator's record |
+| `governance_proposal_reviews.rationale` | free text | Independent reviewer's assessment rationale (up to 2000 characters) | Lifetime of the network (append-only) | Not exported | Kept: a reviewer's record |
+| `governance_proposal_objections.reason` | free text | Member's objection during a proposal's 48-hour objection period (up to 500 characters) | Lifetime of the network (append-only) | Not exported; member views hide objector ID | Kept: governance record |
+| `reviewer_recusals.reason` | free text | Optional reason for a reviewer's conflict-of-interest self-recusal (up to 500 characters) | Lifetime of the network (append-only) | Not exported | Kept: a reviewer's record |
+| `reviewer_nominations.rationale` | free text | Nominator's rationale for nominating a community reviewer (up to 500 characters) | Lifetime of the network (append-only) | Not exported | Kept: governance record |
+| `reviewer_nomination_objections.reason` | free text | Member's objection during a reviewer nomination's 48-hour objection period (up to 500 characters) | Lifetime of the network (append-only) | Not exported; member views hide objector ID | Kept: governance record |
 | `audit_events.reason` | free text | Reason recorded with an audited action | Lifetime of the network; hash-chained, never changed | Network export | Kept: changing it would break the audit chain ([erasure.md](../dev/erasure.md#the-audit-chain)) |
 
 ## Other columns
@@ -149,7 +179,11 @@ subject and no free text, so they name no member.
 | `audit_events` | `id`, `network_id`, `seq`, `occurred_at`, `actor_type`, `actor_id`, `action`, `target_type`, `target_id`, `request_id`, `idem_ref`, `summary_before`, `summary_after`, `prev_hash`, `hash` |
 | `audit_heads` | `network_id`, `seq`, `hash` |
 | `audit_subjects` | `audit_id`, `network_id`, `member_id` |
+| `authority_delegations` | `id`, `network_id`, `grantee_member_id`, `granted_by_member_id`, `scope`, `granted_at`, `expires_at`, `revoked_at`, `revoked_by` |
 | `break_glass_grants` | `id`, `session_id`, `network_id`, `member_id`, `role`, `granted_at` |
+| `break_glass_notifications` | `id`, `session_id`, `network_id`, `event_kind`, `scheduled_for`, `delivered_at`, `created_at` |
+| `break_glass_reports` | `id`, `session_id`, `network_id`, `remediation_status`, `submitted_at` |
+| `break_glass_reviews` | `id`, `session_id`, `network_id`, `reviewer_type`, `reviewer_member_id`, `outcome`, `reviewed_at` |
 | `break_glass_sessions` | `id`, `network_id`, `opened_at`, `expires_at`, `closed_at` |
 | `challenges` | `id`, `network_id`, `member_id`, `kind`, `subject_id`, `involved_id`, `status`, `outcome`, `decided_by`, `created_at`, `decided_at` |
 | `consistency_runs` | `id`, `network_id`, `started_at`, `finished_at`, `ok`, `findings`, `historical_limit_coverage` |
@@ -165,6 +199,9 @@ subject and no free text, so they name no member.
 | `erasure_deferral_outcomes` | `deferral_id`, `outcome`, `done_at` |
 | `erasure_deferrals` | `id`, `network_id`, `member_id`, `person_id`, `requested_at`, `reason_code`, `requested_by` |
 | `erasure_deferral_supersessions` | `deferral_id`, `superseded_by`, `superseded_at` |
+| `governance_proposal_objections` | `id`, `proposal_id`, `network_id`, `member_id`, `created_at` |
+| `governance_proposal_reviews` | `id`, `proposal_id`, `network_id`, `reviewer_member_id`, `recommendation`, `conflict_attested`, `created_at` |
+| `governance_proposals` | `id`, `network_id`, `author_member_id`, `category`, `status`, `adopted_policy_version`, `objection_ends_at`, `expires_at`, `created_at`, `updated_at`, `closed_at` |
 | `idempotency_keys` | `network_id`, `actor_id`, `operation`, `key`, `fingerprint`, `result_ref`, `created_at`, `expires_at` |
 | `invitations` | `id`, `network_id`, `created_by`, `created_at`, `expires_at`, `used_at`, `used_by`, `revoked_at` |
 | `listings` | `id`, `network_id`, `member_id`, `type`, `price`, `status`, `created_at`, `updated_at` |
@@ -178,14 +215,21 @@ subject and no free text, so they name no member.
 | `network_terms` | `network_id`, `version`, `published_by`, `published_at` |
 | `networks` | `id`, `name`, `slug`, `status`, `ledger_seq`, `created_at` |
 | `notifications` | `id`, `network_id`, `member_id`, `kind`, `title`, `link`, `dedupe_key`, `created_at`, `read_at` |
+| `operator_auth_approvals` | `id`, `request_id`, `decision`, `decided_at` |
+| `operator_auth_requests` | `id`, `network_id`, `operation`, `target_ref`, `params_hash`, `required_approvals`, `total_operators`, `single_operator_mode`, `status`, `created_at`, `expires_at`, `decided_at`, `consumed_at` |
+| `operator_identities` | `id`, `status`, `registered_at`, `revoked_at` |
 | `pending_adjustments` | `id`, `network_id`, `proposer_member_id`, `target_member_id`, `amount`, `direction`, `status`, `created_at`, `expires_at`, `decided_by`, `decided_at`, `tx_id`, `related_tx_id` |
 | `person_activity` | `person_id` |
 | `person_credential_recovery` | `person_id`, `recovered_at` |
 | `person_mfa` | `person_id`, `enabled`, `last_step`, `created_at`, `enabled_at` |
 | `person_prefs` | `person_id`, `updated_at` |
 | `persons` | `id`, `created_at`, `must_change_password` |
+| `policy_objections` | `id`, `network_id`, `policy_version`, `member_id`, `status`, `responded_by`, `responded_at`, `created_at`, `withdrawn_at` |
 | `recovery_codes` | `person_id`, `used_at` |
 | `reports` | `id`, `network_id`, `reporter_id`, `target_type`, `target_id`, `category`, `status`, `created_at`, `handled_by`, `handled_at`, `dispute_id` |
+| `reviewer_nomination_objections` | `id`, `nomination_id`, `network_id`, `member_id`, `created_at` |
+| `reviewer_nominations` | `id`, `network_id`, `nominee_member_id`, `nominator_member_id`, `status`, `objection_ends_at`, `responded_at`, `confirmed_by`, `confirmed_at`, `role_assignment_id`, `created_at` |
+| `reviewer_recusals` | `id`, `network_id`, `member_id`, `target_type`, `target_id`, `created_at` |
 | `role_assignments` | `id`, `network_id`, `member_id`, `role`, `granted_at`, `granted_by`, `revoked_at` |
 | `schema_migrations` | `version`, `name`, `applied_at` |
 | `security_notices` | `id`, `person_id`, `kind`, `created_at`, `seen_at` |

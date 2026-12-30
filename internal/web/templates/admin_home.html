@@ -33,7 +33,10 @@
 {{$operator := msgAround "overview.manage_operator"}}<li>{{$operator.Before}}<a href="/n/{{.Slug}}/admin/break-glass">{{msg "overview.link_operator"}}</a>{{$operator.After}}</li>
 {{$reports := msgAround "overview.manage_reports"}}<li>{{$reports.Before}}<a href="/n/{{.Slug}}/admin/reports">{{msg "overview.link_reports"}}</a>{{$reports.After}}</li>
 <li><a href="/n/{{.Slug}}/review">{{msg "overview.link_review"}}</a></li>
+{{$challenges := msgAround "overview.manage_challenges"}}<li>{{$challenges.Before}}<a href="/n/{{.Slug}}/admin/challenges">{{msg "overview.link_challenges"}}</a>{{$challenges.After}}</li>
 <li><a href="/n/{{.Slug}}/review/activity-signals">{{msg "signals.title"}}</a>: {{msg "signals.manage_hint"}}</li>
+{{$governance := msgAround "overview.manage_governance"}}<li>{{$governance.Before}}<a href="/n/{{.Slug}}/governance">{{msg "overview.link_governance"}}</a>{{$governance.After}}</li>
+{{$delegations := msgAround "overview.manage_delegations"}}<li>{{$delegations.Before}}<a href="/n/{{.Slug}}/admin/delegations">{{msg "overview.link_delegations"}}</a>{{$delegations.After}}</li>
 {{$support := msgAround "overview.manage_support"}}<li>{{$support.Before}}<a href="/help#support-boundaries">{{msg "overview.link_support"}}</a>{{$support.After}}</li>
 </ul>
 {{end}}

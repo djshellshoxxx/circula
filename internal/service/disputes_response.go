@@ -272,6 +272,9 @@ func (s *Service) decideReReview(tx store.Tx, p *principal, in ReReviewDecideInp
 	}); err != nil {
 		return "", err
 	}
+	if err := s.requireNotRecused(tx, netID, domain.RecusalTargetDispute, d.ID, p.member.ID); err != nil {
+		return "", err
+	}
 	if strings.TrimSpace(in.Rationale) == "" {
 		return "", domain.Invalid("rationale", "required")
 	}
