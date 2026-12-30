@@ -5,9 +5,12 @@
 //! `anchorNetwork`, `anchorCheckpoint`, `anchorMAC`, `anchorDBID`,
 //! `verifyAnchor`).
 
+use crate::audit::{
+    verify_audit_chain_with_options, AuditEventRecord, AuditFinding, AuditVerifyOptions,
+};
 use crate::go_json::to_go_json_vec;
-use crate::secret::ct_eq_slices;
-use alloc::collections::BTreeSet;
+use crate::secret::{ct_decode_hex_lower_slice, ct_eq_slices};
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use core::fmt;
@@ -161,6 +164,23 @@ pub fn anchor_db_id(first_audit_event_id: &str) -> String {
     hex::encode(&digest[..8])
 }
 
+/// Computes the database identity from all live audit events across all scopes,
+/// matching Go `SELECT id FROM audit_events ORDER BY occurred_at, network_id, seq LIMIT 1`.
+///
+/// Returns `""` if `events` is empty; otherwise returns [`anchor_db_id`] of the
+/// minimum event ordered by `(occurred_at_ms, network_id, seq)`.
+pub fn anchor_db_id_from_events<'a>(
+    events: impl IntoIterator<Item = &'a AuditEventRecord>,
+) -> String {
+    match events
+        .into_iter()
+        .min_by_key(|ev| (ev.occurred_at_ms, ev.network_id.as_str(), ev.seq))
+    {
+        Some(first) => anchor_db_id(&first.id),
+        None => String::new(),
+    }
+}
+
 /// Validates a `(seq, hash)` pair matching Go `validAnchorCheckpoint`.
 fn valid_checkpoint_fields(seq: i64, hash: &str) -> bool {
     if seq == 0 {
@@ -172,9 +192,10 @@ fn valid_checkpoint_fields(seq: i64, hash: &str) -> bool {
     hash.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-/// Computes the lowercase hex HMAC-SHA256 for `anchor` with `mac` cleared,
-/// matching Go `anchorMAC`.
-pub fn compute_anchor_mac(anchor: &AuditAnchor, key: &[u8]) -> Result<String, AnchorError> {
+fn compute_anchor_mac_raw(
+    anchor: &AuditAnchor,
+    key: &[u8],
+) -> Result<Zeroizing<[u8; 32]>, AnchorError> {
     if key.is_empty() {
         return Err(AnchorError::EmptyKey);
     }
@@ -184,9 +205,16 @@ pub fn compute_anchor_mac(anchor: &AuditAnchor, key: &[u8]) -> Result<String, An
         to_go_json_vec(&payload).map_err(|e| AnchorError::InvalidJson(e.to_string()))?;
     let mut mac = HmacSha256::new_from_slice(key).map_err(|_| AnchorError::EmptyKey)?;
     mac.update(&canonical);
-    let tag: [u8; 32] = mac.finalize().into_bytes().into();
-    let tag_buf = Zeroizing::new(tag);
-    Ok(hex::encode(*tag_buf))
+    Ok(Zeroizing::new(<[u8; 32]>::from(
+        mac.finalize().into_bytes(),
+    )))
+}
+
+/// Computes the lowercase hex HMAC-SHA256 for `anchor` with `mac` cleared,
+/// matching Go `anchorMAC`.
+pub fn compute_anchor_mac(anchor: &AuditAnchor, key: &[u8]) -> Result<String, AnchorError> {
+    let tag_buf = compute_anchor_mac_raw(anchor, key)?;
+    Ok(hex::encode(tag_buf.as_slice()))
 }
 
 /// Validates structural invariants and, when `key` is `Some`, verifies the
@@ -237,8 +265,12 @@ pub fn verify_anchor(
         (Some([]), _) => Err(AnchorError::EmptyKey),
         (Some(_), None) => Ok(AnchorAuthStatus::MissingMac),
         (Some(k), Some(got)) => {
-            let want = compute_anchor_mac(anchor, k)?;
-            if ct_eq_slices(want.as_bytes(), got.as_bytes()) {
+            let mut got_raw = [0u8; 32];
+            if got.len() != 64 || !ct_decode_hex_lower_slice(got.as_bytes(), &mut got_raw) {
+                return Err(AnchorError::MacMismatch);
+            }
+            let want_raw = compute_anchor_mac_raw(anchor, k)?;
+            if ct_eq_slices(want_raw.as_slice(), &got_raw) {
                 Ok(AnchorAuthStatus::Verified)
             } else {
                 Err(AnchorError::MacMismatch)
@@ -262,6 +294,230 @@ pub fn verify_anchor_json(
         .map_err(|e| AnchorError::InvalidJson(e.to_string()))?;
     let status = verify_anchor(&anchor, key)?;
     Ok((anchor, status))
+}
+
+/// Specific discrepancy detected while cross-checking an [`AuditAnchor`] against
+/// live audit event chains (CPS-013 §4.1).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AnchorChainFinding {
+    /// Live database identity differs from the anchored `db_id`.
+    DbIdMismatch {
+        /// Database identity recorded in the anchor.
+        anchored: String,
+        /// Live database identity supplied by the caller.
+        live: String,
+    },
+    /// Anchored event sequence is absent from the live chain (truncation or deleted scope).
+    ScopeEventMissing {
+        /// Audit scope (`""` for platform scope, or network ID).
+        scope: String,
+        /// Anchored sequence number expected in the live chain.
+        anchored_seq: i64,
+        /// Highest sequence observed in the live chain for `scope` (`0` if empty).
+        live_max_seq: i64,
+    },
+    /// Live event at the anchored sequence has a different hash (history rewrite).
+    ScopeHashMismatch {
+        /// Audit scope (`""` for platform scope, or network ID).
+        scope: String,
+        /// Anchored sequence number whose hash differed.
+        seq: i64,
+    },
+    /// Live audit chain for `scope` failed per-event integrity verification.
+    ScopeChainInvalid {
+        /// Audit scope (`""` for platform scope, or network ID).
+        scope: String,
+        /// Per-event audit chain findings returned by [`verify_audit_chain_with_options`].
+        findings: Vec<AuditFinding>,
+    },
+    /// An event in the supplied slice belonged to a different `network_id` scope.
+    MixedScopeEvent {
+        /// Expected audit scope (`""` for platform, or network ID).
+        expected_scope: String,
+        /// Actual `network_id` found on the event.
+        actual_scope: String,
+        /// Sequence number of the misplaced event.
+        seq: i64,
+    },
+}
+
+impl fmt::Display for AnchorChainFinding {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::DbIdMismatch { anchored, live } => write!(
+                f,
+                "database id {live:?} differs from the anchor's {anchored:?}: different database, or the first audit event was rewritten"
+            ),
+            Self::ScopeEventMissing {
+                scope,
+                anchored_seq,
+                live_max_seq,
+            } => write!(
+                f,
+                "scope {scope:?}: event {anchored_seq} is missing (live chain ends at {live_max_seq}): tail truncated or scope removed"
+            ),
+            Self::ScopeHashMismatch { scope, seq } => write!(
+                f,
+                "scope {scope:?}: event {seq} hash differs from the anchor: history was rewritten"
+            ),
+            Self::ScopeChainInvalid { scope, findings } => write!(
+                f,
+                "scope {scope:?}: live audit chain has {} integrity finding(s)",
+                findings.len()
+            ),
+            Self::MixedScopeEvent {
+                expected_scope,
+                actual_scope,
+                seq,
+            } => write!(
+                f,
+                "scope {expected_scope:?}: event {seq} belongs to unexpected scope {actual_scope:?}"
+            ),
+        }
+    }
+}
+
+/// Cross-artifact verification report returned by [`verify_anchor_against_chains`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AnchorChainReport {
+    /// `true` iff zero [`AnchorChainFinding`] discrepancies were detected.
+    pub ok: bool,
+    /// Number of non-empty anchored scopes (`seq > 0`) verified against live chains.
+    pub scopes_checked: usize,
+    /// All discrepancies found across database identity and covered scopes.
+    pub findings: Vec<AnchorChainFinding>,
+}
+
+fn verify_scope_against_anchor(
+    scope: &str,
+    anchored_seq: i64,
+    anchored_hash: &str,
+    events: &[AuditEventRecord],
+    findings: &mut Vec<AnchorChainFinding>,
+) {
+    for ev in events {
+        if ev.network_id != scope {
+            findings.push(AnchorChainFinding::MixedScopeEvent {
+                expected_scope: scope.to_string(),
+                actual_scope: ev.network_id.clone(),
+                seq: ev.seq,
+            });
+        }
+    }
+
+    let chain_rep = verify_audit_chain_with_options(
+        events,
+        None,
+        AuditVerifyOptions {
+            legacy_audit_without_head: true,
+        },
+    );
+    if !chain_rep.is_valid() {
+        findings.push(AnchorChainFinding::ScopeChainInvalid {
+            scope: scope.to_string(),
+            findings: chain_rep.findings,
+        });
+    }
+
+    match events
+        .iter()
+        .find(|ev| ev.network_id == scope && ev.seq == anchored_seq)
+    {
+        Some(ev) => {
+            if !ct_eq_slices(ev.hash.as_bytes(), anchored_hash.as_bytes()) {
+                findings.push(AnchorChainFinding::ScopeHashMismatch {
+                    scope: scope.to_string(),
+                    seq: anchored_seq,
+                });
+            }
+        }
+        None => {
+            let live_max_seq = events
+                .iter()
+                .filter(|ev| ev.network_id == scope)
+                .map(|ev| ev.seq)
+                .max()
+                .unwrap_or(0);
+            findings.push(AnchorChainFinding::ScopeEventMissing {
+                scope: scope.to_string(),
+                anchored_seq,
+                live_max_seq,
+            });
+        }
+    }
+}
+
+/// Cross-checks a structurally valid [`AuditAnchor`] against live audit chains
+/// (CPS-013 §4.1, matching Go `cmd/circula/auditanchor.go` `verifyAnchor`).
+///
+/// # Security Requirement
+///
+/// This function validates anchor structure via `verify_anchor(anchor, None)`
+/// and is intentionally decoupled from MAC policy: callers holding an
+/// `audit-anchor` HMAC key MUST authenticate `anchor` FIRST with
+/// [`verify_anchor`] or [`verify_anchor_json`] and require
+/// [`AnchorAuthStatus::Verified`] before trusting `anchor` here.
+///
+/// # Semantics
+///
+/// - Enforces Go's `db_id` binding rule (`anchor.db_id != live_db_id` fails
+///   whenever `anchor.version == ANCHOR_VERSION_V1` or `!anchor.db_id.is_empty()`).
+///   An empty v2 anchor (`db_id == ""`, all scopes `seq == 0`) permits
+///   legitimate post-anchor initial writes.
+/// - For every anchored network scope (`net.seq > 0`) and platform scope
+///   (`platform.seq > 0`): verifies scope homogeneity, per-event chain integrity
+///   (via [`verify_audit_chain_with_options`] with `legacy_audit_without_head: true`),
+///   presence of `anchored_seq`, and constant-time hash equality at
+///   `anchored_seq`. Post-anchor growth (`live_max_seq >= anchored_seq`) passes.
+pub fn verify_anchor_against_chains(
+    anchor: &AuditAnchor,
+    live_db_id: &str,
+    platform_events: &[AuditEventRecord],
+    network_events: &BTreeMap<&str, &[AuditEventRecord]>,
+) -> Result<AnchorChainReport, AnchorError> {
+    let _ = verify_anchor(anchor, None)?;
+
+    let mut findings = Vec::new();
+    if !ct_eq_slices(anchor.db_id.as_bytes(), live_db_id.as_bytes())
+        && (anchor.version == ANCHOR_VERSION_V1 || !anchor.db_id.is_empty())
+    {
+        findings.push(AnchorChainFinding::DbIdMismatch {
+            anchored: anchor.db_id.clone(),
+            live: live_db_id.to_string(),
+        });
+    }
+
+    let mut scopes_checked: usize = 0;
+    for net in &anchor.networks {
+        if net.seq == 0 {
+            continue;
+        }
+        scopes_checked += 1;
+        let events = network_events
+            .get(net.network_id.as_str())
+            .copied()
+            .unwrap_or(&[]);
+        verify_scope_against_anchor(&net.network_id, net.seq, &net.hash, events, &mut findings);
+    }
+
+    if let Some(platform) = &anchor.platform {
+        if platform.seq > 0 {
+            scopes_checked += 1;
+            verify_scope_against_anchor(
+                "",
+                platform.seq,
+                &platform.hash,
+                platform_events,
+                &mut findings,
+            );
+        }
+    }
+
+    Ok(AnchorChainReport {
+        ok: findings.is_empty(),
+        scopes_checked,
+        findings,
+    })
 }
 
 #[cfg(test)]
@@ -516,5 +772,204 @@ mod tests {
         let want = hex::encode(mac.finalize().into_bytes());
         want_json.clear();
         assert_eq!(got, want);
+    }
+
+    #[test]
+    fn anchor_mac_raw_and_verify_reject_uppercase_malformed_and_preserve_missing_mac() {
+        let mut a = sample_v2();
+        let raw = compute_anchor_mac_raw(&a, TEST_KEY).expect("raw mac");
+        let hex_mac = compute_anchor_mac(&a, TEST_KEY).expect("hex mac");
+        assert_eq!(hex::encode(raw.as_slice()), hex_mac);
+        assert_eq!(compute_anchor_mac_raw(&a, &[]), Err(AnchorError::EmptyKey));
+
+        // D2 preserved: empty or None mac with key returns MissingMac.
+        a.mac = None;
+        assert_eq!(
+            verify_anchor(&a, Some(TEST_KEY)),
+            Ok(AnchorAuthStatus::MissingMac)
+        );
+        a.mac = Some(String::new());
+        assert_eq!(
+            verify_anchor(&a, Some(TEST_KEY)),
+            Ok(AnchorAuthStatus::MissingMac)
+        );
+
+        // Exact lowercase 64-hex verifies.
+        a.mac = Some(hex_mac.clone());
+        assert_eq!(
+            verify_anchor(&a, Some(TEST_KEY)),
+            Ok(AnchorAuthStatus::Verified)
+        );
+
+        // Uppercase, mixed-case, truncated, extended, non-hex, and bit-flipped MACs all fail.
+        let mut mixed = hex_mac.clone();
+        if let Some(pos) = mixed.find(|c: char| c.is_ascii_lowercase()) {
+            let up = mixed[pos..=pos].to_ascii_uppercase();
+            mixed.replace_range(pos..=pos, &up);
+        }
+        let mut flipped = hex_mac.clone();
+        let replacement = if flipped.starts_with('0') { "1" } else { "0" };
+        flipped.replace_range(0..1, replacement);
+
+        for bad in [
+            hex_mac.to_ascii_uppercase(),
+            mixed,
+            hex_mac[..62].to_string(),
+            format!("{hex_mac}00"),
+            "z".repeat(64),
+            flipped,
+        ] {
+            a.mac = Some(bad);
+            assert_eq!(
+                verify_anchor(&a, Some(TEST_KEY)),
+                Err(AnchorError::MacMismatch)
+            );
+        }
+    }
+
+    fn make_scope_chain(
+        scope: &str,
+        len: usize,
+        start_ms: i64,
+        id_prefix: &str,
+    ) -> Vec<crate::audit::AuditEventRecord> {
+        let mut out = Vec::with_capacity(len);
+        let mut prev = String::new();
+        for i in 1..=len {
+            let mut ev = crate::audit::AuditEventRecord {
+                prev_hash: prev.clone(),
+                id: format!("{id_prefix}-{i}"),
+                network_id: scope.to_string(),
+                seq: i as i64,
+                occurred_at_ms: start_ms + (i as i64) * 1_000,
+                actor_type: "system".to_string(),
+                action: "test.event".to_string(),
+                ..Default::default()
+            };
+            let h = crate::audit::audit_hash(&ev);
+            ev.hash = h.clone();
+            prev = h;
+            out.push(ev);
+        }
+        out
+    }
+
+    #[test]
+    fn anchor_db_id_from_events_orders_like_go_sql_and_handles_empty() {
+        assert_eq!(anchor_db_id_from_events(core::iter::empty()), "");
+
+        // Tie on occurred_at_ms broken by network_id ASC ("" < "net-a" < "net-b"),
+        // then seq ASC.
+        let e_net_b = crate::audit::AuditEventRecord {
+            id: "ev-b".to_string(),
+            network_id: "net-b".to_string(),
+            seq: 1,
+            occurred_at_ms: 1_000,
+            ..Default::default()
+        };
+        let e_plat_seq2 = crate::audit::AuditEventRecord {
+            id: "ev-plat-2".to_string(),
+            network_id: String::new(),
+            seq: 2,
+            occurred_at_ms: 1_000,
+            ..Default::default()
+        };
+        let e_plat_seq1 = crate::audit::AuditEventRecord {
+            id: "ev-plat-1".to_string(),
+            network_id: String::new(),
+            seq: 1,
+            occurred_at_ms: 1_000,
+            ..Default::default()
+        };
+        let e_earlier = crate::audit::AuditEventRecord {
+            id: "ev-earliest".to_string(),
+            network_id: "net-z".to_string(),
+            seq: 9,
+            occurred_at_ms: 999,
+            ..Default::default()
+        };
+
+        let tied = [&e_net_b, &e_plat_seq2, &e_plat_seq1];
+        assert_eq!(anchor_db_id_from_events(tied), anchor_db_id("ev-plat-1"));
+
+        let with_earlier = [&e_net_b, &e_plat_seq1, &e_earlier];
+        assert_eq!(
+            anchor_db_id_from_events(with_earlier),
+            anchor_db_id("ev-earliest")
+        );
+    }
+
+    #[test]
+    fn verify_anchor_against_chains_accepts_growth_and_empty_v2_and_flags_violations() {
+        let plat_chain = make_scope_chain("", 4, 1_000, "plat");
+        let net_chain = make_scope_chain("net-1", 5, 2_000, "net1");
+        let live_db_id = anchor_db_id_from_events(plat_chain.iter().chain(net_chain.iter()));
+        assert_eq!(live_db_id, anchor_db_id("plat-1"));
+
+        // Anchor captured at plat seq 2, net-1 seq 3 (live chains have grown further).
+        let anchor = AuditAnchor {
+            version: ANCHOR_VERSION_V2,
+            created_at: "2026-12-20T00:00:00Z".to_string(),
+            db_id: live_db_id.clone(),
+            networks: vec![AnchorNetwork {
+                network_id: "net-1".to_string(),
+                slug: "alpha".to_string(),
+                seq: 3,
+                hash: net_chain[2].hash.clone(),
+            }],
+            platform: Some(AnchorCheckpoint {
+                seq: 2,
+                hash: plat_chain[1].hash.clone(),
+            }),
+            mac: None,
+        };
+
+        let mut net_map: alloc::collections::BTreeMap<&str, &[crate::audit::AuditEventRecord]> =
+            alloc::collections::BTreeMap::new();
+        net_map.insert("net-1", &net_chain);
+
+        let rep = verify_anchor_against_chains(&anchor, &live_db_id, &plat_chain, &net_map)
+            .expect("valid growth");
+        assert!(rep.ok, "unexpected findings: {:?}", rep.findings);
+        assert_eq!(rep.scopes_checked, 2);
+        assert!(rep.findings.is_empty());
+
+        // Empty v2 anchor permits post-anchor initial writes.
+        let empty_v2 = AuditAnchor {
+            version: ANCHOR_VERSION_V2,
+            created_at: "2026-12-20T00:00:00Z".to_string(),
+            db_id: String::new(),
+            networks: Vec::new(),
+            platform: Some(AnchorCheckpoint {
+                seq: 0,
+                hash: String::new(),
+            }),
+            mac: None,
+        };
+        let rep_empty = verify_anchor_against_chains(&empty_v2, &live_db_id, &plat_chain, &net_map)
+            .expect("empty v2");
+        assert!(rep_empty.ok);
+        assert_eq!(rep_empty.scopes_checked, 0);
+
+        // Truncated network chain + mismatched db_id reported together.
+        let mut trunc_map = alloc::collections::BTreeMap::new();
+        trunc_map.insert("net-1", &net_chain[..2]);
+        let rep_bad =
+            verify_anchor_against_chains(&anchor, "0000000000000000", &plat_chain, &trunc_map)
+                .expect("report with findings");
+        assert!(!rep_bad.ok);
+        assert!(rep_bad
+            .findings
+            .contains(&AnchorChainFinding::DbIdMismatch {
+                anchored: live_db_id.clone(),
+                live: "0000000000000000".to_string(),
+            }));
+        assert!(rep_bad
+            .findings
+            .contains(&AnchorChainFinding::ScopeEventMissing {
+                scope: "net-1".to_string(),
+                anchored_seq: 3,
+                live_max_seq: 2,
+            }));
     }
 }
