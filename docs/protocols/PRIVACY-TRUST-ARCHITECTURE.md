@@ -274,3 +274,95 @@ Circula makes **explicit, falsifiable engineering claims** and refuses to overst
 | [`docs/protocols/disclosure-bundle.schema.json`](disclosure-bundle.schema.json) | Draft 2020-12 JSON Schema enforcing `circula.disclosure.v1` structure, hex formats, denylist, and purpose allowlists | Validated by `test_disclosure.py` (`Draft202012Validator.check_schema`) |
 | [`docs/protocols/disclosure-vectors.json`](disclosure-vectors.json) | Deterministic cross-language conformance vectors (valid bundles, pairwise unlinkability, negative controls, authorization matrix, blinded witness quorum) | Byte-exact verified by `TestDisclosureVectorsByteExactConformance` (Go) and `test_disclosure.py` (Python) |
 | [`docs/protocols/conformance/test_disclosure.py`](conformance/test_disclosure.py) | Independent Python unittest conformance suite auto-discovered by `scripts/run-protocol-conformance.sh` | `python3 -B -m unittest discover -s docs/protocols/conformance -p 'test_disclosure.py' -v` |
+
+---
+
+## 10. Blinded Witness Gossip & Portable Cryptographic Equivocation Proofs
+
+To detect split-view attacks and state rollbacks across independent external witnesses (`TB7b`) without blockchain dependencies, global consensus, or revealing network UUIDv7s, Circula defines a provider-independent blinded witness gossip protocol (`circula.witness.gossip.v1`) and portable third-party-verifiable equivocation proofs (`circula.witness.equivocation.v1`), implemented in [`internal/disclosure/gossip.go`](../../internal/disclosure/gossip.go) and formalized in [`witness-gossip-v1.schema.json`](witness-gossip-v1.schema.json).
+
+### 10.1 Domain Separation and Canonical Binary Preimage
+
+Gossip observations use the dedicated raw domain separation tag **`"circula.witness.gossip.v1\n"`** (`DomainWitnessGossipV1`), which is strictly disjoint from `"circula.witness.anchor.v1\n"`, `"circula.witness.scope.v1\n"`, `"circula.checkpoint.v1\n"`, `"circula.state.checkpoint.v1\n"`, and `"circula.disclosure.v1\n"`.
+
+`CanonicalGossipObservationBytes(obs)` encodes every authenticated field with length-prefixed binary framing (`U64_BE(len) || bytes`, `I64_BE` for timestamps and sequence counters) over strictly ascending unique `record.attestations`:
+
+```text
+"circula.witness.gossip.v1\n"
+ || lp(schema_version)                 // "circula.witness.gossip.v1"
+ || lp(peer_witness_id)
+ || I64_BE(observed_at_ms)
+ || lp(record.summary.schema_version)  // "circula.witness.anchor.v1"
+ || lp(record.summary.blinded_scope_id)
+ || I64_BE(record.summary.audit_seq)
+ || lp(record.summary.audit_hash)
+ || I64_BE(record.summary.ledger_seq)
+ || I64_BE(record.summary.backup_seq)
+ || lp(record.summary.state_root)
+ || I64_BE(record.summary.created_at_ms)
+ || U64_BE(len(record.attestations))
+ || [lp(att.witness_id) || lp(att.signature_hex) for att in sorted record.attestations]
+```
+
+- **Zero PII / Zero Network UUIDv7:** Gossip envelopes carry ONLY `BlindedScopeID` (64 lowercase hex), sequence numbers, cryptographic roots/digests, and strict RFC 8032 Ed25519 signatures. Raw `network_id` values are rejected by both the Go validator and `witness-gossip-v1.schema.json` (`additionalProperties: false`).
+- **Fail-Closed Verification-First (`ReconcileWitnessGossip`):** Before comparing any pair of observations, `ReconcileWitnessGossip` validates the witness roster (rejecting invalid thresholds, small-order/non-canonical public keys, and duplicate public keys across distinct witness IDs) and strictly verifies **every** observation's `gossip_signature_hex` AND its underlying M-of-N `WitnessRecord` quorum. Any single forged gossip signature or under-quorum record aborts reconciliation fail-closed.
+
+### 10.2 Portable Third-Party-Verifiable Equivocation Proofs (`circula.witness.equivocation.v1`)
+
+When two quorum-verified observations sharing the same `blinded_scope_id` provably contradict each other, `ReconcileWitnessGossip` constructs a deterministic, self-contained `EquivocationProof` (`record_a`, `record_b`, `kind`, `blinded_scope_id`, `detected_at_ms`) that any independent verifier holding only the pinned witness public keys can verify offline via `VerifyEquivocationProof`:
+
+| Equivocation `kind` | Provable Contradiction Predicate (over two M-of-N quorum-verified records sharing `blinded_scope_id`) | Security Meaning |
+|---|---|---|
+| `audit_hash_equivocation` | `A.audit_seq == B.audit_seq` AND `A.audit_hash != B.audit_hash` (constant-time comparison) | Split-view audit history rewrite at identical sequence number. |
+| `state_root_equivocation` | `A.audit_seq == B.audit_seq` AND `A.ledger_seq == B.ledger_seq` AND `A.state_root != B.state_root` | Divergent committed ledger state (accounts/entries/commitments) at identical `(audit_seq, ledger_seq)`. |
+| `rollback_regression` | Vector-clock counter inversion (`!(A <= B)` AND `!(B <= A)` componentwise across `(audit_seq, ledger_seq, backup_seq)`), **or** strictly later signed `created_at_ms` paired with any strictly regressed sequence counter | Provable history fork or host rollback to an earlier state; honest earlier-vs-later historical checkpoints never false-positive. |
+
+**False-Accusation Rejection:** `VerifyEquivocationProof` independently verifies BOTH `record_a` and `record_b` M-of-N witness quorums, verifies matching `blinded_scope_id`, and enforces the exact contradiction predicate for `kind`. Submitting two monotonically consistent quorum-signed records or under-quorum records fails closed (`ErrNoEquivocationContradiction` / `ErrInsufficientQuorum`), preventing forged equivocation accusations.
+
+### 10.3 Gossip Protocol Residual Limitations and Conformance Artifacts
+
+- **Threshold & Connectivity Assumptions:** Detection holds while fewer than `M` witnesses collude with a malicious host (`TA-9`) and at least one gossip path eventually exchanges observations between peers that witnessed divergent views. Gossip does not replace host durability (`TA-11`) or prevent a live host compromise (`TA-3`, `TA-5`).
+- **Conformance Artifacts:**
+  - [`docs/protocols/witness-gossip-v1.schema.json`](witness-gossip-v1.schema.json) — Draft 2020-12 strict schema (`oneOf` observation / equivocation proof, `additionalProperties: false`).
+  - [`docs/protocols/witness-gossip-v1-vectors.json`](witness-gossip-v1-vectors.json) — Deterministic cross-language vectors (consistent 2-of-3 reconciliation, `audit_hash_equivocation`, `state_root_equivocation`, `rollback_regression`, false-accusation negative control, forged gossip signature, and under-quorum negative control).
+  - [`docs/protocols/conformance/test_witness_gossip.py`](conformance/test_witness_gossip.py) — Independent Python conformance suite validating Draft 2020-12 schema, `strict_json`, canonical binary SHA-256 preimages, contradiction predicates, and negative schema controls.
+
+---
+
+## 11. Executable Trust-Boundary Compartment Policy & Pre-Release Correlation Audit
+
+To turn Circula's trust-boundary tables (`TB2`–`TB7`) and privacy invariants into executable fail-closed checks—and to bridge `internal/statecommit` ledger commitments cleanly into selective `internal/disclosure` proofs—Circula provides three library modules inside [`internal/disclosure/`](../../internal/disclosure/) with zero third-party Go dependencies, preserving `DEC-001` (embedded SQLite single-writer) and keeping `FNET-203` future/unwired.
+
+### 11.1 Executable Compartment Crossing Policy (`ValidateBoundaryCrossing`)
+
+[`internal/disclosure/compartment.go`](../../internal/disclosure/compartment.go) defines five enforceable `TrustBoundary` compartments inspected recursively across nested maps and slices (case- and whitespace-normalized, bounded recursion depth `32`, fail-closed on unknown boundaries or empty payloads):
+
+| `TrustBoundary` | Strict Allowlist | Explicitly Blocked Keys (Fail-Closed) | Governing Spec |
+|---|---|---|---|
+| `TB2ToTB4AuditMirror` | 12 flat metadata keys (`network_id`, `seq`, `id`, `occurred_at`, `actor_type`, `actor_id`, `action`, `target_type`, `target_id`, `request_id`, `prev_hash`, `hash`) | `summary_before`, `summary_after`, `reason`, `subject_ids`, `idem_ref`, `balance`, `amount`, `note`, `display_name`, `handle`, all global secret/PII keys, and any nested map keys | `CPS-013` §4.2, `SEC-018` |
+| `TB2ToTB4AuditAnchor` | Top-level (`version`, `created_at`, `db_id`, `networks`, `platform`, `mac`), `networks[]` (`network_id`, `slug`, `seq`, `hash`), `platform` (`seq`, `hash`) | `summary_before`, `summary_after`, `reason`, `subject_ids`, `member_id`, `account_id`, `actor_id`, `target_id`, `amount`, `balance`, `note`, `request_id`, `idem_ref`, all global secret/PII keys | `CPS-013` §4.1, `RB-010` |
+| `TB2ToTB7BlindedWitness` | Top-level (`schema_version`, `blinded_scope_id`, `audit_seq`, `audit_hash`, `ledger_seq`, `backup_seq`, `state_root`, `created_at_ms`, `attestations`), `attestations[]` (`witness_id`, `signature_hex`) | Raw `network_id`, `slug`, `member_id`, `account_id`, `amount`, `balance`, `reason`, `summary_before`, `summary_after`, `subject_ids`, `note`, `request_id`, `idem_ref`, all global secret/PII keys | `PRIVACY-TRUST-ARCHITECTURE.md` §1, §3.4, §10 |
+| `TB2ToMemberAuditView` | Member-scrubbed event metadata (`id`, `network_id`, `seq`, `occurred_at`, `actor_type`, `actor_id`, `action`, `target_type`, `target_id`, `reason`, `summary_before`, `summary_after`); inside `summary_before`/`summary_after` (both map and JSON string): ONLY `memberSafeKeys` (`status`, `amount`, `outcome`, `transaction_status`, `original_status`, `reversed_total`, `effective_limit`) | `prev_hash`, `hash`, `subject_ids`, `request_id`, `idem_ref`, non-allowlisted summary keys, unstructured free-text summary strings, all global secret/PII keys | `internal/service/audit_read.go`, `DAT-033`, `SEC-019`, `FR-082` |
+| `TB2ToExternalVerifier` | `DisclosureBundle`, `SelectiveEntryProof`, `SelectiveBalanceProof`, `PublicConservationBundle`, and purpose-allowlist keys; `network_id` permitted **only** when blinded/committed as 64 lowercase hex | All 12 `globalForbiddenFields` (`password_hash`, `mfa_secret`, `recovery_code`, `session_token`, `api_token`, `email`, `phone`, `ip_address`, `request_id`, `idem_ref`, `activity_signals`, `raw_person_id`), raw `network_id`, `slug`, `member_id`, `account_id`, `counterparty_id`, `note`, `reason`, `summary_before`, `summary_after`, `subject_ids` (including inside `disclosed_fields[].name`) | `circula.disclosure.v1` (§3.5) |
+
+### 11.2 Pre-Release Batch Correlation Risk Audit (`AnalyzeCorrelationRisk`)
+
+Before releasing a batch of `DisclosureBundle` artifacts across verifiers, `AnalyzeCorrelationRisk(bundles)` scans for five concrete metadata and cryptographic correlation hazards:
+
+| Risk Code | Severity | Detection Condition | Privacy Impact |
+|---|---|---|---|
+| `risk_salt_reuse` | `critical` | Identical `salt_hex` appears on two or more disclosed fields (within one bundle or across bundles) | Compromises 256-bit commitment hiding and enables cross-field/cross-bundle linkage. |
+| `risk_nonce_reuse` | `high` | Identical replay `nonce` appears on two or more bundles | Enables replay correlation and links separate disclosures. |
+| `risk_cross_audience_pseudonym` | `critical` | Identical `pseudonym`, `counterparty_pseudonym`, or `subject_pseudonym` value disclosed to two or more distinct `audience`s | Defeats pairwise unlinkability across colluding verifiers. |
+| `risk_timestamp_correlation` | `warning` | Identical exact millisecond `issued_at_ms` shared across two or more distinct `audience`s | Enables statistical timing correlation; callers should apply coarse time bucketing. |
+| `risk_raw_uuid_leak` | `high` (blinded/pseudonym fields) / `warning` (other fields) | RFC 9562 UUIDv7 pattern matched inside any disclosed field value | Leaks raw internal member/transaction identifiers and their embedded 48-bit creation timestamp. |
+
+### 11.3 Selective Ledger & Zero-PII Public Conservation Bridge (`ledger_proof.go`)
+
+[`internal/disclosure/ledger_proof.go`](../../internal/disclosure/ledger_proof.go) bridges `internal/statecommit` (`StateCommitment`, `SignedStateCheckpoint`, `QuorumStateCheckpoint`, RFC 6962 `InclusionProof`) with `internal/disclosure`:
+
+1. **`BuildSelectiveEntryDisclosure` / `VerifySelectiveEntryDisclosure` (`SelectiveEntryProof`):** Enforces `AuthorizeDisclosure` fail-closed (`PurposeSingleTradeProof`), computes the canonical `StateCommitment` and RFC 6962 `EntryInclusionProof` inside `EntriesRoot`, binds a selective `DisclosureBundle` (carrying only authorized allowlisted fields and pairwise pseudonyms) to `PublicVerificationContext.StateRoot == checkpoint.CommitmentHash`, and verifies the external `QuorumStateCheckpoint` or `SignedStateCheckpoint` signature **first**, then `VerifyBundle`, then constant-time root/commitment binding and `VerifyInclusionProofAgainst(EntryCount, EntriesRoot)`. Zero unrelated accounts, balances, counterparty raw IDs, notes, or entries appear in the serialized proof.
+2. **`BuildSelectiveBalanceDisclosure` / `VerifySelectiveBalanceDisclosure` (`SelectiveBalanceProof`):** Same verification-first pattern for `PurposeBalanceAttestation` proving account inclusion in `StateCommitment.AccountsRoot` while hiding all other accounts and the member's raw UUIDv7.
+3. **`BuildPublicConservationBundle` / `VerifyPublicConservationBundle` (`PublicConservationBundle`, `circula.conservation.public.v1`):** Exposes ONLY `(PublicVerificationContext, AccountsRoot, EntriesRoot, AuditRoot, AccountCount, EntryCount, NetBalanceSum=0, NetEntrySum=0, QuorumStateCheckpoint)` so an independent third party can verify witness quorum authenticity and exact zero-sum ledger conservation with zero access to private member or transaction data.
+
+**Residual Limitations:** Selective inclusion proofs reveal `tree_size` (`EntryCount` or `AccountCount`) and the leaf's sorted `leaf_index` inside the committed Merkle tree, and `StateCheckpointPayload.Context` retains the deployment's `DomainContext` signed by checkpoint witnesses. Full hiding of `leaf_index`, `tree_size`, or host-side plaintext balances from a live host operator (`TA-3`, `TA-5`) remains outside this non-ZK, stdlib-only layer.
