@@ -6,8 +6,9 @@
 //! - Built exclusively on audited RustCrypto and Dalek primitives (`sha2`,
 //!   `hmac`, `subtle`, `zeroize`, `ed25519-dalek`).
 //! - All secret containers ([`secret::SecretBytes`], [`secret::SecretKey32`],
-//!   [`checkpoint::Ed25519CheckpointSigner`]) zeroize key material on drop
-//!   (`ZeroizeOnDrop`) and redact [`core::fmt::Debug`] output (`[REDACTED]`).
+//!   [`checkpoint::Ed25519CheckpointSigner`], [`commitment::Ed25519StateCheckpointSigner`])
+//!   zeroize key material on drop (`ZeroizeOnDrop`) and redact [`core::fmt::Debug`]
+//!   output (`[REDACTED]`).
 //! - All MAC, digest, and fingerprint comparisons use [`subtle::ConstantTimeEq`].
 //!
 //! # Modules
@@ -26,6 +27,13 @@
 //! - [`checkpoint`]: Domain-separated Ed25519 checkpoint signing, strict
 //!   verification, monotonic rollback/equivocation detection, and M-of-N
 //!   threshold quorum verification.
+//! - [`merkle`]: RFC 6962 SHA-256 Merkle trees, inclusion proofs, and
+//!   append-only consistency proofs, byte-identical to Go
+//!   `internal/statecommit/merkle.go`.
+//! - [`commitment`]: Canonical cryptographic state commitments (`i128` exact
+//!   zero-sum conservation), authenticated ledger transition chains, and
+//!   state-bound Ed25519 single-signer & M-of-N quorum checkpoints,
+//!   byte-identical to Go `internal/statecommit/{canonical,commitment,checkpoint}.go`.
 //! - [`replay`]: Domain-separated canonical idempotency fingerprinting and
 //!   constant-time payload-mismatch detection.
 //! - [`rollback`]: Read-only verification of Go's signed backup rollback anchor
@@ -110,9 +118,11 @@ pub mod anchor;
 pub mod audit;
 pub mod backup;
 pub mod checkpoint;
+pub mod commitment;
 mod framing;
 mod go_json;
 pub mod manifest;
+pub mod merkle;
 pub mod replay;
 pub mod rollback;
 pub mod secret;
