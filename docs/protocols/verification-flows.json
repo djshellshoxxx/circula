@@ -1,0 +1,738 @@
+{
+  "version": "1.0.0",
+  "schema_version": "circula.verification-flows.v1",
+  "status": "recovered-not-approved",
+  "baseline": "376b22732da713570beb39fd866b2621a9b4dfec",
+  "flows": [
+    {
+      "id": "offline_snapshot_verification",
+      "title": "Offline Ledger Snapshot Verification (CPS-002 / CPS-013)",
+      "cps_volumes": [
+        "CPS-002",
+        "CPS-013",
+        "CPS-017"
+      ],
+      "guarantee_levels_on_pass": [
+        "self_consistent_only"
+      ],
+      "failure_codes": [
+        "E_SCHEMA_UNSUPPORTED",
+        "E_INPUT_INVALID",
+        "E_SYSTEM_ACCOUNT_VIOLATION",
+        "E_BALANCE_BOUND_EXCEEDED",
+        "E_DOUBLE_ENTRY_VIOLATION",
+        "E_BALANCE_MISMATCH",
+        "E_CONSERVATION_VIOLATION",
+        "E_REVERSAL_MISMATCH",
+        "E_CREDIT_WITNESS_INVALID",
+        "E_CREDIT_LIMIT_VIOLATION",
+        "E_AUDIT_DELIMITER_VIOLATION",
+        "E_AUDIT_SEQUENCE_GAP",
+        "E_AUDIT_CHAIN_BROKEN",
+        "E_AUDIT_HASH_MISMATCH",
+        "E_AUDIT_HEAD_MISMATCH"
+      ],
+      "entry_node": "ingest_snapshot",
+      "terminal_nodes": [
+        "pass_self_consistent",
+        "fail_input",
+        "fail_ledger",
+        "fail_credit_witness",
+        "fail_audit_chain"
+      ],
+      "nodes": [
+        {
+          "id": "ingest_snapshot",
+          "label": "Decode strict JSON snapshot and check schema version",
+          "kind": "entry",
+          "check_name": "snapshot.schema_and_bounds"
+        },
+        {
+          "id": "check_accounts",
+          "label": "Validate single system account and balance bounds",
+          "kind": "check",
+          "check_name": "snapshot.accounts_and_system"
+        },
+        {
+          "id": "check_double_entry",
+          "label": "Verify posted legs, exact conservation, and reversals",
+          "kind": "check",
+          "check_name": "snapshot.transactions_and_double_entry"
+        },
+        {
+          "id": "check_credit_witnesses",
+          "label": "Replay historical posting_credit_checks witnesses",
+          "kind": "check",
+          "check_name": "snapshot.historical_credit_limits"
+        },
+        {
+          "id": "check_audit_and_digest",
+          "label": "Verify 0x1F audit chain, audit_heads, and account digest",
+          "kind": "check",
+          "check_name": "audit.hash_chain_and_delimiters"
+        },
+        {
+          "id": "pass_self_consistent",
+          "label": "Emit verification.result.v1 (self_consistent_only)",
+          "kind": "accept",
+          "guarantee_level": "self_consistent_only"
+        },
+        {
+          "id": "fail_input",
+          "label": "Reject unsupported schema or invalid snapshot input",
+          "kind": "reject",
+          "failure_code": "E_SCHEMA_UNSUPPORTED"
+        },
+        {
+          "id": "fail_ledger",
+          "label": "Reject conservation, balance, or double-entry violation",
+          "kind": "reject",
+          "failure_code": "E_CONSERVATION_VIOLATION"
+        },
+        {
+          "id": "fail_credit_witness",
+          "label": "Reject missing, tampered, or breached credit witness",
+          "kind": "reject",
+          "failure_code": "E_CREDIT_WITNESS_INVALID"
+        },
+        {
+          "id": "fail_audit_chain",
+          "label": "Reject audit delimiter, sequence, hash, or head failure",
+          "kind": "reject",
+          "failure_code": "E_AUDIT_HASH_MISMATCH"
+        }
+      ],
+      "edges": [
+        {
+          "from": "ingest_snapshot",
+          "to": "check_accounts",
+          "condition": "schema valid",
+          "outcome": "proceed"
+        },
+        {
+          "from": "ingest_snapshot",
+          "to": "fail_input",
+          "condition": "schema unsupported or malformed",
+          "outcome": "reject"
+        },
+        {
+          "from": "check_accounts",
+          "to": "check_double_entry",
+          "condition": "accounts valid",
+          "outcome": "proceed"
+        },
+        {
+          "from": "check_accounts",
+          "to": "fail_ledger",
+          "condition": "system account or bound violation",
+          "outcome": "reject"
+        },
+        {
+          "from": "check_double_entry",
+          "to": "check_credit_witnesses",
+          "condition": "balances and reversals reconcile",
+          "outcome": "proceed"
+        },
+        {
+          "from": "check_double_entry",
+          "to": "fail_ledger",
+          "condition": "conservation or leg mismatch",
+          "outcome": "reject"
+        },
+        {
+          "from": "check_credit_witnesses",
+          "to": "check_audit_and_digest",
+          "condition": "witnesses replay cleanly",
+          "outcome": "proceed"
+        },
+        {
+          "from": "check_credit_witnesses",
+          "to": "fail_credit_witness",
+          "condition": "witness invalid or limit exceeded",
+          "outcome": "reject"
+        },
+        {
+          "from": "check_audit_and_digest",
+          "to": "pass_self_consistent",
+          "condition": "audit chain, head, and digest valid",
+          "outcome": "accept"
+        },
+        {
+          "from": "check_audit_and_digest",
+          "to": "fail_audit_chain",
+          "condition": "audit or digest violation",
+          "outcome": "reject"
+        }
+      ]
+    },
+    {
+      "id": "external_checkpoint_anchoring",
+      "title": "External Signed Checkpoint and Multi-Scope Bundle Anchoring (CPS-013 §6)",
+      "cps_volumes": [
+        "CPS-013"
+      ],
+      "guarantee_levels_on_pass": [
+        "externally_checkpointed",
+        "quorum_attested"
+      ],
+      "failure_codes": [
+        "E_INPUT_INVALID",
+        "E_CHECKPOINT_SIGNATURE_INVALID",
+        "E_STATE_COMMITMENT_INVALID",
+        "E_ROLLBACK_DETECTED",
+        "E_EQUIVOCATION_DETECTED"
+      ],
+      "entry_node": "parse_checkpoint_envelope",
+      "terminal_nodes": [
+        "pass_externally_checkpointed",
+        "pass_quorum_attested",
+        "fail_signature",
+        "fail_commitment_binding",
+        "fail_progression"
+      ],
+      "nodes": [
+        {
+          "id": "parse_checkpoint_envelope",
+          "label": "Decode checkpoint or bundle payload and domain tag",
+          "kind": "entry",
+          "check_name": "history.checkpoint_envelope"
+        },
+        {
+          "id": "verify_ed25519_auth",
+          "label": "Verify strict RFC 8032 Ed25519 key and signature(s)",
+          "kind": "gate",
+          "check_name": "history.checkpoint_signatures"
+        },
+        {
+          "id": "verify_state_binding",
+          "label": "Recompute StateCommitment or BundleHash and cross-check",
+          "kind": "check",
+          "check_name": "statecommit.commitment_binding"
+        },
+        {
+          "id": "verify_monotonic_chain",
+          "label": "Check prev_bundle_hash, tenant retention, and sequences",
+          "kind": "check",
+          "check_name": "history.monotonic_progression"
+        },
+        {
+          "id": "classify_attestation",
+          "label": "Classify single-signer vs M-of-N quorum attestation",
+          "kind": "gate",
+          "check_name": "history.quorum_classification"
+        },
+        {
+          "id": "pass_externally_checkpointed",
+          "label": "Emit verification.result.v1 (externally_checkpointed)",
+          "kind": "accept",
+          "guarantee_level": "externally_checkpointed"
+        },
+        {
+          "id": "pass_quorum_attested",
+          "label": "Emit verification.result.v1 (quorum_attested)",
+          "kind": "accept",
+          "guarantee_level": "quorum_attested"
+        },
+        {
+          "id": "fail_signature",
+          "label": "Reject weak key, forged sig, duplicate signer, or low quorum",
+          "kind": "reject",
+          "failure_code": "E_CHECKPOINT_SIGNATURE_INVALID"
+        },
+        {
+          "id": "fail_commitment_binding",
+          "label": "Reject mismatched state commitment or bundle hash",
+          "kind": "reject",
+          "failure_code": "E_STATE_COMMITMENT_INVALID"
+        },
+        {
+          "id": "fail_progression",
+          "label": "Reject rollback, deleted tenant scope, or equivocation",
+          "kind": "reject",
+          "failure_code": "E_ROLLBACK_DETECTED"
+        }
+      ],
+      "edges": [
+        {
+          "from": "parse_checkpoint_envelope",
+          "to": "verify_ed25519_auth",
+          "condition": "envelope well-formed",
+          "outcome": "proceed"
+        },
+        {
+          "from": "parse_checkpoint_envelope",
+          "to": "fail_signature",
+          "condition": "malformed envelope or domain tag",
+          "outcome": "reject"
+        },
+        {
+          "from": "verify_ed25519_auth",
+          "to": "verify_state_binding",
+          "condition": "strict signature or quorum valid",
+          "outcome": "proceed"
+        },
+        {
+          "from": "verify_ed25519_auth",
+          "to": "fail_signature",
+          "condition": "signature or quorum invalid",
+          "outcome": "reject"
+        },
+        {
+          "from": "verify_state_binding",
+          "to": "verify_monotonic_chain",
+          "condition": "commitment roots match",
+          "outcome": "proceed"
+        },
+        {
+          "from": "verify_state_binding",
+          "to": "fail_commitment_binding",
+          "condition": "commitment root mismatch",
+          "outcome": "reject"
+        },
+        {
+          "from": "verify_monotonic_chain",
+          "to": "classify_attestation",
+          "condition": "progression monotonic and consistent",
+          "outcome": "proceed"
+        },
+        {
+          "from": "verify_monotonic_chain",
+          "to": "fail_progression",
+          "condition": "rollback, deletion, or equivocation",
+          "outcome": "reject"
+        },
+        {
+          "from": "classify_attestation",
+          "to": "pass_quorum_attested",
+          "condition": "verified unique signers meet threshold M (M at least 2)",
+          "outcome": "accept"
+        },
+        {
+          "from": "classify_attestation",
+          "to": "pass_externally_checkpointed",
+          "condition": "single trusted external signer verified",
+          "outcome": "accept"
+        }
+      ]
+    },
+    {
+      "id": "equivocation_detection",
+      "title": "Split-View Equivocation and Rollback Detection Across Observations",
+      "cps_volumes": [
+        "CPS-013"
+      ],
+      "guarantee_levels_on_pass": [
+        "externally_checkpointed",
+        "quorum_attested"
+      ],
+      "failure_codes": [
+        "E_CHECKPOINT_SIGNATURE_INVALID",
+        "E_ROLLBACK_DETECTED",
+        "E_EQUIVOCATION_DETECTED",
+        "E_MIRROR_DIVERGENCE"
+      ],
+      "entry_node": "collect_observations",
+      "terminal_nodes": [
+        "pass_consistent_history",
+        "fail_unauthenticated",
+        "fail_rollback",
+        "fail_equivocation",
+        "fail_mirror_divergence"
+      ],
+      "nodes": [
+        {
+          "id": "collect_observations",
+          "label": "Gather external checkpoints, bundles, and audit mirror",
+          "kind": "entry",
+          "check_name": "history.collect_observations"
+        },
+        {
+          "id": "authenticate_all",
+          "label": "Verify cryptographic signatures before comparing history",
+          "kind": "gate",
+          "check_name": "history.checkpoint_signatures"
+        },
+        {
+          "id": "compare_sequences",
+          "label": "Check monotonic audit_seq, ledger_seq, and backup_seq",
+          "kind": "check",
+          "check_name": "history.rollback_check"
+        },
+        {
+          "id": "compare_digests_ct",
+          "label": "Compare audit_hash and commitment digests in constant time",
+          "kind": "check",
+          "check_name": "history.equivocation_check"
+        },
+        {
+          "id": "cross_check_mirror",
+          "label": "Cross-check audit mirror hashes against checkpoints",
+          "kind": "check",
+          "check_name": "mirror.consistency"
+        },
+        {
+          "id": "pass_consistent_history",
+          "label": "History consistent without rollback or split-view",
+          "kind": "accept",
+          "guarantee_level": "quorum_attested"
+        },
+        {
+          "id": "fail_unauthenticated",
+          "label": "Reject forged or untrusted observation",
+          "kind": "reject",
+          "failure_code": "E_CHECKPOINT_SIGNATURE_INVALID"
+        },
+        {
+          "id": "fail_rollback",
+          "label": "Alert rollback regression or deleted scope",
+          "kind": "reject",
+          "failure_code": "E_ROLLBACK_DETECTED"
+        },
+        {
+          "id": "fail_equivocation",
+          "label": "Alert conflicting digests at equal sequence",
+          "kind": "reject",
+          "failure_code": "E_EQUIVOCATION_DETECTED"
+        },
+        {
+          "id": "fail_mirror_divergence",
+          "label": "Alert divergence between mirror stream and checkpoint",
+          "kind": "reject",
+          "failure_code": "E_MIRROR_DIVERGENCE"
+        }
+      ],
+      "edges": [
+        {
+          "from": "collect_observations",
+          "to": "authenticate_all",
+          "condition": "observations loaded",
+          "outcome": "proceed"
+        },
+        {
+          "from": "authenticate_all",
+          "to": "compare_sequences",
+          "condition": "all signatures valid",
+          "outcome": "proceed"
+        },
+        {
+          "from": "authenticate_all",
+          "to": "fail_unauthenticated",
+          "condition": "any signature invalid",
+          "outcome": "reject"
+        },
+        {
+          "from": "compare_sequences",
+          "to": "compare_digests_ct",
+          "condition": "sequences non-decreasing",
+          "outcome": "proceed"
+        },
+        {
+          "from": "compare_sequences",
+          "to": "fail_rollback",
+          "condition": "sequence decreased or tenant deleted",
+          "outcome": "reject"
+        },
+        {
+          "from": "compare_digests_ct",
+          "to": "cross_check_mirror",
+          "condition": "equal-seq digests identical",
+          "outcome": "proceed"
+        },
+        {
+          "from": "compare_digests_ct",
+          "to": "fail_equivocation",
+          "condition": "equal-seq digests diverge",
+          "outcome": "reject"
+        },
+        {
+          "from": "cross_check_mirror",
+          "to": "pass_consistent_history",
+          "condition": "mirror matches or absent",
+          "outcome": "accept"
+        },
+        {
+          "from": "cross_check_mirror",
+          "to": "fail_mirror_divergence",
+          "condition": "mirror hash diverges",
+          "outcome": "reject"
+        }
+      ]
+    },
+    {
+      "id": "selective_disclosure_verification",
+      "title": "Privacy-Preserving Selective Disclosure and Inclusion Verification (CPS-014)",
+      "cps_volumes": [
+        "CPS-013",
+        "CPS-014"
+      ],
+      "guarantee_levels_on_pass": [
+        "externally_checkpointed",
+        "quorum_attested"
+      ],
+      "failure_codes": [
+        "E_DISCLOSURE_INVALID",
+        "E_SELECTIVE_PROOF_INVALID",
+        "E_CHECKPOINT_SIGNATURE_INVALID",
+        "E_STATE_COMMITMENT_INVALID"
+      ],
+      "entry_node": "validate_bundle_policy",
+      "terminal_nodes": [
+        "pass_disclosure_verified",
+        "fail_policy_or_expiry",
+        "fail_issuer_signature",
+        "fail_merkle_inclusion"
+      ],
+      "nodes": [
+        {
+          "id": "validate_bundle_policy",
+          "label": "Check purpose allowlist, forbidden PII fields, audience, expiry",
+          "kind": "entry",
+          "check_name": "disclosure.policy_and_window"
+        },
+        {
+          "id": "verify_issuer_sig",
+          "label": "Verify strict Ed25519 issuer signature over bundle envelope",
+          "kind": "gate",
+          "check_name": "disclosure.issuer_signature"
+        },
+        {
+          "id": "verify_field_commitments",
+          "label": "Recompute salted field commitments and RFC 6962 inclusion proofs",
+          "kind": "check",
+          "check_name": "disclosure.merkle_inclusion"
+        },
+        {
+          "id": "verify_checkpoint_anchor",
+          "label": "Cross-check public_context state_root against checkpoint",
+          "kind": "check",
+          "check_name": "disclosure.checkpoint_anchor"
+        },
+        {
+          "id": "pass_disclosure_verified",
+          "label": "Accept selectively disclosed claim without exposing hidden fields",
+          "kind": "accept",
+          "guarantee_level": "externally_checkpointed"
+        },
+        {
+          "id": "fail_policy_or_expiry",
+          "label": "Reject forbidden field, wrong audience, or expired bundle",
+          "kind": "reject",
+          "failure_code": "E_DISCLOSURE_INVALID"
+        },
+        {
+          "id": "fail_issuer_signature",
+          "label": "Reject invalid issuer or checkpoint signature",
+          "kind": "reject",
+          "failure_code": "E_CHECKPOINT_SIGNATURE_INVALID"
+        },
+        {
+          "id": "fail_merkle_inclusion",
+          "label": "Reject tampered field value, salt, or Merkle audit path",
+          "kind": "reject",
+          "failure_code": "E_SELECTIVE_PROOF_INVALID"
+        }
+      ],
+      "edges": [
+        {
+          "from": "validate_bundle_policy",
+          "to": "verify_issuer_sig",
+          "condition": "purpose, audience, and window valid",
+          "outcome": "proceed"
+        },
+        {
+          "from": "validate_bundle_policy",
+          "to": "fail_policy_or_expiry",
+          "condition": "forbidden field or expired or audience mismatch",
+          "outcome": "reject"
+        },
+        {
+          "from": "verify_issuer_sig",
+          "to": "verify_field_commitments",
+          "condition": "issuer signature valid",
+          "outcome": "proceed"
+        },
+        {
+          "from": "verify_issuer_sig",
+          "to": "fail_issuer_signature",
+          "condition": "issuer signature invalid",
+          "outcome": "reject"
+        },
+        {
+          "from": "verify_field_commitments",
+          "to": "verify_checkpoint_anchor",
+          "condition": "all field proofs verify against fields_root",
+          "outcome": "proceed"
+        },
+        {
+          "from": "verify_field_commitments",
+          "to": "fail_merkle_inclusion",
+          "condition": "field commitment or inclusion proof invalid",
+          "outcome": "reject"
+        },
+        {
+          "from": "verify_checkpoint_anchor",
+          "to": "pass_disclosure_verified",
+          "condition": "state_root anchored cleanly",
+          "outcome": "accept"
+        },
+        {
+          "from": "verify_checkpoint_anchor",
+          "to": "fail_issuer_signature",
+          "condition": "checkpoint anchor invalid",
+          "outcome": "reject"
+        }
+      ]
+    },
+    {
+      "id": "admin_transition_audit",
+      "title": "Offline Administrative Governance Transition Audit (CPS-011 / CPS-012 / SEC-013 / DOM-030)",
+      "cps_volumes": [
+        "CPS-011",
+        "CPS-012",
+        "CPS-013"
+      ],
+      "guarantee_levels_on_pass": [
+        "self_consistent_only"
+      ],
+      "failure_codes": [
+        "E_SCHEMA_UNSUPPORTED",
+        "E_ADMIN_POLICY_VIOLATION",
+        "E_ADMIN_BREAK_GLASS_VIOLATION",
+        "E_ADMIN_DUAL_CONTROL_VIOLATION",
+        "E_ADMIN_DISPUTE_CONFLICT"
+      ],
+      "entry_node": "ingest_admin_evidence",
+      "terminal_nodes": [
+        "pass_governance_verified",
+        "fail_policy",
+        "fail_break_glass",
+        "fail_dual_control",
+        "fail_dispute_conflict"
+      ],
+      "nodes": [
+        {
+          "id": "ingest_admin_evidence",
+          "label": "Validate admin evidence schema_version and scope",
+          "kind": "entry",
+          "check_name": "admin.policy_version_continuity"
+        },
+        {
+          "id": "check_policy_continuity",
+          "label": "Check contiguous policy versions, bounds, immutable decimals",
+          "kind": "check",
+          "check_name": "admin.policy_version_continuity"
+        },
+        {
+          "id": "check_break_glass",
+          "label": "Enforce dual-operator, 4h max TTL, zero forbidden actions",
+          "kind": "check",
+          "check_name": "admin.break_glass_scope"
+        },
+        {
+          "id": "check_dual_control",
+          "label": "Replay 24h rolling cap, threshold, distinct 24h-tenured approver",
+          "kind": "check",
+          "check_name": "admin.dual_control"
+        },
+        {
+          "id": "check_dispute_independence",
+          "label": "Check party/reverser conflict, 72h cooldown, resetter conflict",
+          "kind": "check",
+          "check_name": "admin.dispute_independence"
+        },
+        {
+          "id": "pass_governance_verified",
+          "label": "Emit verification.result.v1 (self_consistent_only)",
+          "kind": "accept",
+          "guarantee_level": "self_consistent_only"
+        },
+        {
+          "id": "fail_policy",
+          "label": "Reject policy gap, regression, bound, or unauthorized actor",
+          "kind": "reject",
+          "failure_code": "E_ADMIN_POLICY_VIOLATION"
+        },
+        {
+          "id": "fail_break_glass",
+          "label": "Reject break-glass duration, operator, or forbidden action",
+          "kind": "reject",
+          "failure_code": "E_ADMIN_BREAK_GLASS_VIOLATION"
+        },
+        {
+          "id": "fail_dual_control",
+          "label": "Reject dual-control bypass, self-approval, or tenure violation",
+          "kind": "reject",
+          "failure_code": "E_ADMIN_DUAL_CONTROL_VIOLATION"
+        },
+        {
+          "id": "fail_dispute_conflict",
+          "label": "Reject conflicted reviewer, cooldown breach, or resetter conflict",
+          "kind": "reject",
+          "failure_code": "E_ADMIN_DISPUTE_CONFLICT"
+        }
+      ],
+      "edges": [
+        {
+          "from": "ingest_admin_evidence",
+          "to": "check_policy_continuity",
+          "condition": "schema supported",
+          "outcome": "proceed"
+        },
+        {
+          "from": "ingest_admin_evidence",
+          "to": "fail_policy",
+          "condition": "unsupported schema",
+          "outcome": "reject"
+        },
+        {
+          "from": "check_policy_continuity",
+          "to": "check_break_glass",
+          "condition": "policy history valid",
+          "outcome": "proceed"
+        },
+        {
+          "from": "check_policy_continuity",
+          "to": "fail_policy",
+          "condition": "policy invariant violated",
+          "outcome": "reject"
+        },
+        {
+          "from": "check_break_glass",
+          "to": "check_dual_control",
+          "condition": "break-glass sessions and actions clean",
+          "outcome": "proceed"
+        },
+        {
+          "from": "check_break_glass",
+          "to": "fail_break_glass",
+          "condition": "break-glass invariant violated",
+          "outcome": "reject"
+        },
+        {
+          "from": "check_dual_control",
+          "to": "check_dispute_independence",
+          "condition": "all adjustments comply with dual control",
+          "outcome": "proceed"
+        },
+        {
+          "from": "check_dual_control",
+          "to": "fail_dual_control",
+          "condition": "dual-control invariant violated",
+          "outcome": "reject"
+        },
+        {
+          "from": "check_dispute_independence",
+          "to": "pass_governance_verified",
+          "condition": "all dispute decisions independent",
+          "outcome": "accept"
+        },
+        {
+          "from": "check_dispute_independence",
+          "to": "fail_dispute_conflict",
+          "condition": "dispute conflict or cooldown violated",
+          "outcome": "reject"
+        }
+      ]
+    }
+  ]
+}

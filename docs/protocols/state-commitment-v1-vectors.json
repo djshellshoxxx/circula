@@ -1,0 +1,1852 @@
+{
+  "protocol": "CPS-013",
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "baseline": "376b22732da713570beb39fd866b2621a9b4dfec",
+  "schema_version": "circula.state.commitment.v1",
+  "domain_tags": {
+    "state_commitment": "circula.state.commitment.v1\n",
+    "ledger_transition": "circula.ledger.transition.v1\n",
+    "merkle_account": "circula.merkle.account.v1\n",
+    "merkle_entry": "circula.merkle.entry.v1\n",
+    "merkle_audit": "circula.merkle.audit.v1\n",
+    "merkle_empty": "circula.merkle.empty.v1\n",
+    "merkle_leaf_byte": 0,
+    "merkle_node_byte": 1
+  },
+  "empty_merkle_root_hex": "6b5abea95896564dac01f1b9affba1384ebc461a51f7378c07ad3f79384afcc1",
+  "snapshot_commitment_vectors": [
+    {
+      "id": "snapshot-valid-genesis-empty",
+      "description": "Empty genesis snapshot (ledger_seq=0, audit_seq=0) yields EmptyMerkleRoot() across all three subtrees",
+      "operation": "build",
+      "snapshot": {
+        "context": {
+          "protocol_version": "1.0.0",
+          "instance_id": "inst-alpha.example.test",
+          "network_id": "01950000-0000-7000-8000-000000000010"
+        },
+        "ledger_seq": 0,
+        "accounts": [],
+        "entries": [],
+        "audit": []
+      },
+      "expected_commitment": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "ledger_seq": 0,
+        "audit_seq": 0,
+        "audit_hash": "",
+        "account_count": 0,
+        "entry_count": 0,
+        "accounts_root": "6b5abea95896564dac01f1b9affba1384ebc461a51f7378c07ad3f79384afcc1",
+        "entries_root": "6b5abea95896564dac01f1b9affba1384ebc461a51f7378c07ad3f79384afcc1",
+        "audit_root": "6b5abea95896564dac01f1b9affba1384ebc461a51f7378c07ad3f79384afcc1",
+        "commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60"
+      },
+      "canonical_commitment_preimage_hex": "63697263756c612e73746174652e636f6d6d69746d656e742e76310a0000000000000005312e302e300000000000000017696e73742d616c7068612e6578616d706c652e74657374000000000000002430313935303030302d303030302d373030302d383030302d30303030303030303030313000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004036623561626561393538393635363464616330316631623961666662613133383465626334363161353166373337386330376164336637393338346166636331000000000000004036623561626561393538393635363464616330316631623961666662613133383465626334363161353166373337386330376164336637393338346166636331000000000000004036623561626561393538393635363464616330316631623961666662613133383465626334363161353166373337386330376164336637393338346166636331",
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "snapshot-valid-multi-account-multi-trade",
+      "description": "Multi-account multi-trade snapshot with unsorted accounts and entries canonicalizes deterministically",
+      "operation": "build",
+      "snapshot": {
+        "context": {
+          "protocol_version": "1.0.0",
+          "instance_id": "inst-alpha.example.test",
+          "network_id": "01950000-0000-7000-8000-000000000010"
+        },
+        "ledger_seq": 3,
+        "accounts": [
+          {
+            "account_id": "acct-carol",
+            "is_system": false,
+            "balance": 75
+          },
+          {
+            "account_id": "acct-sys",
+            "is_system": true,
+            "balance": -500
+          },
+          {
+            "account_id": "acct-bob",
+            "is_system": false,
+            "balance": 125
+          },
+          {
+            "account_id": "acct-alice",
+            "is_system": false,
+            "balance": 300
+          }
+        ],
+        "entries": [
+          {
+            "entry_id": "ent-003-c",
+            "tx_id": "tx-003",
+            "account_id": "acct-carol",
+            "ledger_seq": 3,
+            "amount": 75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-002-d",
+            "tx_id": "tx-002",
+            "account_id": "acct-alice",
+            "ledger_seq": 2,
+            "amount": -200,
+            "posted_at_ms": 1765886402000
+          },
+          {
+            "entry_id": "ent-001-c",
+            "tx_id": "tx-001",
+            "account_id": "acct-alice",
+            "ledger_seq": 1,
+            "amount": 500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-003-d",
+            "tx_id": "tx-003",
+            "account_id": "acct-bob",
+            "ledger_seq": 3,
+            "amount": -75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-001-d",
+            "tx_id": "tx-001",
+            "account_id": "acct-sys",
+            "ledger_seq": 1,
+            "amount": -500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-002-c",
+            "tx_id": "tx-002",
+            "account_id": "acct-bob",
+            "ledger_seq": 2,
+            "amount": 200,
+            "posted_at_ms": 1765886402000
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da"
+          },
+          {
+            "seq": 2,
+            "hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b"
+          },
+          {
+            "seq": 3,
+            "hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873"
+          }
+        ]
+      },
+      "expected_commitment": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "ledger_seq": 3,
+        "audit_seq": 3,
+        "audit_hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873",
+        "account_count": 4,
+        "entry_count": 6,
+        "accounts_root": "63f52c8cadfd14317c93d8cb77b8870713b185b509b2455c0ed5bdbea6c738af",
+        "entries_root": "f0003f019dddc001cf2a9e9fcd11d6b4b06a2742103b747d97d4435683d53c7d",
+        "audit_root": "d791624737083e56edb3448dca9024eaebbfaa8d8406ea8a4cffd59420afb4f7",
+        "commitment_hash": "b8df100ef13fe6a8c29275b4e0ba7a20f603ae1929527723eae3d0127d230b9c"
+      },
+      "canonical_commitment_preimage_hex": "63697263756c612e73746174652e636f6d6d69746d656e742e76310a0000000000000005312e302e300000000000000017696e73742d616c7068612e6578616d706c652e74657374000000000000002430313935303030302d303030302d373030302d383030302d3030303030303030303031300000000000000003000000000000000300000000000000403062633135336636343963333166323265323966363064653963306461386432376563303131393135636661653838306332623964363364363333656538373300000000000000040000000000000006000000000000004036336635326338636164666431343331376339336438636237376238383730373133623138356235303962323435356330656435626462656136633733386166000000000000004066303030336630313964646463303031636632613965396663643131643662346230366132373432313033623734376439376434343335363833643533633764000000000000004064373931363234373337303833653536656462333434386463613930323465616562626661613864383430366561386134636666643539343230616662346637",
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "snapshot-valid-exact-bigint-large-balances",
+      "description": "Four accounts at \u00b12^62 whose positive sum (2^63) overflows int64 reconcile cleanly under exact arbitrary-precision arithmetic",
+      "operation": "build",
+      "snapshot": {
+        "context": {
+          "protocol_version": "1.0.0",
+          "instance_id": "inst-alpha.example.test",
+          "network_id": "01950000-0000-7000-8000-000000000010"
+        },
+        "ledger_seq": 4,
+        "accounts": [
+          {
+            "account_id": "acct-sys",
+            "is_system": true,
+            "balance": -4611686018427387904
+          },
+          {
+            "account_id": "acct-neg",
+            "is_system": false,
+            "balance": -4611686018427387904
+          },
+          {
+            "account_id": "acct-pos-1",
+            "is_system": false,
+            "balance": 4611686018427387904
+          },
+          {
+            "account_id": "acct-pos-2",
+            "is_system": false,
+            "balance": 4611686018427387904
+          }
+        ],
+        "entries": [
+          {
+            "entry_id": "be-1d",
+            "tx_id": "bt-1",
+            "account_id": "acct-sys",
+            "ledger_seq": 1,
+            "amount": -2305843009213693952,
+            "posted_at_ms": 1765886400001
+          },
+          {
+            "entry_id": "be-1c",
+            "tx_id": "bt-1",
+            "account_id": "acct-pos-1",
+            "ledger_seq": 1,
+            "amount": 2305843009213693952,
+            "posted_at_ms": 1765886400001
+          },
+          {
+            "entry_id": "be-2d",
+            "tx_id": "bt-2",
+            "account_id": "acct-sys",
+            "ledger_seq": 2,
+            "amount": -2305843009213693952,
+            "posted_at_ms": 1765886400002
+          },
+          {
+            "entry_id": "be-2c",
+            "tx_id": "bt-2",
+            "account_id": "acct-pos-1",
+            "ledger_seq": 2,
+            "amount": 2305843009213693952,
+            "posted_at_ms": 1765886400002
+          },
+          {
+            "entry_id": "be-3d",
+            "tx_id": "bt-3",
+            "account_id": "acct-neg",
+            "ledger_seq": 3,
+            "amount": -2305843009213693952,
+            "posted_at_ms": 1765886400003
+          },
+          {
+            "entry_id": "be-3c",
+            "tx_id": "bt-3",
+            "account_id": "acct-pos-2",
+            "ledger_seq": 3,
+            "amount": 2305843009213693952,
+            "posted_at_ms": 1765886400003
+          },
+          {
+            "entry_id": "be-4d",
+            "tx_id": "bt-4",
+            "account_id": "acct-neg",
+            "ledger_seq": 4,
+            "amount": -2305843009213693952,
+            "posted_at_ms": 1765886400004
+          },
+          {
+            "entry_id": "be-4c",
+            "tx_id": "bt-4",
+            "account_id": "acct-pos-2",
+            "ledger_seq": 4,
+            "amount": 2305843009213693952,
+            "posted_at_ms": 1765886400004
+          }
+        ],
+        "audit": []
+      },
+      "expected_commitment": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "ledger_seq": 4,
+        "audit_seq": 0,
+        "audit_hash": "",
+        "account_count": 4,
+        "entry_count": 8,
+        "accounts_root": "eaf650cec93324409b2bba082511020f21a62ec077da82e1e29c8831bc18159b",
+        "entries_root": "6d82d874aa5dbc642da0ba9443d45457f262b20277211fb515ad495c5561dc6b",
+        "audit_root": "6b5abea95896564dac01f1b9affba1384ebc461a51f7378c07ad3f79384afcc1",
+        "commitment_hash": "396701954d03497f320e17295595417b08814dddcca717bd5d0323b8815f45a0"
+      },
+      "canonical_commitment_preimage_hex": "63697263756c612e73746174652e636f6d6d69746d656e742e76310a0000000000000005312e302e300000000000000017696e73742d616c7068612e6578616d706c652e74657374000000000000002430313935303030302d303030302d373030302d383030302d30303030303030303030313000000000000000040000000000000000000000000000000000000000000000040000000000000008000000000000004065616636353063656339333332343430396232626261303832353131303230663231613632656330373764613832653165323963383833316263313831353962000000000000004036643832643837346161356462633634326461306261393434336434353435376632363262323032373732313166623531356164343935633535363164633662000000000000004036623561626561393538393635363464616330316631623961666662613133383465626334363161353166373337386330376164336637393338346166636331",
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "snapshot-valid-verify-exact-match",
+      "description": "VerifyStateCommitment accepts canonical multi-trade snapshot matching its pinned StateCommitment",
+      "operation": "verify",
+      "snapshot": {
+        "context": {
+          "protocol_version": "1.0.0",
+          "instance_id": "inst-alpha.example.test",
+          "network_id": "01950000-0000-7000-8000-000000000010"
+        },
+        "ledger_seq": 3,
+        "accounts": [
+          {
+            "account_id": "acct-carol",
+            "is_system": false,
+            "balance": 75
+          },
+          {
+            "account_id": "acct-sys",
+            "is_system": true,
+            "balance": -500
+          },
+          {
+            "account_id": "acct-bob",
+            "is_system": false,
+            "balance": 125
+          },
+          {
+            "account_id": "acct-alice",
+            "is_system": false,
+            "balance": 300
+          }
+        ],
+        "entries": [
+          {
+            "entry_id": "ent-003-c",
+            "tx_id": "tx-003",
+            "account_id": "acct-carol",
+            "ledger_seq": 3,
+            "amount": 75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-002-d",
+            "tx_id": "tx-002",
+            "account_id": "acct-alice",
+            "ledger_seq": 2,
+            "amount": -200,
+            "posted_at_ms": 1765886402000
+          },
+          {
+            "entry_id": "ent-001-c",
+            "tx_id": "tx-001",
+            "account_id": "acct-alice",
+            "ledger_seq": 1,
+            "amount": 500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-003-d",
+            "tx_id": "tx-003",
+            "account_id": "acct-bob",
+            "ledger_seq": 3,
+            "amount": -75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-001-d",
+            "tx_id": "tx-001",
+            "account_id": "acct-sys",
+            "ledger_seq": 1,
+            "amount": -500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-002-c",
+            "tx_id": "tx-002",
+            "account_id": "acct-bob",
+            "ledger_seq": 2,
+            "amount": 200,
+            "posted_at_ms": 1765886402000
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da"
+          },
+          {
+            "seq": 2,
+            "hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b"
+          },
+          {
+            "seq": 3,
+            "hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873"
+          }
+        ]
+      },
+      "expected_commitment": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "ledger_seq": 3,
+        "audit_seq": 3,
+        "audit_hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873",
+        "account_count": 4,
+        "entry_count": 6,
+        "accounts_root": "63f52c8cadfd14317c93d8cb77b8870713b185b509b2455c0ed5bdbea6c738af",
+        "entries_root": "f0003f019dddc001cf2a9e9fcd11d6b4b06a2742103b747d97d4435683d53c7d",
+        "audit_root": "d791624737083e56edb3448dca9024eaebbfaa8d8406ea8a4cffd59420afb4f7",
+        "commitment_hash": "b8df100ef13fe6a8c29275b4e0ba7a20f603ae1929527723eae3d0127d230b9c"
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "snapshot-reject-unauthorized-balance-edit",
+      "description": "Editing cached account balance (+1) without a matching entry fails with ErrBalanceAdjustment",
+      "operation": "build",
+      "snapshot": {
+        "context": {
+          "protocol_version": "1.0.0",
+          "instance_id": "inst-alpha.example.test",
+          "network_id": "01950000-0000-7000-8000-000000000010"
+        },
+        "ledger_seq": 3,
+        "accounts": [
+          {
+            "account_id": "acct-carol",
+            "is_system": false,
+            "balance": 76
+          },
+          {
+            "account_id": "acct-sys",
+            "is_system": true,
+            "balance": -500
+          },
+          {
+            "account_id": "acct-bob",
+            "is_system": false,
+            "balance": 125
+          },
+          {
+            "account_id": "acct-alice",
+            "is_system": false,
+            "balance": 300
+          }
+        ],
+        "entries": [
+          {
+            "entry_id": "ent-003-c",
+            "tx_id": "tx-003",
+            "account_id": "acct-carol",
+            "ledger_seq": 3,
+            "amount": 75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-002-d",
+            "tx_id": "tx-002",
+            "account_id": "acct-alice",
+            "ledger_seq": 2,
+            "amount": -200,
+            "posted_at_ms": 1765886402000
+          },
+          {
+            "entry_id": "ent-001-c",
+            "tx_id": "tx-001",
+            "account_id": "acct-alice",
+            "ledger_seq": 1,
+            "amount": 500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-003-d",
+            "tx_id": "tx-003",
+            "account_id": "acct-bob",
+            "ledger_seq": 3,
+            "amount": -75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-001-d",
+            "tx_id": "tx-001",
+            "account_id": "acct-sys",
+            "ledger_seq": 1,
+            "amount": -500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-002-c",
+            "tx_id": "tx-002",
+            "account_id": "acct-bob",
+            "ledger_seq": 2,
+            "amount": 200,
+            "posted_at_ms": 1765886402000
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da"
+          },
+          {
+            "seq": 2,
+            "hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b"
+          },
+          {
+            "seq": 3,
+            "hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873"
+          }
+        ]
+      },
+      "expected_commitment": null,
+      "expected_valid": false,
+      "expected_error": "ErrBalanceAdjustment"
+    },
+    {
+      "id": "snapshot-reject-deleted-entry",
+      "description": "Deleting one ledger entry leg from tx-002 fails with ErrEntryTampered",
+      "operation": "build",
+      "snapshot": {
+        "context": {
+          "protocol_version": "1.0.0",
+          "instance_id": "inst-alpha.example.test",
+          "network_id": "01950000-0000-7000-8000-000000000010"
+        },
+        "ledger_seq": 3,
+        "accounts": [
+          {
+            "account_id": "acct-carol",
+            "is_system": false,
+            "balance": 75
+          },
+          {
+            "account_id": "acct-sys",
+            "is_system": true,
+            "balance": -500
+          },
+          {
+            "account_id": "acct-bob",
+            "is_system": false,
+            "balance": 125
+          },
+          {
+            "account_id": "acct-alice",
+            "is_system": false,
+            "balance": 300
+          }
+        ],
+        "entries": [
+          {
+            "entry_id": "ent-003-c",
+            "tx_id": "tx-003",
+            "account_id": "acct-carol",
+            "ledger_seq": 3,
+            "amount": 75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-002-d",
+            "tx_id": "tx-002",
+            "account_id": "acct-alice",
+            "ledger_seq": 2,
+            "amount": -200,
+            "posted_at_ms": 1765886402000
+          },
+          {
+            "entry_id": "ent-001-c",
+            "tx_id": "tx-001",
+            "account_id": "acct-alice",
+            "ledger_seq": 1,
+            "amount": 500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-003-d",
+            "tx_id": "tx-003",
+            "account_id": "acct-bob",
+            "ledger_seq": 3,
+            "amount": -75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-001-d",
+            "tx_id": "tx-001",
+            "account_id": "acct-sys",
+            "ledger_seq": 1,
+            "amount": -500,
+            "posted_at_ms": 1765886401000
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da"
+          },
+          {
+            "seq": 2,
+            "hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b"
+          },
+          {
+            "seq": 3,
+            "hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873"
+          }
+        ]
+      },
+      "expected_commitment": null,
+      "expected_valid": false,
+      "expected_error": "ErrEntryTampered"
+    },
+    {
+      "id": "snapshot-reject-non-zero-conservation-unbalanced-tx",
+      "description": "Unbalanced entry pair (-500/+600) violating zero-sum conservation fails with ErrEntryTampered",
+      "operation": "build",
+      "snapshot": {
+        "context": {
+          "protocol_version": "1.0.0",
+          "instance_id": "inst-alpha.example.test",
+          "network_id": "01950000-0000-7000-8000-000000000010"
+        },
+        "ledger_seq": 1,
+        "accounts": [
+          {
+            "account_id": "acct-sys",
+            "is_system": true,
+            "balance": -500
+          },
+          {
+            "account_id": "acct-alice",
+            "is_system": false,
+            "balance": 600
+          },
+          {
+            "account_id": "acct-bob",
+            "is_system": false,
+            "balance": 0
+          },
+          {
+            "account_id": "acct-carol",
+            "is_system": false,
+            "balance": 0
+          }
+        ],
+        "entries": [
+          {
+            "entry_id": "ent-001-d",
+            "tx_id": "tx-001",
+            "account_id": "acct-sys",
+            "ledger_seq": 1,
+            "amount": -500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-001-c",
+            "tx_id": "tx-001",
+            "account_id": "acct-alice",
+            "ledger_seq": 1,
+            "amount": 600,
+            "posted_at_ms": 1765886401000
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da"
+          }
+        ]
+      },
+      "expected_commitment": null,
+      "expected_valid": false,
+      "expected_error": "ErrEntryTampered"
+    },
+    {
+      "id": "snapshot-reject-balance-overflow-2pow62",
+      "description": "Account balance 2^62 + 1 (4611686018427387905) fails with ErrBalanceOutOfBounds",
+      "operation": "build",
+      "snapshot": {
+        "context": {
+          "protocol_version": "1.0.0",
+          "instance_id": "inst-alpha.example.test",
+          "network_id": "01950000-0000-7000-8000-000000000010"
+        },
+        "ledger_seq": 1,
+        "accounts": [
+          {
+            "account_id": "acct-sys",
+            "is_system": true,
+            "balance": -500
+          },
+          {
+            "account_id": "acct-alice",
+            "is_system": false,
+            "balance": 4611686018427387905
+          },
+          {
+            "account_id": "acct-bob",
+            "is_system": false,
+            "balance": 0
+          },
+          {
+            "account_id": "acct-carol",
+            "is_system": false,
+            "balance": 0
+          }
+        ],
+        "entries": [
+          {
+            "entry_id": "ent-001-d",
+            "tx_id": "tx-001",
+            "account_id": "acct-sys",
+            "ledger_seq": 1,
+            "amount": -500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-001-c",
+            "tx_id": "tx-001",
+            "account_id": "acct-alice",
+            "ledger_seq": 1,
+            "amount": 500,
+            "posted_at_ms": 1765886401000
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da"
+          }
+        ]
+      },
+      "expected_commitment": null,
+      "expected_valid": false,
+      "expected_error": "ErrBalanceOutOfBounds"
+    },
+    {
+      "id": "snapshot-reject-missing-system-account",
+      "description": "Non-empty account set with zero is_system=true accounts fails with ErrInvalidSystemAccount",
+      "operation": "build",
+      "snapshot": {
+        "context": {
+          "protocol_version": "1.0.0",
+          "instance_id": "inst-alpha.example.test",
+          "network_id": "01950000-0000-7000-8000-000000000010"
+        },
+        "ledger_seq": 1,
+        "accounts": [
+          {
+            "account_id": "acct-sys",
+            "is_system": false,
+            "balance": -500
+          },
+          {
+            "account_id": "acct-alice",
+            "is_system": false,
+            "balance": 500
+          },
+          {
+            "account_id": "acct-bob",
+            "is_system": false,
+            "balance": 0
+          },
+          {
+            "account_id": "acct-carol",
+            "is_system": false,
+            "balance": 0
+          }
+        ],
+        "entries": [
+          {
+            "entry_id": "ent-001-d",
+            "tx_id": "tx-001",
+            "account_id": "acct-sys",
+            "ledger_seq": 1,
+            "amount": -500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-001-c",
+            "tx_id": "tx-001",
+            "account_id": "acct-alice",
+            "ledger_seq": 1,
+            "amount": 500,
+            "posted_at_ms": 1765886401000
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da"
+          }
+        ]
+      },
+      "expected_commitment": null,
+      "expected_valid": false,
+      "expected_error": "ErrInvalidSystemAccount"
+    },
+    {
+      "id": "snapshot-reject-commitment-mismatch",
+      "description": "VerifyStateCommitment rejects expected commitment carrying a tampered accounts_root",
+      "operation": "verify",
+      "snapshot": {
+        "context": {
+          "protocol_version": "1.0.0",
+          "instance_id": "inst-alpha.example.test",
+          "network_id": "01950000-0000-7000-8000-000000000010"
+        },
+        "ledger_seq": 3,
+        "accounts": [
+          {
+            "account_id": "acct-carol",
+            "is_system": false,
+            "balance": 75
+          },
+          {
+            "account_id": "acct-sys",
+            "is_system": true,
+            "balance": -500
+          },
+          {
+            "account_id": "acct-bob",
+            "is_system": false,
+            "balance": 125
+          },
+          {
+            "account_id": "acct-alice",
+            "is_system": false,
+            "balance": 300
+          }
+        ],
+        "entries": [
+          {
+            "entry_id": "ent-003-c",
+            "tx_id": "tx-003",
+            "account_id": "acct-carol",
+            "ledger_seq": 3,
+            "amount": 75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-002-d",
+            "tx_id": "tx-002",
+            "account_id": "acct-alice",
+            "ledger_seq": 2,
+            "amount": -200,
+            "posted_at_ms": 1765886402000
+          },
+          {
+            "entry_id": "ent-001-c",
+            "tx_id": "tx-001",
+            "account_id": "acct-alice",
+            "ledger_seq": 1,
+            "amount": 500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-003-d",
+            "tx_id": "tx-003",
+            "account_id": "acct-bob",
+            "ledger_seq": 3,
+            "amount": -75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-001-d",
+            "tx_id": "tx-001",
+            "account_id": "acct-sys",
+            "ledger_seq": 1,
+            "amount": -500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-002-c",
+            "tx_id": "tx-002",
+            "account_id": "acct-bob",
+            "ledger_seq": 2,
+            "amount": 200,
+            "posted_at_ms": 1765886402000
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da"
+          },
+          {
+            "seq": 2,
+            "hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b"
+          },
+          {
+            "seq": 3,
+            "hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873"
+          }
+        ]
+      },
+      "expected_commitment": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "ledger_seq": 3,
+        "audit_seq": 3,
+        "audit_hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873",
+        "account_count": 4,
+        "entry_count": 6,
+        "accounts_root": "62f52c8cadfd14317c93d8cb77b8870713b185b509b2455c0ed5bdbea6c738af",
+        "entries_root": "f0003f019dddc001cf2a9e9fcd11d6b4b06a2742103b747d97d4435683d53c7d",
+        "audit_root": "d791624737083e56edb3448dca9024eaebbfaa8d8406ea8a4cffd59420afb4f7",
+        "commitment_hash": "e583e4634ffe578ba4f88bbb7725d68375ad9f78a304b907e6f4dd6ac1a1c881"
+      },
+      "expected_valid": false,
+      "expected_error": "ErrCommitmentMismatch"
+    },
+    {
+      "id": "snapshot-reject-cross-network-replay",
+      "description": "VerifyStateCommitment rejects commitment bound to network B presented for network A snapshot",
+      "operation": "verify",
+      "snapshot": {
+        "context": {
+          "protocol_version": "1.0.0",
+          "instance_id": "inst-alpha.example.test",
+          "network_id": "01950000-0000-7000-8000-000000000010"
+        },
+        "ledger_seq": 3,
+        "accounts": [
+          {
+            "account_id": "acct-carol",
+            "is_system": false,
+            "balance": 75
+          },
+          {
+            "account_id": "acct-sys",
+            "is_system": true,
+            "balance": -500
+          },
+          {
+            "account_id": "acct-bob",
+            "is_system": false,
+            "balance": 125
+          },
+          {
+            "account_id": "acct-alice",
+            "is_system": false,
+            "balance": 300
+          }
+        ],
+        "entries": [
+          {
+            "entry_id": "ent-003-c",
+            "tx_id": "tx-003",
+            "account_id": "acct-carol",
+            "ledger_seq": 3,
+            "amount": 75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-002-d",
+            "tx_id": "tx-002",
+            "account_id": "acct-alice",
+            "ledger_seq": 2,
+            "amount": -200,
+            "posted_at_ms": 1765886402000
+          },
+          {
+            "entry_id": "ent-001-c",
+            "tx_id": "tx-001",
+            "account_id": "acct-alice",
+            "ledger_seq": 1,
+            "amount": 500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-003-d",
+            "tx_id": "tx-003",
+            "account_id": "acct-bob",
+            "ledger_seq": 3,
+            "amount": -75,
+            "posted_at_ms": 1765886403000
+          },
+          {
+            "entry_id": "ent-001-d",
+            "tx_id": "tx-001",
+            "account_id": "acct-sys",
+            "ledger_seq": 1,
+            "amount": -500,
+            "posted_at_ms": 1765886401000
+          },
+          {
+            "entry_id": "ent-002-c",
+            "tx_id": "tx-002",
+            "account_id": "acct-bob",
+            "ledger_seq": 2,
+            "amount": 200,
+            "posted_at_ms": 1765886402000
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da"
+          },
+          {
+            "seq": 2,
+            "hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b"
+          },
+          {
+            "seq": 3,
+            "hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873"
+          }
+        ]
+      },
+      "expected_commitment": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000020",
+        "ledger_seq": 3,
+        "audit_seq": 3,
+        "audit_hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873",
+        "account_count": 4,
+        "entry_count": 6,
+        "accounts_root": "63f52c8cadfd14317c93d8cb77b8870713b185b509b2455c0ed5bdbea6c738af",
+        "entries_root": "f0003f019dddc001cf2a9e9fcd11d6b4b06a2742103b747d97d4435683d53c7d",
+        "audit_root": "d791624737083e56edb3448dca9024eaebbfaa8d8406ea8a4cffd59420afb4f7",
+        "commitment_hash": "1cf2c6e0e6e48db3fcea05290b5502b2c5f051e0b01dc68980a99cb38748e3e9"
+      },
+      "expected_valid": false,
+      "expected_error": "ErrCrossNetworkReplay"
+    }
+  ],
+  "merkle_inclusion_vectors": [
+    {
+      "id": "inclusion-valid-single-leaf",
+      "description": "Valid RFC 6962 inclusion proof for a 1-leaf tree (empty audit_path)",
+      "leaf_domain": "circula.merkle.audit.v1\n",
+      "leaves_hex": [
+        "0322a54412e5d0bf69164dc7aeda65f416e53a2af5b7b6daf4bef9d534a0706f"
+      ],
+      "expected_tree_size": 1,
+      "expected_root_hex": "0322a54412e5d0bf69164dc7aeda65f416e53a2af5b7b6daf4bef9d534a0706f",
+      "proof": {
+        "leaf_index": 0,
+        "tree_size": 1,
+        "leaf_hash": "0322a54412e5d0bf69164dc7aeda65f416e53a2af5b7b6daf4bef9d534a0706f",
+        "audit_path": []
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "inclusion-valid-accounts-4-leaves-idx2",
+      "description": "Valid inclusion proof for canonical account index 2 inside 4-leaf accounts_root",
+      "leaf_domain": "circula.merkle.account.v1\n",
+      "leaves_hex": [
+        "398ad0d1866d3340f6bb7208e8dfe46d73290de702f0ddb280a2810eefa33dfc",
+        "58ecdffa4aa6f88fd12a28b251270b48e08297b4bfee73f3a5ce8f9a4ac4be63",
+        "e5ba2d8bb7e31c6385d2bfa6bb37ce64cac48e3f9788c9b304b9dc4d71f88282",
+        "175a2ad16ca1ff214d6d6662360a98c35cd51bbcecf11c341628f9a13e752957"
+      ],
+      "expected_tree_size": 4,
+      "expected_root_hex": "63f52c8cadfd14317c93d8cb77b8870713b185b509b2455c0ed5bdbea6c738af",
+      "proof": {
+        "leaf_index": 2,
+        "tree_size": 4,
+        "leaf_hash": "e5ba2d8bb7e31c6385d2bfa6bb37ce64cac48e3f9788c9b304b9dc4d71f88282",
+        "audit_path": [
+          "175a2ad16ca1ff214d6d6662360a98c35cd51bbcecf11c341628f9a13e752957",
+          "cfba5ee2e8a572c4e7a3fb3fa0ff566a954a9568e4cfd714650c6f92043cb22a"
+        ]
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "inclusion-valid-entries-6-leaves-idx0",
+      "description": "Valid inclusion proof for left-branch entry index 0 inside 6-leaf non-power-of-two entries_root",
+      "leaf_domain": "circula.merkle.entry.v1\n",
+      "leaves_hex": [
+        "526e28598c9738387251938405cc5751e1ca4250bc35daae98b4c3294a368780",
+        "ab7f82b87df5c28ff2c1722c034d65393eebad5e05bcb5024e562b54ed37ac6d",
+        "91f9d7da507c85c1ddff4448ddfed2f3f311cfeec522c6f4097a5d2400243b7c",
+        "e1eb38985f920e750721d089e936d548e13feb34c69efc49ca875735abcf64c4",
+        "7ca9efbb3a0553bf026a4b57006c960d556ee9e0e92346d93f06d83f80d8b711",
+        "a94c81e43eb969c35b605fbdd7f26f103f55d1d295b025e18832416737640cdb"
+      ],
+      "expected_tree_size": 6,
+      "expected_root_hex": "f0003f019dddc001cf2a9e9fcd11d6b4b06a2742103b747d97d4435683d53c7d",
+      "proof": {
+        "leaf_index": 0,
+        "tree_size": 6,
+        "leaf_hash": "526e28598c9738387251938405cc5751e1ca4250bc35daae98b4c3294a368780",
+        "audit_path": [
+          "ab7f82b87df5c28ff2c1722c034d65393eebad5e05bcb5024e562b54ed37ac6d",
+          "eddad84546245c15b9094692325b3f0ca8d2aeb83af45866f226e564239c69cd",
+          "c13ea39fd2b601a31d9cd803cad502b09732afbf7af56c1e8dd67804f591db5a"
+        ]
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "inclusion-valid-entries-6-leaves-idx5",
+      "description": "Valid inclusion proof for rightmost asymmetric entry index 5 inside 6-leaf entries_root",
+      "leaf_domain": "circula.merkle.entry.v1\n",
+      "leaves_hex": [
+        "526e28598c9738387251938405cc5751e1ca4250bc35daae98b4c3294a368780",
+        "ab7f82b87df5c28ff2c1722c034d65393eebad5e05bcb5024e562b54ed37ac6d",
+        "91f9d7da507c85c1ddff4448ddfed2f3f311cfeec522c6f4097a5d2400243b7c",
+        "e1eb38985f920e750721d089e936d548e13feb34c69efc49ca875735abcf64c4",
+        "7ca9efbb3a0553bf026a4b57006c960d556ee9e0e92346d93f06d83f80d8b711",
+        "a94c81e43eb969c35b605fbdd7f26f103f55d1d295b025e18832416737640cdb"
+      ],
+      "expected_tree_size": 6,
+      "expected_root_hex": "f0003f019dddc001cf2a9e9fcd11d6b4b06a2742103b747d97d4435683d53c7d",
+      "proof": {
+        "leaf_index": 5,
+        "tree_size": 6,
+        "leaf_hash": "a94c81e43eb969c35b605fbdd7f26f103f55d1d295b025e18832416737640cdb",
+        "audit_path": [
+          "7ca9efbb3a0553bf026a4b57006c960d556ee9e0e92346d93f06d83f80d8b711",
+          "071730623b9b3f26b4889426e94a57de10327cf003088793f563394a5450b53e"
+        ]
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "inclusion-reject-tampered-leaf",
+      "description": "Flipping 1 bit of leaf_hash fails RFC 6962 verification with ErrMerkleProofFailed",
+      "leaf_domain": "circula.merkle.entry.v1\n",
+      "leaves_hex": [
+        "526e28598c9738387251938405cc5751e1ca4250bc35daae98b4c3294a368780",
+        "ab7f82b87df5c28ff2c1722c034d65393eebad5e05bcb5024e562b54ed37ac6d",
+        "91f9d7da507c85c1ddff4448ddfed2f3f311cfeec522c6f4097a5d2400243b7c",
+        "e1eb38985f920e750721d089e936d548e13feb34c69efc49ca875735abcf64c4",
+        "7ca9efbb3a0553bf026a4b57006c960d556ee9e0e92346d93f06d83f80d8b711",
+        "a94c81e43eb969c35b605fbdd7f26f103f55d1d295b025e18832416737640cdb"
+      ],
+      "expected_tree_size": 6,
+      "expected_root_hex": "f0003f019dddc001cf2a9e9fcd11d6b4b06a2742103b747d97d4435683d53c7d",
+      "proof": {
+        "leaf_index": 0,
+        "tree_size": 6,
+        "leaf_hash": "536e28598c9738387251938405cc5751e1ca4250bc35daae98b4c3294a368780",
+        "audit_path": [
+          "ab7f82b87df5c28ff2c1722c034d65393eebad5e05bcb5024e562b54ed37ac6d",
+          "eddad84546245c15b9094692325b3f0ca8d2aeb83af45866f226e564239c69cd",
+          "c13ea39fd2b601a31d9cd803cad502b09732afbf7af56c1e8dd67804f591db5a"
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "ErrMerkleProofFailed"
+    },
+    {
+      "id": "inclusion-reject-tampered-sibling",
+      "description": "Flipping 1 bit of audit_path[0] fails RFC 6962 verification with ErrMerkleProofFailed",
+      "leaf_domain": "circula.merkle.entry.v1\n",
+      "leaves_hex": [
+        "526e28598c9738387251938405cc5751e1ca4250bc35daae98b4c3294a368780",
+        "ab7f82b87df5c28ff2c1722c034d65393eebad5e05bcb5024e562b54ed37ac6d",
+        "91f9d7da507c85c1ddff4448ddfed2f3f311cfeec522c6f4097a5d2400243b7c",
+        "e1eb38985f920e750721d089e936d548e13feb34c69efc49ca875735abcf64c4",
+        "7ca9efbb3a0553bf026a4b57006c960d556ee9e0e92346d93f06d83f80d8b711",
+        "a94c81e43eb969c35b605fbdd7f26f103f55d1d295b025e18832416737640cdb"
+      ],
+      "expected_tree_size": 6,
+      "expected_root_hex": "f0003f019dddc001cf2a9e9fcd11d6b4b06a2742103b747d97d4435683d53c7d",
+      "proof": {
+        "leaf_index": 5,
+        "tree_size": 6,
+        "leaf_hash": "a94c81e43eb969c35b605fbdd7f26f103f55d1d295b025e18832416737640cdb",
+        "audit_path": [
+          "7da9efbb3a0553bf026a4b57006c960d556ee9e0e92346d93f06d83f80d8b711",
+          "071730623b9b3f26b4889426e94a57de10327cf003088793f563394a5450b53e"
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "ErrMerkleProofFailed"
+    },
+    {
+      "id": "inclusion-reject-truncated-path",
+      "description": "Dropping a required audit_path sibling fails structurally with ErrInvalidMerkleProof",
+      "leaf_domain": "circula.merkle.entry.v1\n",
+      "leaves_hex": [
+        "526e28598c9738387251938405cc5751e1ca4250bc35daae98b4c3294a368780",
+        "ab7f82b87df5c28ff2c1722c034d65393eebad5e05bcb5024e562b54ed37ac6d",
+        "91f9d7da507c85c1ddff4448ddfed2f3f311cfeec522c6f4097a5d2400243b7c",
+        "e1eb38985f920e750721d089e936d548e13feb34c69efc49ca875735abcf64c4",
+        "7ca9efbb3a0553bf026a4b57006c960d556ee9e0e92346d93f06d83f80d8b711",
+        "a94c81e43eb969c35b605fbdd7f26f103f55d1d295b025e18832416737640cdb"
+      ],
+      "expected_tree_size": 6,
+      "expected_root_hex": "f0003f019dddc001cf2a9e9fcd11d6b4b06a2742103b747d97d4435683d53c7d",
+      "proof": {
+        "leaf_index": 5,
+        "tree_size": 6,
+        "leaf_hash": "a94c81e43eb969c35b605fbdd7f26f103f55d1d295b025e18832416737640cdb",
+        "audit_path": [
+          "7ca9efbb3a0553bf026a4b57006c960d556ee9e0e92346d93f06d83f80d8b711"
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "ErrInvalidMerkleProof"
+    },
+    {
+      "id": "inclusion-reject-tree-size-mismatch",
+      "description": "Mismatched proof tree_size against pinned expected_tree_size fails with ErrInvalidMerkleProof",
+      "leaf_domain": "circula.merkle.account.v1\n",
+      "leaves_hex": [
+        "398ad0d1866d3340f6bb7208e8dfe46d73290de702f0ddb280a2810eefa33dfc",
+        "58ecdffa4aa6f88fd12a28b251270b48e08297b4bfee73f3a5ce8f9a4ac4be63",
+        "e5ba2d8bb7e31c6385d2bfa6bb37ce64cac48e3f9788c9b304b9dc4d71f88282",
+        "175a2ad16ca1ff214d6d6662360a98c35cd51bbcecf11c341628f9a13e752957"
+      ],
+      "expected_tree_size": 4,
+      "expected_root_hex": "63f52c8cadfd14317c93d8cb77b8870713b185b509b2455c0ed5bdbea6c738af",
+      "proof": {
+        "leaf_index": 2,
+        "tree_size": 5,
+        "leaf_hash": "e5ba2d8bb7e31c6385d2bfa6bb37ce64cac48e3f9788c9b304b9dc4d71f88282",
+        "audit_path": [
+          "175a2ad16ca1ff214d6d6662360a98c35cd51bbcecf11c341628f9a13e752957",
+          "cfba5ee2e8a572c4e7a3fb3fa0ff566a954a9568e4cfd714650c6f92043cb22a"
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "ErrInvalidMerkleProof"
+    }
+  ],
+  "merkle_consistency_vectors": [
+    {
+      "id": "consistency-valid-empty-to-4",
+      "description": "Empty tree (0) is a valid append-only prefix of a 4-leaf tree with empty proof_path",
+      "leaves_hex": [
+        "a35ba652d8ef1700cfde16273e7b01791d250a93f806b0f6cbb98257e80f2708",
+        "9cee93513ce18b449f9442d7e6dcf3fdd832bd3d2e4f03f85160a5d19e7d0be4",
+        "e0a03832a97ef70f9987651f6a37863de30c6dfb73ad4c45f562151f66eb7e39",
+        "9c5d222d1d55353bea129b3f9cb11cec1d08c9b7255fe0631419db3a304c091d"
+      ],
+      "proof": {
+        "old_size": 0,
+        "new_size": 4,
+        "old_root": "6b5abea95896564dac01f1b9affba1384ebc461a51f7378c07ad3f79384afcc1",
+        "new_root": "b9dd5c105da5ba113b77765680edaad0c3d6675951dc2617eb9513c6d0d8bf47",
+        "proof_path": []
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "consistency-valid-equal-size-4",
+      "description": "Equal-size consistency proof (4 -> 4) passes with identical roots and empty proof_path",
+      "leaves_hex": [
+        "a35ba652d8ef1700cfde16273e7b01791d250a93f806b0f6cbb98257e80f2708",
+        "9cee93513ce18b449f9442d7e6dcf3fdd832bd3d2e4f03f85160a5d19e7d0be4",
+        "e0a03832a97ef70f9987651f6a37863de30c6dfb73ad4c45f562151f66eb7e39",
+        "9c5d222d1d55353bea129b3f9cb11cec1d08c9b7255fe0631419db3a304c091d"
+      ],
+      "proof": {
+        "old_size": 4,
+        "new_size": 4,
+        "old_root": "b9dd5c105da5ba113b77765680edaad0c3d6675951dc2617eb9513c6d0d8bf47",
+        "new_root": "b9dd5c105da5ba113b77765680edaad0c3d6675951dc2617eb9513c6d0d8bf47",
+        "proof_path": []
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "consistency-valid-pow2-2-to-6",
+      "description": "Power-of-two prefix (2 -> 6) consistency proof across growing ledger entry leaves",
+      "leaves_hex": [
+        "526e28598c9738387251938405cc5751e1ca4250bc35daae98b4c3294a368780",
+        "ab7f82b87df5c28ff2c1722c034d65393eebad5e05bcb5024e562b54ed37ac6d",
+        "91f9d7da507c85c1ddff4448ddfed2f3f311cfeec522c6f4097a5d2400243b7c",
+        "e1eb38985f920e750721d089e936d548e13feb34c69efc49ca875735abcf64c4",
+        "7ca9efbb3a0553bf026a4b57006c960d556ee9e0e92346d93f06d83f80d8b711",
+        "a94c81e43eb969c35b605fbdd7f26f103f55d1d295b025e18832416737640cdb"
+      ],
+      "proof": {
+        "old_size": 2,
+        "new_size": 6,
+        "old_root": "af7c2ecba567b27a6aa5eb59049eba4484a0da98efc07baba7d2055b943b9a02",
+        "new_root": "f0003f019dddc001cf2a9e9fcd11d6b4b06a2742103b747d97d4435683d53c7d",
+        "proof_path": [
+          "eddad84546245c15b9094692325b3f0ca8d2aeb83af45866f226e564239c69cd",
+          "c13ea39fd2b601a31d9cd803cad502b09732afbf7af56c1e8dd67804f591db5a"
+        ]
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "consistency-valid-nonpow2-3-to-7",
+      "description": "Non-power-of-two prefix (3 -> 7) consistency proof exercising RFC 6962 subproof[0] reconstruction",
+      "leaves_hex": [
+        "a35ba652d8ef1700cfde16273e7b01791d250a93f806b0f6cbb98257e80f2708",
+        "9cee93513ce18b449f9442d7e6dcf3fdd832bd3d2e4f03f85160a5d19e7d0be4",
+        "e0a03832a97ef70f9987651f6a37863de30c6dfb73ad4c45f562151f66eb7e39",
+        "9c5d222d1d55353bea129b3f9cb11cec1d08c9b7255fe0631419db3a304c091d",
+        "224d2ccc408feffa23981e91f72e8bfc5f2c3f14634f2b249894d45dab8371cd",
+        "bd96c0ee56727dd99b217f566b8815df7ee527bb2d7b20e3d439656665dffbd5",
+        "c06645b3a4fc1c692fad4eec9f3de95c9a36114d128c4fd49aaa1374f9aca9fd"
+      ],
+      "proof": {
+        "old_size": 3,
+        "new_size": 7,
+        "old_root": "09886a573fc1055b528dfb790ba1a7ea29ef3c20050f6f10da8a329b2aac3eac",
+        "new_root": "ed526b02a853285cdb036059cbe38527949ba676a947f7919cec1fd9b7b3f537",
+        "proof_path": [
+          "e0a03832a97ef70f9987651f6a37863de30c6dfb73ad4c45f562151f66eb7e39",
+          "9c5d222d1d55353bea129b3f9cb11cec1d08c9b7255fe0631419db3a304c091d",
+          "8e2e42edd5ecddbc8ab7526a1693095ee5740bb9018a81691fe4e7157a266a30",
+          "5369dd0b067d4b4d955e3104092c4a50dd57ac531864515b6127091ddbc0ada8"
+        ]
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "consistency-reject-tampered-prefix",
+      "description": "Rewriting leaf 1 between old_size=3 and new_size=7 fails consistency check with ErrMerkleProofFailed",
+      "leaves_hex": [
+        "a35ba652d8ef1700cfde16273e7b01791d250a93f806b0f6cbb98257e80f2708",
+        "9cee93513ce18b449f9442d7e6dcf3fdd832bd3d2e4f03f85160a5d19e7d0be4",
+        "e0a03832a97ef70f9987651f6a37863de30c6dfb73ad4c45f562151f66eb7e39",
+        "9c5d222d1d55353bea129b3f9cb11cec1d08c9b7255fe0631419db3a304c091d",
+        "224d2ccc408feffa23981e91f72e8bfc5f2c3f14634f2b249894d45dab8371cd",
+        "bd96c0ee56727dd99b217f566b8815df7ee527bb2d7b20e3d439656665dffbd5",
+        "c06645b3a4fc1c692fad4eec9f3de95c9a36114d128c4fd49aaa1374f9aca9fd"
+      ],
+      "proof": {
+        "old_size": 3,
+        "new_size": 7,
+        "old_root": "d013e73fe8c3ba83b865daa4ee472dea22fe806d6bbcf2a3f56732f1bc8064c8",
+        "new_root": "ed526b02a853285cdb036059cbe38527949ba676a947f7919cec1fd9b7b3f537",
+        "proof_path": [
+          "e0a03832a97ef70f9987651f6a37863de30c6dfb73ad4c45f562151f66eb7e39",
+          "9c5d222d1d55353bea129b3f9cb11cec1d08c9b7255fe0631419db3a304c091d",
+          "8e2e42edd5ecddbc8ab7526a1693095ee5740bb9018a81691fe4e7157a266a30",
+          "5369dd0b067d4b4d955e3104092c4a50dd57ac531864515b6127091ddbc0ada8"
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "ErrMerkleProofFailed"
+    },
+    {
+      "id": "consistency-reject-tampered-proof-node",
+      "description": "Flipping 1 bit in proof_path[0] fails consistency verification with ErrMerkleProofFailed",
+      "leaves_hex": [
+        "a35ba652d8ef1700cfde16273e7b01791d250a93f806b0f6cbb98257e80f2708",
+        "9cee93513ce18b449f9442d7e6dcf3fdd832bd3d2e4f03f85160a5d19e7d0be4",
+        "e0a03832a97ef70f9987651f6a37863de30c6dfb73ad4c45f562151f66eb7e39",
+        "9c5d222d1d55353bea129b3f9cb11cec1d08c9b7255fe0631419db3a304c091d",
+        "224d2ccc408feffa23981e91f72e8bfc5f2c3f14634f2b249894d45dab8371cd",
+        "bd96c0ee56727dd99b217f566b8815df7ee527bb2d7b20e3d439656665dffbd5",
+        "c06645b3a4fc1c692fad4eec9f3de95c9a36114d128c4fd49aaa1374f9aca9fd"
+      ],
+      "proof": {
+        "old_size": 3,
+        "new_size": 7,
+        "old_root": "09886a573fc1055b528dfb790ba1a7ea29ef3c20050f6f10da8a329b2aac3eac",
+        "new_root": "ed526b02a853285cdb036059cbe38527949ba676a947f7919cec1fd9b7b3f537",
+        "proof_path": [
+          "e1a03832a97ef70f9987651f6a37863de30c6dfb73ad4c45f562151f66eb7e39",
+          "9c5d222d1d55353bea129b3f9cb11cec1d08c9b7255fe0631419db3a304c091d",
+          "8e2e42edd5ecddbc8ab7526a1693095ee5740bb9018a81691fe4e7157a266a30",
+          "5369dd0b067d4b4d955e3104092c4a50dd57ac531864515b6127091ddbc0ada8"
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "ErrMerkleProofFailed"
+    },
+    {
+      "id": "consistency-reject-regressed-size",
+      "description": "Tree size regression (old_size=5 > new_size=3) fails with ErrInvalidMerkleProof",
+      "leaves_hex": [
+        "a35ba652d8ef1700cfde16273e7b01791d250a93f806b0f6cbb98257e80f2708",
+        "9cee93513ce18b449f9442d7e6dcf3fdd832bd3d2e4f03f85160a5d19e7d0be4",
+        "e0a03832a97ef70f9987651f6a37863de30c6dfb73ad4c45f562151f66eb7e39",
+        "9c5d222d1d55353bea129b3f9cb11cec1d08c9b7255fe0631419db3a304c091d",
+        "224d2ccc408feffa23981e91f72e8bfc5f2c3f14634f2b249894d45dab8371cd"
+      ],
+      "proof": {
+        "old_size": 5,
+        "new_size": 3,
+        "old_root": "8e0188d9c49733a52967640d8ecee61add9ae90a28b6912bb7b7ccedf6dbde86",
+        "new_root": "09886a573fc1055b528dfb790ba1a7ea29ef3c20050f6f10da8a329b2aac3eac",
+        "proof_path": []
+      },
+      "expected_valid": false,
+      "expected_error": "ErrInvalidMerkleProof"
+    }
+  ],
+  "transition_chain_vectors": [
+    {
+      "id": "transition-chain-valid-3-steps",
+      "description": "Valid 3-step authenticated transition chain linking genesis -> tx-001 -> tx-002 -> tx-003",
+      "context": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010"
+      },
+      "genesis_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+      "transitions": [
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+          "next_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "tx_id": "tx-001",
+          "tx_kind": "grant",
+          "ledger_seq": 1,
+          "payer_account_id": "acct-sys",
+          "payee_account_id": "acct-alice",
+          "amount": 500,
+          "entries_digest": "af7c2ecba567b27a6aa5eb59049eba4484a0da98efc07baba7d2055b943b9a02",
+          "audit_seq": 1,
+          "audit_hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da",
+          "transition_hash": "8856b4ba58caf2c6292cab9e2c51d96a794c68a985a3247e46dce7518e765671"
+        },
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "next_commitment_hash": "7d940ab7bd4f8aef6b50e4973772dbe10bc0fcb738c3507bd59c12fa05d445c5",
+          "tx_id": "tx-002",
+          "tx_kind": "trade",
+          "ledger_seq": 2,
+          "payer_account_id": "acct-alice",
+          "payee_account_id": "acct-bob",
+          "amount": 200,
+          "entries_digest": "eddad84546245c15b9094692325b3f0ca8d2aeb83af45866f226e564239c69cd",
+          "audit_seq": 2,
+          "audit_hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b",
+          "transition_hash": "839e3b61810777029a4074929942ce6bcc6c20d7588930c29f5c3754e1e58b2c"
+        },
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "7d940ab7bd4f8aef6b50e4973772dbe10bc0fcb738c3507bd59c12fa05d445c5",
+          "next_commitment_hash": "b8df100ef13fe6a8c29275b4e0ba7a20f603ae1929527723eae3d0127d230b9c",
+          "tx_id": "tx-003",
+          "tx_kind": "trade",
+          "ledger_seq": 3,
+          "payer_account_id": "acct-bob",
+          "payee_account_id": "acct-carol",
+          "amount": 75,
+          "entries_digest": "c13ea39fd2b601a31d9cd803cad502b09732afbf7af56c1e8dd67804f591db5a",
+          "audit_seq": 3,
+          "audit_hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873",
+          "transition_hash": "f06481680a1e5b6ee4f3c7879fd583740219b58e1a5c816c45672479138e0ec9"
+        }
+      ],
+      "canonical_transition_preimages_hex": [
+        "63697263756c612e6c65646765722e7472616e736974696f6e2e76310a0000000000000005312e302e300000000000000017696e73742d616c7068612e6578616d706c652e74657374000000000000002430313935303030302d303030302d373030302d383030302d303030303030303030303130000000000000004037313636343636346133333866666164613535613965636139336261356338306236316161643361376562633965313430356232353930396365343239643630000000000000004034613635373232663162396339633966616431363363363039633234616232373837346464653666346434346263643738323030363664333736633330353462000000000000000674782d30303100000000000000056772616e7400000000000000010000000000000008616363742d737973000000000000000a616363742d616c69636500000000000001f40000000000000040616637633265636261353637623237613661613565623539303439656261343438346130646139386566633037626162613764323035356239343362396130320000000000000001000000000000004066393336326332663937383066336135386437376164633166393663623163346236633861363565663565383361383765333638656138373335663337316461",
+        "63697263756c612e6c65646765722e7472616e736974696f6e2e76310a0000000000000005312e302e300000000000000017696e73742d616c7068612e6578616d706c652e74657374000000000000002430313935303030302d303030302d373030302d383030302d303030303030303030303130000000000000004034613635373232663162396339633966616431363363363039633234616232373837346464653666346434346263643738323030363664333736633330353462000000000000004037643934306162376264346638616566366235306534393733373732646265313062633066636237333863333530376264353963313266613035643434356335000000000000000674782d303032000000000000000574726164650000000000000002000000000000000a616363742d616c6963650000000000000008616363742d626f6200000000000000c80000000000000040656464616438343534363234356331356239303934363932333235623366306361386432616562383361663435383636663232366535363432333963363963640000000000000002000000000000004061306235353038356136323162623666316262326637376538633765303462353331346639643464656135636535643437656136323665626463343664653462",
+        "63697263756c612e6c65646765722e7472616e736974696f6e2e76310a0000000000000005312e302e300000000000000017696e73742d616c7068612e6578616d706c652e74657374000000000000002430313935303030302d303030302d373030302d383030302d303030303030303030303130000000000000004037643934306162376264346638616566366235306534393733373732646265313062633066636237333863333530376264353963313266613035643434356335000000000000004062386466313030656631336665366138633239323735623465306261376132306636303361653139323935323737323365616533643031323764323330623963000000000000000674782d3030330000000000000005747261646500000000000000030000000000000008616363742d626f62000000000000000a616363742d6361726f6c000000000000004b0000000000000040633133656133396664326236303161333164396364383033636164353032623039373332616662663761663536633165386464363738303466353931646235610000000000000003000000000000004030626331353366363439633331663232653239663630646539633064613864323765633031313931356366616538383063326239643633643633336565383733"
+      ],
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "transition-chain-reject-deleted-step",
+      "description": "Deleting middle transition tx-002 breaks PrevCommitmentHash continuity with ErrTransitionChainBroken",
+      "context": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010"
+      },
+      "genesis_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+      "transitions": [
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+          "next_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "tx_id": "tx-001",
+          "tx_kind": "grant",
+          "ledger_seq": 1,
+          "payer_account_id": "acct-sys",
+          "payee_account_id": "acct-alice",
+          "amount": 500,
+          "entries_digest": "af7c2ecba567b27a6aa5eb59049eba4484a0da98efc07baba7d2055b943b9a02",
+          "audit_seq": 1,
+          "audit_hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da",
+          "transition_hash": "8856b4ba58caf2c6292cab9e2c51d96a794c68a985a3247e46dce7518e765671"
+        },
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "7d940ab7bd4f8aef6b50e4973772dbe10bc0fcb738c3507bd59c12fa05d445c5",
+          "next_commitment_hash": "b8df100ef13fe6a8c29275b4e0ba7a20f603ae1929527723eae3d0127d230b9c",
+          "tx_id": "tx-003",
+          "tx_kind": "trade",
+          "ledger_seq": 3,
+          "payer_account_id": "acct-bob",
+          "payee_account_id": "acct-carol",
+          "amount": 75,
+          "entries_digest": "c13ea39fd2b601a31d9cd803cad502b09732afbf7af56c1e8dd67804f591db5a",
+          "audit_seq": 3,
+          "audit_hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873",
+          "transition_hash": "f06481680a1e5b6ee4f3c7879fd583740219b58e1a5c816c45672479138e0ec9"
+        }
+      ],
+      "expected_valid": false,
+      "expected_error": "ErrTransitionChainBroken"
+    },
+    {
+      "id": "transition-chain-reject-reordered-steps",
+      "description": "Reordering transitions [tx-002, tx-001, tx-003] fails with ErrTransitionChainBroken",
+      "context": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010"
+      },
+      "genesis_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+      "transitions": [
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "next_commitment_hash": "7d940ab7bd4f8aef6b50e4973772dbe10bc0fcb738c3507bd59c12fa05d445c5",
+          "tx_id": "tx-002",
+          "tx_kind": "trade",
+          "ledger_seq": 2,
+          "payer_account_id": "acct-alice",
+          "payee_account_id": "acct-bob",
+          "amount": 200,
+          "entries_digest": "eddad84546245c15b9094692325b3f0ca8d2aeb83af45866f226e564239c69cd",
+          "audit_seq": 2,
+          "audit_hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b",
+          "transition_hash": "839e3b61810777029a4074929942ce6bcc6c20d7588930c29f5c3754e1e58b2c"
+        },
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+          "next_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "tx_id": "tx-001",
+          "tx_kind": "grant",
+          "ledger_seq": 1,
+          "payer_account_id": "acct-sys",
+          "payee_account_id": "acct-alice",
+          "amount": 500,
+          "entries_digest": "af7c2ecba567b27a6aa5eb59049eba4484a0da98efc07baba7d2055b943b9a02",
+          "audit_seq": 1,
+          "audit_hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da",
+          "transition_hash": "8856b4ba58caf2c6292cab9e2c51d96a794c68a985a3247e46dce7518e765671"
+        },
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "7d940ab7bd4f8aef6b50e4973772dbe10bc0fcb738c3507bd59c12fa05d445c5",
+          "next_commitment_hash": "b8df100ef13fe6a8c29275b4e0ba7a20f603ae1929527723eae3d0127d230b9c",
+          "tx_id": "tx-003",
+          "tx_kind": "trade",
+          "ledger_seq": 3,
+          "payer_account_id": "acct-bob",
+          "payee_account_id": "acct-carol",
+          "amount": 75,
+          "entries_digest": "c13ea39fd2b601a31d9cd803cad502b09732afbf7af56c1e8dd67804f591db5a",
+          "audit_seq": 3,
+          "audit_hash": "0bc153f649c31f22e29f60de9c0da8d27ec011915cfae880c2b9d63d633ee873",
+          "transition_hash": "f06481680a1e5b6ee4f3c7879fd583740219b58e1a5c816c45672479138e0ec9"
+        }
+      ],
+      "expected_valid": false,
+      "expected_error": "ErrTransitionChainBroken"
+    },
+    {
+      "id": "transition-chain-reject-cross-network-replay",
+      "description": "Replaying a transition bound to network B inside network A fails with ErrCrossNetworkReplay",
+      "context": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010"
+      },
+      "genesis_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+      "transitions": [
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+          "next_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "tx_id": "tx-001",
+          "tx_kind": "grant",
+          "ledger_seq": 1,
+          "payer_account_id": "acct-sys",
+          "payee_account_id": "acct-alice",
+          "amount": 500,
+          "entries_digest": "af7c2ecba567b27a6aa5eb59049eba4484a0da98efc07baba7d2055b943b9a02",
+          "audit_seq": 1,
+          "audit_hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da",
+          "transition_hash": "8856b4ba58caf2c6292cab9e2c51d96a794c68a985a3247e46dce7518e765671"
+        },
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000020"
+          },
+          "prev_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "next_commitment_hash": "7d940ab7bd4f8aef6b50e4973772dbe10bc0fcb738c3507bd59c12fa05d445c5",
+          "tx_id": "tx-002",
+          "tx_kind": "trade",
+          "ledger_seq": 2,
+          "payer_account_id": "acct-alice",
+          "payee_account_id": "acct-bob",
+          "amount": 200,
+          "entries_digest": "eddad84546245c15b9094692325b3f0ca8d2aeb83af45866f226e564239c69cd",
+          "audit_seq": 2,
+          "audit_hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b",
+          "transition_hash": "e01919097ae634012ad3ad33f03a4798977ca32cb02b3bf94d8f474a6cd54d3f"
+        }
+      ],
+      "expected_valid": false,
+      "expected_error": "ErrCrossNetworkReplay"
+    },
+    {
+      "id": "transition-chain-reject-cross-instance-replay",
+      "description": "Replaying a transition bound to instance B inside instance A fails with ErrCrossInstanceReplay",
+      "context": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010"
+      },
+      "genesis_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+      "transitions": [
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+          "next_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "tx_id": "tx-001",
+          "tx_kind": "grant",
+          "ledger_seq": 1,
+          "payer_account_id": "acct-sys",
+          "payee_account_id": "acct-alice",
+          "amount": 500,
+          "entries_digest": "af7c2ecba567b27a6aa5eb59049eba4484a0da98efc07baba7d2055b943b9a02",
+          "audit_seq": 1,
+          "audit_hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da",
+          "transition_hash": "8856b4ba58caf2c6292cab9e2c51d96a794c68a985a3247e46dce7518e765671"
+        },
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-beta.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "next_commitment_hash": "7d940ab7bd4f8aef6b50e4973772dbe10bc0fcb738c3507bd59c12fa05d445c5",
+          "tx_id": "tx-002",
+          "tx_kind": "trade",
+          "ledger_seq": 2,
+          "payer_account_id": "acct-alice",
+          "payee_account_id": "acct-bob",
+          "amount": 200,
+          "entries_digest": "eddad84546245c15b9094692325b3f0ca8d2aeb83af45866f226e564239c69cd",
+          "audit_seq": 2,
+          "audit_hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b",
+          "transition_hash": "e733b13052a256440d2e64c8ba19ba4bf632a695e1ce522b009e4d54a95f7a27"
+        }
+      ],
+      "expected_valid": false,
+      "expected_error": "ErrCrossInstanceReplay"
+    },
+    {
+      "id": "transition-chain-reject-tampered-hash",
+      "description": "Mutating tx-002 amount without recomputing transition_hash fails with ErrTransitionHashMismatch",
+      "context": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010"
+      },
+      "genesis_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+      "transitions": [
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+          "next_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "tx_id": "tx-001",
+          "tx_kind": "grant",
+          "ledger_seq": 1,
+          "payer_account_id": "acct-sys",
+          "payee_account_id": "acct-alice",
+          "amount": 500,
+          "entries_digest": "af7c2ecba567b27a6aa5eb59049eba4484a0da98efc07baba7d2055b943b9a02",
+          "audit_seq": 1,
+          "audit_hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da",
+          "transition_hash": "8856b4ba58caf2c6292cab9e2c51d96a794c68a985a3247e46dce7518e765671"
+        },
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "next_commitment_hash": "7d940ab7bd4f8aef6b50e4973772dbe10bc0fcb738c3507bd59c12fa05d445c5",
+          "tx_id": "tx-002",
+          "tx_kind": "trade",
+          "ledger_seq": 2,
+          "payer_account_id": "acct-alice",
+          "payee_account_id": "acct-bob",
+          "amount": 201,
+          "entries_digest": "eddad84546245c15b9094692325b3f0ca8d2aeb83af45866f226e564239c69cd",
+          "audit_seq": 2,
+          "audit_hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b",
+          "transition_hash": "839e3b61810777029a4074929942ce6bcc6c20d7588930c29f5c3754e1e58b2c"
+        }
+      ],
+      "expected_valid": false,
+      "expected_error": "ErrTransitionHashMismatch"
+    },
+    {
+      "id": "transition-chain-reject-duplicate-tx",
+      "description": "Replaying tx_id from step 1 in step 2 fails with ErrDuplicateTransition",
+      "context": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010"
+      },
+      "genesis_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+      "transitions": [
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+          "next_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "tx_id": "tx-001",
+          "tx_kind": "grant",
+          "ledger_seq": 1,
+          "payer_account_id": "acct-sys",
+          "payee_account_id": "acct-alice",
+          "amount": 500,
+          "entries_digest": "af7c2ecba567b27a6aa5eb59049eba4484a0da98efc07baba7d2055b943b9a02",
+          "audit_seq": 1,
+          "audit_hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da",
+          "transition_hash": "8856b4ba58caf2c6292cab9e2c51d96a794c68a985a3247e46dce7518e765671"
+        },
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "next_commitment_hash": "7d940ab7bd4f8aef6b50e4973772dbe10bc0fcb738c3507bd59c12fa05d445c5",
+          "tx_id": "tx-001",
+          "tx_kind": "trade",
+          "ledger_seq": 2,
+          "payer_account_id": "acct-alice",
+          "payee_account_id": "acct-bob",
+          "amount": 200,
+          "entries_digest": "eddad84546245c15b9094692325b3f0ca8d2aeb83af45866f226e564239c69cd",
+          "audit_seq": 2,
+          "audit_hash": "a0b55085a621bb6f1bb2f77e8c7e04b5314f9d4dea5ce5d47ea626ebdc46de4b",
+          "transition_hash": "78f3fa2f9b6cf75b713363533fa612767051cf4638b2ed7069b19baf797de2a5"
+        }
+      ],
+      "expected_valid": false,
+      "expected_error": "ErrDuplicateTransition"
+    },
+    {
+      "id": "transition-chain-reject-audit-equivocation",
+      "description": "Step 2 keeping audit_seq=1 with a conflicting audit_hash fails with ErrAuditHashEquivocation",
+      "context": {
+        "protocol_version": "1.0.0",
+        "instance_id": "inst-alpha.example.test",
+        "network_id": "01950000-0000-7000-8000-000000000010"
+      },
+      "genesis_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+      "transitions": [
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "71664664a338ffada55a9eca93ba5c80b61aad3a7ebc9e1405b25909ce429d60",
+          "next_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "tx_id": "tx-001",
+          "tx_kind": "grant",
+          "ledger_seq": 1,
+          "payer_account_id": "acct-sys",
+          "payee_account_id": "acct-alice",
+          "amount": 500,
+          "entries_digest": "af7c2ecba567b27a6aa5eb59049eba4484a0da98efc07baba7d2055b943b9a02",
+          "audit_seq": 1,
+          "audit_hash": "f9362c2f9780f3a58d77adc1f96cb1c4b6c8a65ef5e83a87e368ea8735f371da",
+          "transition_hash": "8856b4ba58caf2c6292cab9e2c51d96a794c68a985a3247e46dce7518e765671"
+        },
+        {
+          "context": {
+            "protocol_version": "1.0.0",
+            "instance_id": "inst-alpha.example.test",
+            "network_id": "01950000-0000-7000-8000-000000000010"
+          },
+          "prev_commitment_hash": "4a65722f1b9c9c9fad163c609c24ab27874dde6f4d44bcd7820066d376c3054b",
+          "next_commitment_hash": "7d940ab7bd4f8aef6b50e4973772dbe10bc0fcb738c3507bd59c12fa05d445c5",
+          "tx_id": "tx-002",
+          "tx_kind": "trade",
+          "ledger_seq": 2,
+          "payer_account_id": "acct-alice",
+          "payee_account_id": "acct-bob",
+          "amount": 200,
+          "entries_digest": "eddad84546245c15b9094692325b3f0ca8d2aeb83af45866f226e564239c69cd",
+          "audit_seq": 1,
+          "audit_hash": "5783b825a1efb10e940a1463f6042bad3d1be2a73f730cda7d0998c2af90dd02",
+          "transition_hash": "25ec9647631fdaed575060a62f8dbbc6d230eee5e755182a2d9a654c0458c24b"
+        }
+      ],
+      "expected_valid": false,
+      "expected_error": "ErrAuditHashEquivocation"
+    }
+  ],
+  "open_owner_decisions": [
+    {
+      "id": "D3",
+      "status": "owner-decision-pending",
+      "summary": "Go cmd/circula runtime checkpoint/commitment persistence wiring and normative promotion remain pending owner sign-off"
+    },
+    {
+      "id": "D8",
+      "status": "owner-decision-pending",
+      "summary": "Formal owner approval list of CPS specification volumes remains pending"
+    }
+  ]
+}
