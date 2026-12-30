@@ -1,0 +1,129 @@
+{{define "content"}}
+<p>Manage opt-in network economic parameters, review ledger reconciliation and conservation status, and disburse budget-funded promotional grants.</p>
+{{with .D}}
+{{if not .BridgeAttached}}
+<div class="notice" role="note">
+  <p><strong>Economic engine not attached.</strong> This server is running without an economic bridge attached, so administrator economic configuration and funded promotional grants are unavailable right now.</p>
+</div>
+{{else}}
+<section class="card" aria-labelledby="econ-admin-posture-h">
+  <h2 id="econ-admin-posture-h">Current Economic Policy Posture</h2>
+  <p class="hint">Approved 2026-12-16 defaults keep optional features disabled until explicitly enabled with a documented reason, use a 0.5x reference trade initial allowance with a 30-day probation period, and block optional peer guarantees without explicit override.</p>
+  <dl class="kv">
+    <dt>Policy version</dt><dd>{{.Policy.PolicyVersion}}</dd>
+    <dt>Debt-only Sponsorship Credit</dt><dd><span class="tag">{{if .Policy.SponsorshipEnabled}}Enabled{{else}}Disabled (default-off){{end}}</span></dd>
+    <dt>Probationary credit limits</dt><dd><span class="tag">{{if .Policy.ProbationEnabled}}Enabled{{else}}Disabled (default-off){{end}}</span></dd>
+    <dt>Optional peer guarantees</dt><dd><span class="tag">{{if .Policy.GuaranteesEnabled}}Enabled{{else}}Disabled (default-off){{end}}</span></dd>
+    <dt>Reference trade</dt><dd>{{.Policy.ReferenceTrade}}</dd>
+    <dt>Initial allowance (0.5x reference trade)</dt><dd>{{.Policy.InitialAllowance}}</dd>
+    <dt>Probation duration</dt><dd>{{.Policy.ProbationDays}} days</dd>
+    <dt>Graduated credit limit</dt><dd>{{.Policy.GraduatedLimit}}</dd>
+    <dt>Hard maximum member limit</dt><dd>{{.Policy.MaxMemberLimit}}</dd>
+    <dt>Promotional grant budget</dt><dd>{{.Policy.PromoBudget}}</dd>
+    {{if .Policy.AuthorizedBy}}<dt>Last authorized by</dt><dd>{{.Policy.AuthorizedBy}}{{if .Policy.UpdatedAt}} &middot; {{.Policy.UpdatedAt}}{{end}}</dd>{{end}}
+  </dl>
+</section>
+
+{{with .Reconcile}}
+<section class="card" aria-labelledby="econ-admin-reconcile-h">
+  <h2 id="econ-admin-reconcile-h">Reconciliation and Conservation Status</h2>
+  <p class="hint">Checked at {{.CheckedAt}}</p>
+  <dl class="kv">
+    <dt>Overall reconciliation</dt><dd><strong>{{if .OK}}Passed{{else}}Findings detected{{end}}</strong></dd>
+    <dt>Zero-sum conservation</dt><dd>{{if .ZeroSumOK}}Verified (zero-sum){{else}}Failed{{end}} &middot; balances: <code>{{.BalancesSumExact}}</code>, entries: <code>{{.EntriesSumExact}}</code></dd>
+    <dt>Accounts / posted transactions</dt><dd>{{.AccountCount}} accounts &middot; {{.PostedTxCount}} posted transactions</dd>
+    <dt>Sponsorship totals</dt><dd>{{.SponsorshipCount}} donation(s) &middot; {{.SponsorshipTotal}} total &middot; {{.SponsorshipTainted}} tainted &middot; {{.SponsorshipCycles}} cycle leg(s)</dd>
+    <dt>Promotional grant totals</dt><dd>{{.PromoGrantCount}} grant(s) &middot; {{.PromoGrantSpent}} disbursed &middot; {{.PromoBudget}} budget &middot; <strong>{{.PromoBudgetRemain}} remaining</strong></dd>
+    <dt>Witnessed debits / audit events</dt><dd>{{.WitnessedEconDebits}} witnessed debit(s) &middot; {{.AuditEvents}} audit event(s)</dd>
+    {{with .AbuseSummary}}<dt>ABU-001 trade screening</dt><dd>{{.QualifiedTrades}} qualified &middot; {{.DeferredTrades}} deferred &middot; {{.DeniedTrades}} denied</dd>{{end}}
+  </dl>
+  {{if .Findings}}
+  <h3>Reconciliation Findings</h3>
+  <ul>
+    {{range .Findings}}<li>{{.}}</li>{{end}}
+  </ul>
+  {{end}}
+</section>
+{{end}}
+
+<section aria-labelledby="econ-admin-policy-h">
+  <h2 id="econ-admin-policy-h">Update Economic Policy Parameters</h2>
+  <p class="hint">Every update requires a documented reason and is appended to the network's hash-chained audit log.</p>
+  <form method="post" action="/n/{{$.Slug}}/admin/economics/policy" novalidate>
+    {{template "csrf" $}}{{template "idem" $}}
+    <fieldset>
+      <legend>Opt-in mechanisms</legend>
+      <div class="field radio">
+        <label><input type="checkbox" id="f-sponsorship_enabled" name="sponsorship_enabled" value="1"{{if $.Val "sponsorship_enabled"}} checked{{end}}> Enable debt-only Sponsorship Credit</label>
+      </div>
+      <div class="field radio">
+        <label><input type="checkbox" id="f-probation_enabled" name="probation_enabled" value="1"{{if $.Val "probation_enabled"}} checked{{end}}> Enable probationary credit limits (0.5x reference trade initial allowance)</label>
+      </div>
+      <div class="field radio{{if $.Err "guarantees_enabled"}} has-error{{end}}">
+        {{with $.Err "guarantees_enabled"}}<p class="error" id="e-guarantees_enabled"><span class="sr">Error: </span>{{.}}</p>{{end}}
+        <p class="hint" id="h-guarantees_enabled">Optional peer guarantees remain strictly disabled unless explicit governance override confirmation is checked below.</p>
+        <label><input type="checkbox" id="f-guarantees_enabled" name="guarantees_enabled" value="1"{{if $.Val "guarantees_enabled"}} checked{{end}}{{if $.Err "guarantees_enabled"}} aria-invalid="true"{{end}} aria-describedby="h-guarantees_enabled{{if $.Err "guarantees_enabled"}} e-guarantees_enabled{{end}}"> Enable optional peer guarantees</label>
+      </div>
+      <div class="field radio">
+        <p class="hint" id="h-allow_guarantees_override">Check only when formal governance authorization has approved optional peer guarantees.</p>
+        <label><input type="checkbox" id="f-allow_guarantees_override" name="allow_guarantees_override" value="1"{{if $.Val "allow_guarantees_override"}} checked{{end}} aria-describedby="h-allow_guarantees_override"> Explicit governance override for optional peer guarantees</label>
+      </div>
+    </fieldset>
+
+    {{template "field" dict "P" $ "Name" "reference_trade" "Label" "Reference trade amount" "Hint" (printf "Used to compute the approved 0.5x initial probationary allowance (up to %d decimal place(s))." $.Dec) "Mode" "decimal"}}
+    {{template "field" dict "P" $ "Name" "probation_days" "Label" "Probation duration (days)" "Hint" "Approved default is 30 days." "Mode" "numeric"}}
+    {{template "field" dict "P" $ "Name" "graduated_limit" "Label" "Graduated credit limit" "Hint" (printf "Member limit after completing probation (must be >= 0.5x reference trade when probation is enabled; up to %d decimal place(s))." $.Dec) "Mode" "decimal"}}
+    {{template "field" dict "P" $ "Name" "max_member_limit" "Label" "Hard maximum member credit limit" "Hint" (printf "Ceiling above which no member limit may rise (must be >= graduated limit; up to %d decimal place(s))." $.Dec) "Mode" "decimal"}}
+    {{template "field" dict "P" $ "Name" "promo_budget" "Label" "Network promotional grant budget" "Hint" (printf "Total funded campaign budget ceiling; cannot be set below already-disbursed grants (up to %d decimal place(s))." $.Dec) "Mode" "decimal"}}
+    {{template "field" dict "P" $ "Name" "policy_version" "Label" "Policy version label" "Hint" "Identifier recorded alongside economic evaluations (for example v1)." "Max" 40}}
+
+    <div class="field{{if $.Err "policy_reason"}} has-error{{end}}">
+      <label for="f-policy_reason">Reason for policy change</label>
+      <p class="hint" id="h-policy_reason">Required for hash-chained audit attribution (up to 500 characters).</p>
+      {{with $.Err "policy_reason"}}<p class="error" id="e-policy_reason"><span class="sr">Error: </span>{{.}}</p>{{end}}
+      <textarea id="f-policy_reason" name="reason" rows="3" maxlength="500"{{if $.Err "policy_reason"}} aria-invalid="true"{{end}} aria-describedby="h-policy_reason{{if $.Err "policy_reason"}} e-policy_reason{{end}}" required>{{$.Val "policy_reason"}}</textarea>
+    </div>
+
+    <div class="actions">
+      <button type="submit">Save Economic Policy</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="econ-admin-promo-h">
+  <h2 id="econ-admin-promo-h">Disburse Funded Promotional Grant</h2>
+  <p class="hint">Funded promotional grants are conserved strictly inside the configured network promotional budget and respect active 30-day probation gating. Every grant is posted as a balanced double-entry ledger transaction from the network system account.</p>
+  {{if not .PromoBudgetConfigured}}
+  <p class="notice" role="note">No network promotional grant budget is configured yet. Set a positive promotional grant budget in the policy form above before disbursing grants.</p>
+  {{end}}
+  <form method="post" action="/n/{{$.Slug}}/admin/economics/promo-grant" novalidate>
+    {{template "csrf" $}}{{template "idem" $}}
+    {{template "select" dict "P" $ "Name" "member_id" "Label" "Recipient member" "Hint" "Choose an active member. When probation is enabled, probationary members are ineligible until they graduate." "Opts" .Members}}
+    {{template "field" dict "P" $ "Name" "amount" "Label" "Grant amount" "Hint" (printf "Positive amount to disburse (up to %d decimal place(s))." $.Dec) "Mode" "decimal" "Req" true}}
+    {{template "field" dict "P" $ "Name" "budget_ceiling" "Label" "Per-member budget ceiling" "Hint" (printf "Maximum cumulative grant allowed for this recipient; must not exceed the configured network promotional budget (up to %d decimal place(s))." $.Dec) "Mode" "decimal"}}
+    <div class="field radio">
+      <label><input type="checkbox" id="f-debt_only" name="debt_only" value="1"{{if $.Val "debt_only"}} checked{{end}}> Restrict grant to debt repayment only (cannot push balance above zero)</label>
+    </div>
+    <div class="field{{if $.Err "grant_reason"}} has-error{{end}}">
+      <label for="f-grant_reason">Reason for promotional grant</label>
+      <p class="hint" id="h-grant_reason">Required for ledger and audit attribution (up to 500 characters).</p>
+      {{with $.Err "grant_reason"}}<p class="error" id="e-grant_reason"><span class="sr">Error: </span>{{.}}</p>{{end}}
+      <textarea id="f-grant_reason" name="reason" rows="3" maxlength="500"{{if $.Err "grant_reason"}} aria-invalid="true"{{end}} aria-describedby="h-grant_reason{{if $.Err "grant_reason"}} e-grant_reason{{end}}" required>{{$.Val "grant_reason"}}</textarea>
+    </div>
+    <div class="actions">
+      <button type="submit">Disburse Promotional Grant</button>
+    </div>
+  </form>
+</section>
+{{end}}
+
+<section aria-labelledby="econ-admin-links-h">
+  <h2 id="econ-admin-links-h">Related Pages</h2>
+  <ul class="rows gov-actions">
+    <li><a href="/n/{{$.Slug}}/economics">Member Network Economics Overview</a></li>
+    <li><a href="/n/{{$.Slug}}/sponsorship">Sponsorship Credit</a></li>
+    <li><a href="/n/{{$.Slug}}/admin">Administrator Home</a></li>
+  </ul>
+</section>
+{{end}}
+{{end}}

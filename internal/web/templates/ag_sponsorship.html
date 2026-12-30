@@ -1,0 +1,99 @@
+{{define "content"}}
+<p>Sponsorship Credit lets an active member voluntarily donate available mutual-credit capacity to reduce another member's negative balance. Every donation is strictly zero-sum and debt-only: it can only reduce an existing debt toward zero and never creates a positive balance.</p>
+{{with .D}}
+{{if not .BridgeAttached}}
+<div class="notice" role="note">
+  <p><strong>Economic engine not attached.</strong> This server is running without an economic bridge attached, so Sponsorship Credit donations are unavailable right now.</p>
+</div>
+{{else}}
+<section class="card" aria-labelledby="spon-status-h">
+  <h2 id="spon-status-h">Sponsorship Policy Status</h2>
+  <dl class="kv">
+    <dt>Sponsorship Credit</dt><dd><span class="tag">{{if .SponsorshipEnabled}}Enabled{{else}}Disabled (default-off){{end}}</span></dd>
+    <dt>Probationary credit limits</dt><dd><span class="tag">{{if .ProbationEnabled}}Enabled{{else}}Disabled (default-off){{end}}</span></dd>
+    <dt>Conservation rule</dt><dd>Strict zero-sum and debt-only (recipient balance cannot exceed zero)</dd>
+  </dl>
+  {{if not .SponsorshipEnabled}}
+  <p class="notice" role="note">Sponsorship Credit is currently disabled by this network's economic policy. Submissions will be refused until an administrator enables it.</p>
+  {{end}}
+</section>
+
+<section class="card" aria-labelledby="spon-balance-h">
+  <h2 id="spon-balance-h">Your Available Credit</h2>
+  {{with .Card}}
+  <dl class="kv">
+    <dt>Balance</dt><dd>{{template "balance" .Balance}}</dd>
+    <dt>Credit limit</dt><dd>{{.Limit}}</dd>
+    <dt>Reserved in pending proposals</dt><dd>{{.Reserved}}</dd>
+    <dt>Available credit capacity</dt><dd><strong>{{.Available}}</strong>{{if .ZeroAvailable}} &middot; No credit available right now{{end}}</dd>
+  </dl>
+  {{else}}{{with .FallbackBalance}}
+  <dl class="kv">
+    <dt>Balance</dt><dd>{{template "balance" .}}</dd>
+  </dl>
+  {{else}}
+  <p>Your current account summary is unavailable.</p>
+  {{end}}{{end}}
+</section>
+
+{{if not .IsActive}}
+<div class="notice" role="note">
+  <p>Only active members can view eligible peers or submit Sponsorship Credit donations.</p>
+</div>
+{{else}}
+<section class="card" aria-labelledby="spon-peers-h">
+  <h2 id="spon-peers-h">Active Peers Carrying Debt</h2>
+  <p class="hint">Each listed member carries a negative balance and may receive Sponsorship Credit up to their exact debt ceiling shown below. You may also choose the anonymous debt pool to reduce debt without linking the recipient's identity in your confirmation or audit summary.</p>
+  {{if .HasIndebtedPeers}}
+  <div class="scroll" role="region" aria-label="Active network peers carrying debt" tabindex="0">
+    <table class="stack">
+      <caption>Active members currently carrying debt (excluding your own account)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Member</th>
+          <th scope="col">Exact debt ceiling</th>
+          <th scope="col">Standing</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .IndebtedPeers}}
+        <tr>
+          <th scope="row" data-label="Member">{{.DisplayName}}</th>
+          <td data-label="Exact debt ceiling"><span class="num">{{.DebtCeiling}}</span></td>
+          <td data-label="Standing">{{if .Probationary}}Probationary{{else}}Standard{{end}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p>No other active members currently carry debt in this network.</p>
+  {{end}}
+</section>
+
+<section aria-labelledby="spon-form-h">
+  <h2 id="spon-form-h">Donate Sponsorship Credit</h2>
+  <form method="post" action="/n/{{$.Slug}}/sponsorship" novalidate>
+    {{template "csrf" $}}{{template "idem" $}}
+    {{template "select" dict "P" $ "Name" "recipient_member_id" "Label" "Recipient or anonymous debt pool" "Hint" "Choose a specific indebted member or the privacy-preserving anonymous debt pool." "Opts" .RecipientOptions}}
+    {{template "field" dict "P" $ "Name" "amount" "Label" "Donation amount" "Hint" (printf "Enter a positive amount with up to %d decimal place(s). Must not exceed the recipient's debt ceiling or your available credit." $.Dec) "Mode" "decimal" "Req" true}}
+    {{template "field" dict "P" $ "Name" "reason" "Label" "Note (optional)" "Hint" "Optional short note for the ledger entry (up to 300 characters)." "Max" 300}}
+    <div class="actions">
+      <button type="submit">Donate Sponsorship Credit</button>
+      <a class="btn secondary" href="/n/{{$.Slug}}/economics">Back to Network Economics</a>
+    </div>
+  </form>
+</section>
+{{end}}
+{{end}}
+
+<section aria-labelledby="spon-links-h">
+  <h2 id="spon-links-h">Navigation</h2>
+  <ul class="rows gov-actions">
+    <li><a href="/n/{{$.Slug}}/economics">Network Economics Overview</a></li>
+    {{if .IsAdmin}}<li><a href="/n/{{$.Slug}}/admin/economics">Administrator Economic Controls</a></li>{{end}}
+    <li><a href="/n/{{$.Slug}}">Network Home</a></li>
+  </ul>
+</section>
+{{end}}
+{{end}}

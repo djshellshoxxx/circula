@@ -1,0 +1,131 @@
+{{define "content"}}
+<p>Deterministic mutual-credit standing, network circulation health, abuse screening summary, and current economic parameter posture.</p>
+{{with .D}}
+{{if not .BridgeAttached}}
+<div class="notice" role="note">
+  <p><strong>Economic engine not attached.</strong> This server is running without an economic bridge attached, so live standing, circulation, and Sponsorship Credit evaluations are unavailable right now.</p>
+</div>
+{{else}}
+<p class="hint">Evaluated at {{.EvaluatedAt}} &middot; Zero-sum ledger check: <strong>{{if .ZeroSumOK}}Balanced (zero-sum){{else}}Mismatch detected{{end}}</strong></p>
+
+<section class="card" aria-labelledby="econ-standing-h">
+  <h2 id="econ-standing-h">Your Economic Standing</h2>
+  {{if .HasStanding}}
+  <dl class="kv">
+    <dt>Membership status</dt><dd>{{.Standing.Status}}</dd>
+    <dt>Current balance</dt><dd>{{template "balance" .Standing.Balance}}</dd>
+    <dt>Effective credit limit</dt><dd>{{.Standing.EffectiveLimit}}</dd>
+    <dt>Reserved in outgoing proposals</dt><dd>{{.Standing.ReservedOutgoing}}</dd>
+    <dt>Available capacity</dt><dd><strong>{{.Standing.AvailableCapacity}}</strong></dd>
+    <dt>Probation status</dt><dd>{{.Standing.ProbationStatus}}</dd>
+    <dt>Limit determination</dt><dd>{{.Standing.LimitReason}}</dd>
+    <dt>Verified settled trades</dt><dd>{{.Standing.VerifiedTrades}}</dd>
+    <dt>Verified distinct partners</dt><dd>{{.Standing.VerifiedDistinctPartners}}</dd>
+    <dt>Screened trades excluded</dt><dd>{{.Standing.AbuseFlaggedTrades}}</dd>
+  </dl>
+  {{if .Standing.CoarseReasons}}
+  <h3>Coarse Screening Notes</h3>
+  <ul>
+    {{range .Standing.CoarseReasons}}<li>{{.}}</li>{{end}}
+  </ul>
+  {{end}}
+  {{else}}
+  <p>No personal standing record is available for your membership in this evaluation snapshot.</p>
+  {{end}}
+</section>
+
+{{if .HasStanding}}
+<section class="card" aria-labelledby="econ-trust-h">
+  <h2 id="econ-trust-h">Economic Trust Score and Explainability</h2>
+  <p class="hint">{{.Standing.PrivacyModeParity}}</p>
+  <dl class="kv">
+    <dt>Confidence tier</dt><dd><span class="tag">{{.Standing.TrustTier}}</span></dd>
+    <dt>Eligible settled trades</dt><dd>{{.Standing.TrustEligibleTrades}}</dd>
+    {{if .Standing.TrustSufficient}}
+    <dt>Composite score</dt><dd><strong>{{.Standing.TrustScore}}</strong></dd>
+    <dt>Trade reliability component</dt><dd>{{.Standing.Reliability}}</dd>
+    <dt>Partner breadth component</dt><dd>{{.Standing.Breadth}}</dd>
+    <dt>Account standing component</dt><dd>{{.Standing.StandingComponent}}</dd>
+    <dt>Sponsorship contribution component</dt><dd>{{.Standing.SponsorshipComponent}}</dd>
+    <dt>Sponsorship trust uplift</dt><dd>{{.Standing.SponsorshipUplift}}</dd>
+    {{else}}
+    <dt>Composite score</dt><dd>Not scored yet (more eligible settled trades are required before displaying a composite score).</dd>
+    {{end}}
+  </dl>
+</section>
+{{end}}
+
+<section class="card" aria-labelledby="econ-circulation-h">
+  <h2 id="econ-circulation-h">Network Circulation Metrics</h2>
+  <dl class="kv">
+    <dt>Ledger conservation</dt><dd>{{if .ZeroSumOK}}Exact zero-sum verified{{else}}Conservation mismatch{{end}} (balances sum: <code>{{.BalancesSumExact}}</code>, entries sum: <code>{{.EntriesSumExact}}</code>)</dd>
+  </dl>
+  {{if .Circulation.Suppressed}}
+  <p class="notice" role="note">Aggregate circulation and cohort ratios are privacy-suppressed while active participation is below the minimum cohort size, so small groups are never exposed.</p>
+  {{else}}
+  <dl class="kv">
+    <dt>Total positive balances</dt><dd>{{.Circulation.TotalPositive}}</dd>
+    <dt>Total negative balances</dt><dd>{{.Circulation.TotalNegative}}</dd>
+    <dt>System account balance</dt><dd>{{.Circulation.SystemBalance}}</dd>
+    <dt>Total credit capacity</dt><dd>{{.Circulation.TotalCreditCapacity}}</dd>
+    <dt>Total debt utilized</dt><dd>{{.Circulation.TotalDebtUtilized}}</dd>
+    <dt>Aggregate utilization</dt><dd>{{.Circulation.UtilizationRate}} ({{.Circulation.UtilizationStatus}})</dd>
+    <dt>Circulation velocity</dt><dd>{{if .Circulation.VelocityDefined}}{{.Circulation.VelocityRate}}{{else}}Undefined (no positive balance supply){{end}}</dd>
+    <dt>Participation rate</dt><dd>{{.Circulation.ParticipationRate}}</dd>
+    <dt>Two-way trade balance</dt><dd>{{.Circulation.TwoWayBalance}}</dd>
+    <dt>Concentration index (HHI)</dt><dd>{{.Circulation.ConcentrationHHI}}</dd>
+    <dt>Accounts near / at limit</dt><dd>{{.Circulation.NearLimitCount}} near limit &middot; {{.Circulation.AtLimitCount}} at limit</dd>
+  </dl>
+  {{end}}
+  {{if not .Circulation.CohortSuppressed}}
+  <h3>Cohort Participation Summary</h3>
+  <dl class="kv">
+    <dt>Eligible members</dt><dd>{{.Circulation.CohortEligibleMembers}}</dd>
+    <dt>Activated rate</dt><dd>{{.Circulation.CohortActivatedRate}}</dd>
+    <dt>Two-way trading rate</dt><dd>{{.Circulation.CohortTwoWayRate}}</dd>
+    <dt>Graduated rate</dt><dd>{{.Circulation.CohortGraduatedRate}}</dd>
+    <dt>Mean trade diversity</dt><dd>{{.Circulation.CohortMeanDiversity}}</dd>
+  </dl>
+  {{end}}
+</section>
+
+<section class="card" aria-labelledby="econ-abuse-h">
+  <h2 id="econ-abuse-h">ABU-001 Trade Screening Summary</h2>
+  <p class="hint">Non-identifying aggregate counts for settled trades in the evaluation window.</p>
+  <dl class="kv">
+    <dt>Qualified trades</dt><dd>{{.Abuse.QualifiedTrades}}</dd>
+    <dt>Deferred trades</dt><dd>{{.Abuse.DeferredTrades}}</dd>
+    <dt>Denied trades</dt><dd>{{.Abuse.DeniedTrades}}</dd>
+  </dl>
+</section>
+
+<section class="card" aria-labelledby="econ-posture-h">
+  <h2 id="econ-posture-h">Economic Parameter Posture (2026-12-16 Approved Defaults)</h2>
+  <p class="hint">Optional economic mechanisms stay disabled by default until explicitly enabled with an audited reason. Approved defaults use 0.5x reference trade initial allowance, a 30-day probation duration, and optional peer guarantees disabled.</p>
+  <dl class="kv">
+    <dt>Policy version</dt><dd>{{.Policy.PolicyVersion}}</dd>
+    <dt>Debt-only Sponsorship Credit</dt><dd><span class="tag">{{if .Policy.SponsorshipEnabled}}Enabled{{else}}Disabled (default-off){{end}}</span></dd>
+    <dt>Probationary credit limits</dt><dd><span class="tag">{{if .Policy.ProbationEnabled}}Enabled{{else}}Disabled (default-off){{end}}</span></dd>
+    <dt>Optional peer guarantees</dt><dd><span class="tag">{{if .Policy.GuaranteesEnabled}}Enabled (override recorded){{else}}Disabled (default-off){{end}}</span></dd>
+    <dt>Reference trade</dt><dd>{{.Policy.ReferenceTrade}}</dd>
+    <dt>Initial probationary allowance (0.5x)</dt><dd>{{.Policy.InitialAllowance}}</dd>
+    <dt>Probation duration</dt><dd>{{.Policy.ProbationDays}} days</dd>
+    <dt>Graduated credit limit</dt><dd>{{.Policy.GraduatedLimit}}</dd>
+    <dt>Hard maximum member limit</dt><dd>{{.Policy.MaxMemberLimit}}</dd>
+    <dt>Promotional grant budget</dt><dd>{{.Policy.PromoBudget}}</dd>
+    {{if .Policy.AuthorizedBy}}<dt>Last updated by</dt><dd>{{.Policy.AuthorizedBy}}{{if .Policy.UpdatedAt}} &middot; {{.Policy.UpdatedAt}}{{end}}</dd>{{end}}
+  </dl>
+</section>
+{{end}}
+
+<section aria-labelledby="econ-links-h">
+  <h2 id="econ-links-h">Related Economic Pages</h2>
+  <ul class="rows gov-actions">
+    <li><a href="/n/{{$.Slug}}/sponsorship">Sponsorship Credit (debt-only donations)</a></li>
+    {{if .IsAdmin}}<li><a href="/n/{{$.Slug}}/admin/economics">Administrator Economic Controls and Promotional Grants</a></li>{{end}}
+    <li><a href="/n/{{$.Slug}}/governance">Network Governance</a></li>
+    <li><a href="/n/{{$.Slug}}">Network Home</a></li>
+  </ul>
+</section>
+{{end}}
+{{end}}
