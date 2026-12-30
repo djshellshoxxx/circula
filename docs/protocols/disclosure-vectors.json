@@ -1,0 +1,1404 @@
+{
+  "protocol": "circula.disclosure.v1",
+  "version": "1.0.0",
+  "issuer_seed_hex": "a239417a8659ab5789603a6d6d1a6ba612622bbbe914a607abb4c66b4093ea2b",
+  "issuer_public_key_hex": "d12c9b11e088418cf36c76a9baf0f6ea6b17b1444fddf5b0aef5cc45e0dd7ddf",
+  "issuer_id": "issuer-example-01",
+  "pseudonym_scope_seed_hex": "3a771f9df9ee8b6ce33685ad6698fdd27eabc34a3b2ec797fe843429403a13c1",
+  "witness_scope_salt_hex": "fb8b32c14216fa4868012b4b3ecb9e9622d10a7c335775a71ac0c9e9498baa91",
+  "network_id": "01950000-0000-7000-8000-000000000010",
+  "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+  "pseudonym_unlinkability_vectors": [
+    {
+      "id": "pseudonym-pairwise-unlinkable",
+      "subject_id": "01950000-0000-7000-8000-000000000101",
+      "audience_a": "auditor-alpha.example.test",
+      "audience_b": "cooperative-beta.example.test",
+      "pseudonym_a": "534494ecdc0551690389c0cf83ba0a9ea7a8008c9bf29bb7482110d9c3732155",
+      "pseudonym_b": "225e60dc99b941ad08310979fd88a082612b3bb5852d57e4b70f03965eac3965"
+    }
+  ],
+  "valid_bundles": [
+    {
+      "id": "valid-balance-attestation",
+      "description": "Selective balance attestation disclosing pseudonym, balance, and ledger_seq while omitting effective_limit and as_of_ms.",
+      "all_committed_fields": [
+        {
+          "name": "as_of_ms",
+          "value": "1765886400000",
+          "salt_hex": "f636e391f458637ce48e74ec2508ff9ad9ec48454c8ffcc6de45f1de1e56d516",
+          "commitment": "3fc948906313fd16108481b1d969ce83e13444e0c7d331f36a4a27003b134bae"
+        },
+        {
+          "name": "balance",
+          "value": "1250",
+          "salt_hex": "66a58c18d84ee3f33ac9c27b1c3dc344a5f4adfc2353c302d855e43a0449712f",
+          "commitment": "062cba552f15be90e2f88aac2ab3bc7d0f1f1e1665a63ac1670ba2bb8e3aa7d5"
+        },
+        {
+          "name": "effective_limit",
+          "value": "5000",
+          "salt_hex": "895621545d91f78aa2a325be85674c5866e94220ec4896e0fefb2eda0687eb54",
+          "commitment": "8896dfb7247bde7c99aad1fb1680ec0680d18215d5b31f134ac0a56b0d45d00c"
+        },
+        {
+          "name": "ledger_seq",
+          "value": "17",
+          "salt_hex": "854ab3e37e8c2797cde1fc0874e05ab5b85eac739087b9f511db5bfcd6eb6228",
+          "commitment": "2f6d9a59f149e559c6f4d4070d1a1e8ce44e62420808b846baf14b771f271ad1"
+        },
+        {
+          "name": "pseudonym",
+          "value": "534494ecdc0551690389c0cf83ba0a9ea7a8008c9bf29bb7482110d9c3732155",
+          "salt_hex": "9965127ebb52fda6f1b26db847dedfb258296ea376eb0ca0b979fcc47e042496",
+          "commitment": "032977b867298d0de986abf9fec0055dd7567fe3a02c9af123fde50f2897159a"
+        }
+      ],
+      "omitted_fields": [
+        "as_of_ms",
+        "effective_limit"
+      ],
+      "now_ms": 1765886500000,
+      "signing_preimage_sha256": "fde60410d4d9e9d25cf4a80b279ad59e3af5bc443e04f86c97429cd22ad60fbd",
+      "bundle": {
+        "schema_version": "circula.disclosure.v1",
+        "protocol_version": "circula.disclosure.v1",
+        "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+        "purpose": "balance_attestation",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "nonce": "nonce-bal-0123456789abcdef",
+        "public_context": {
+          "protocol_version": "circula.disclosure.v1",
+          "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+          "ledger_seq": 17,
+          "audit_seq": 42,
+          "audit_hash": "8286ca91d6b8acdbfea800f894ddf3d9902c697c60e99ecc3ce058f5b19f19a5",
+          "state_root": "63407673a9483140a168e862840a879199edb4df71a72a6c76704780120cf00b",
+          "conservation_verified": true
+        },
+        "fields_root": "6990cb4179e2250a4603ba0d07fe02583a9edae38466d76a3ddd111632c8d225",
+        "disclosed_fields": [
+          {
+            "name": "balance",
+            "value": "1250",
+            "salt_hex": "66a58c18d84ee3f33ac9c27b1c3dc344a5f4adfc2353c302d855e43a0449712f",
+            "commitment": "062cba552f15be90e2f88aac2ab3bc7d0f1f1e1665a63ac1670ba2bb8e3aa7d5",
+            "proof": {
+              "leaf_index": 1,
+              "total_leaves": 5,
+              "audit_path": [
+                "b6dc927b632134035ce6c93cc1f2ecf90454026122831a932c339f6ce3b502c4",
+                "1a11003462af3a84cd10512cee5c49da30647761ceb2bd1cff745103799926e2",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "ledger_seq",
+            "value": "17",
+            "salt_hex": "854ab3e37e8c2797cde1fc0874e05ab5b85eac739087b9f511db5bfcd6eb6228",
+            "commitment": "2f6d9a59f149e559c6f4d4070d1a1e8ce44e62420808b846baf14b771f271ad1",
+            "proof": {
+              "leaf_index": 3,
+              "total_leaves": 5,
+              "audit_path": [
+                "512a6acef659a43b8db76faeec0df3ea39c9623555345ca457a15ce30d093904",
+                "7f4f9d7c2d19088ea928725e5ccef59ac134b68ecf6eb4fc816dfca719b55230",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "pseudonym",
+            "value": "534494ecdc0551690389c0cf83ba0a9ea7a8008c9bf29bb7482110d9c3732155",
+            "salt_hex": "9965127ebb52fda6f1b26db847dedfb258296ea376eb0ca0b979fcc47e042496",
+            "commitment": "032977b867298d0de986abf9fec0055dd7567fe3a02c9af123fde50f2897159a",
+            "proof": {
+              "leaf_index": 4,
+              "total_leaves": 5,
+              "audit_path": [
+                "1e312ff38ef8fcbccf20df13c7387780718e4f85c9da9d3866bf456d61937808"
+              ]
+            }
+          }
+        ],
+        "issuer_id": "issuer-example-01",
+        "signature_hex": "105b97ed4124ba1bc9936390a30850be2537e813cc383bdff04f22ee51a6f25a901b51df4ee5ad682b4e59fa8e9b4d827333be2beed269e10e952a5b851e5a04"
+      }
+    },
+    {
+      "id": "valid-single-trade-proof",
+      "description": "Selective trade proof revealing only amount and status while keeping counterparty_id, note, ledger_seq, and trade_ref hidden behind FieldsRoot.",
+      "all_committed_fields": [
+        {
+          "name": "amount",
+          "value": "2500",
+          "salt_hex": "3b3a9a7d1c01d51b26a5c1f5204eadea1b3023a056fcf0d1d83762704abd4371",
+          "commitment": "e436ed54f2732ecbdd21e66e0e412f531a6f60b29f9b4f80c31d35fb9a5abe8f"
+        },
+        {
+          "name": "counterparty_id",
+          "value": "01950000-0000-7000-8000-000000000102",
+          "salt_hex": "0abcef5405e07b674fd7cad02508d8e91f043c8a3af3ecd29ccf56fdcdd1f9b7",
+          "commitment": "f31705d2741416cdf29d8e9b9b40eec485b65b354d8c25bc1360e123c51cb4b1"
+        },
+        {
+          "name": "ledger_seq",
+          "value": "17",
+          "salt_hex": "d4a657a198957e01b3063edfd76f1c8e18f56e64205d6e51f39214fe28b05b94",
+          "commitment": "858a32add9dbc9991b393db3e62a97ffb24b5a61ccff6fc9e07f660609fcedb6"
+        },
+        {
+          "name": "note",
+          "value": "community tool repair",
+          "salt_hex": "7414f00d61f7a4507300832d14055db76a1ad8b8a4efd0af2ab2b914c37eb4a6",
+          "commitment": "7ac56e89e3052cf3be72235f8b2e71ed220cffb0ad659f0596e8255bc3cada8a"
+        },
+        {
+          "name": "status",
+          "value": "completed",
+          "salt_hex": "fb063e9292cf93794db4b5adb1b086c4b1aa2337640c9f03935052474659226b",
+          "commitment": "49eabbb35df30ad885dc1aa952206ccba8e9f9ff362ce47aae935f557138f527"
+        },
+        {
+          "name": "trade_ref",
+          "value": "01950000-0000-7000-8000-000000000201",
+          "salt_hex": "4e3c9c6489aab3e27c170713479c70957493746780656924a73ec2530f4f5b9e",
+          "commitment": "4446a2d4ac19d8ce09739f4d9dfb2aeffd8038ad7d53f58872e4e176aef4ab25"
+        }
+      ],
+      "omitted_fields": [
+        "counterparty_id",
+        "ledger_seq",
+        "note",
+        "trade_ref"
+      ],
+      "now_ms": 1765886500000,
+      "signing_preimage_sha256": "543cb4c2a1039c586e8a99bdb33e54ab992728cb22197d5bfb1e7ea45f18c800",
+      "bundle": {
+        "schema_version": "circula.disclosure.v1",
+        "protocol_version": "circula.disclosure.v1",
+        "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+        "purpose": "single_trade_proof",
+        "audience": "cooperative-beta.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "nonce": "nonce-trd-0123456789abcdef",
+        "public_context": {
+          "protocol_version": "circula.disclosure.v1",
+          "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+          "ledger_seq": 17,
+          "audit_seq": 42,
+          "audit_hash": "8286ca91d6b8acdbfea800f894ddf3d9902c697c60e99ecc3ce058f5b19f19a5",
+          "state_root": "63407673a9483140a168e862840a879199edb4df71a72a6c76704780120cf00b",
+          "conservation_verified": true
+        },
+        "fields_root": "7bf4a5f55ecbf1124e873290931121def39691c9cc4ced29b80c3715f4e9e417",
+        "disclosed_fields": [
+          {
+            "name": "amount",
+            "value": "2500",
+            "salt_hex": "3b3a9a7d1c01d51b26a5c1f5204eadea1b3023a056fcf0d1d83762704abd4371",
+            "commitment": "e436ed54f2732ecbdd21e66e0e412f531a6f60b29f9b4f80c31d35fb9a5abe8f",
+            "proof": {
+              "leaf_index": 0,
+              "total_leaves": 6,
+              "audit_path": [
+                "20a52c4f062573197d0420a37c67eb341db997250f6c1ee6b567c91edf298540",
+                "fc7b8b3e0bff1e269b2a30e21a74807d2df80a4996cb0241bd0bfae62ab821c1",
+                "b620815f975fe5dcc04c2845c933c10668ad5cb5dcfa78239972eed8442e4b68"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "value": "completed",
+            "salt_hex": "fb063e9292cf93794db4b5adb1b086c4b1aa2337640c9f03935052474659226b",
+            "commitment": "49eabbb35df30ad885dc1aa952206ccba8e9f9ff362ce47aae935f557138f527",
+            "proof": {
+              "leaf_index": 4,
+              "total_leaves": 6,
+              "audit_path": [
+                "175146594fbef7fca0a4dfcd7b283260e2d1e96f267f2ca4b4264d90aa14bd50",
+                "88a4eaec742319ee400cfb3442d4a2273ace3daf52d7dbe4fb9e3724e23b67e1"
+              ]
+            }
+          }
+        ],
+        "issuer_id": "issuer-example-01",
+        "signature_hex": "c9202a44d7268a7a8f0c18808ab714fcde1680783a867b6c821bb53be0e7006432a103e5cb8efcfb7887639550f3bf0b1d5cd5afccd51de02b0465f7352f1306"
+      }
+    },
+    {
+      "id": "valid-conservation-proof",
+      "description": "Aggregate zero-sum ledger conservation proof exposing only aggregate flags and counts with zero member IDs or individual balances.",
+      "all_committed_fields": [
+        {
+          "name": "account_count",
+          "value": "24",
+          "salt_hex": "6f0a74542ee5a329b982749285ddb3b0f1e239284719cdd3ac160dd01312e295",
+          "commitment": "ba02f23659b55a738b3ce474b8235b9842b46c7e86866fb1be774d989b42d6d7"
+        },
+        {
+          "name": "as_of_ms",
+          "value": "1765886400000",
+          "salt_hex": "46f48d01d18642b2560b2c8daf93cec6043187767863d276e0b73882c66a02ba",
+          "commitment": "1638d04321b225904347826449e87d0a8f7ab97d4349a567a3fb70d4ef51207b"
+        },
+        {
+          "name": "audit_chain_verified",
+          "value": "true",
+          "salt_hex": "996ef72a42607c7080cb5c79effbee4de89420179efd82c5cd74a5b46b840f65",
+          "commitment": "640e8c24d3850c73daffcf6e285b8a8682a31f4a2fff322d612436cfd3f089fd"
+        },
+        {
+          "name": "entry_count",
+          "value": "84",
+          "salt_hex": "156c32f1ab418cd83279380f56d733115bd3303faf3b9cf170dacc2f70a27406",
+          "commitment": "4308a0db41e04f0ad8c26d8ad58fb558e64562ceb583998b143a2a5f814d0d3e"
+        },
+        {
+          "name": "ledger_seq",
+          "value": "17",
+          "salt_hex": "8dc2a838b512e05750272574d1535f76c89c5e115fb62f98968414020a194aa6",
+          "commitment": "af2c99166037d579c98c9e4916a732d153aa6c69cfddb17d410792bc7355a929"
+        },
+        {
+          "name": "limits_verified",
+          "value": "true",
+          "salt_hex": "6ac0a98871198b2de6ce700b27c803c49d82a0fdc8d8dbff4064f8cd2491a5c6",
+          "commitment": "9f0812a563ec015a638fdde4d5ccfdd3e071c96dd6e472c6e62afa31ef4b342e"
+        },
+        {
+          "name": "net_sum_zero",
+          "value": "true",
+          "salt_hex": "0c6dc0b4a959beeb496691cb80dc70c926f2a7407286b6d23d9ea0a99c043262",
+          "commitment": "4ec9b5ae46e050b7369521b74d2d3a310f562a1d07cb4d5e92305071e903d17f"
+        },
+        {
+          "name": "network_commitment_id",
+          "value": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+          "salt_hex": "0e85e23fb424db32b9f5019bb160138f1b31a45e6bf06dbe978f8d531c22be44",
+          "commitment": "e4fa6787b167a6d2fd9343a63fc78ecd237dbfae821a2183ced8ca93090c7785"
+        }
+      ],
+      "omitted_fields": [
+        "as_of_ms",
+        "entry_count",
+        "ledger_seq",
+        "network_commitment_id"
+      ],
+      "now_ms": 1765886500000,
+      "signing_preimage_sha256": "aa8718171172b7c18defff73d080314820d5063dd8d7b9c8cd92ef6bf4a8d9b7",
+      "bundle": {
+        "schema_version": "circula.disclosure.v1",
+        "protocol_version": "circula.disclosure.v1",
+        "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+        "purpose": "conservation_proof",
+        "audience": "public-observer.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "nonce": "nonce-cns-0123456789abcdef",
+        "public_context": {
+          "protocol_version": "circula.disclosure.v1",
+          "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+          "ledger_seq": 17,
+          "audit_seq": 42,
+          "audit_hash": "8286ca91d6b8acdbfea800f894ddf3d9902c697c60e99ecc3ce058f5b19f19a5",
+          "state_root": "63407673a9483140a168e862840a879199edb4df71a72a6c76704780120cf00b",
+          "conservation_verified": true
+        },
+        "fields_root": "443d0892a4012ab06f698d43bdf0e6cf0165ab5a21feb0aeed2b6d3231d4edec",
+        "disclosed_fields": [
+          {
+            "name": "account_count",
+            "value": "24",
+            "salt_hex": "6f0a74542ee5a329b982749285ddb3b0f1e239284719cdd3ac160dd01312e295",
+            "commitment": "ba02f23659b55a738b3ce474b8235b9842b46c7e86866fb1be774d989b42d6d7",
+            "proof": {
+              "leaf_index": 0,
+              "total_leaves": 8,
+              "audit_path": [
+                "1fcb0ca2bb10bc269675830ddb41236774f01ee39a7b210fb93318af366d2d5f",
+                "a0f5ea92285ff0e0bb16369127c942bf7eb74214737edb7e3c6cabfa12ea67cd",
+                "7a785901a360c9f8c9bcfc3a9b3d5e30f8da5725bf030ff8728e6c188a8e0284"
+              ]
+            }
+          },
+          {
+            "name": "audit_chain_verified",
+            "value": "true",
+            "salt_hex": "996ef72a42607c7080cb5c79effbee4de89420179efd82c5cd74a5b46b840f65",
+            "commitment": "640e8c24d3850c73daffcf6e285b8a8682a31f4a2fff322d612436cfd3f089fd",
+            "proof": {
+              "leaf_index": 2,
+              "total_leaves": 8,
+              "audit_path": [
+                "8cf5cda3b258f9ee1b755848909c47fae989932608f284dca4738e53e28110a9",
+                "865b4ac8a4ebce14ee3c2fdfe2a69c8673dd891d0564d6d7e0f0be67498a5e4f",
+                "7a785901a360c9f8c9bcfc3a9b3d5e30f8da5725bf030ff8728e6c188a8e0284"
+              ]
+            }
+          },
+          {
+            "name": "limits_verified",
+            "value": "true",
+            "salt_hex": "6ac0a98871198b2de6ce700b27c803c49d82a0fdc8d8dbff4064f8cd2491a5c6",
+            "commitment": "9f0812a563ec015a638fdde4d5ccfdd3e071c96dd6e472c6e62afa31ef4b342e",
+            "proof": {
+              "leaf_index": 5,
+              "total_leaves": 8,
+              "audit_path": [
+                "6e77124cb84d7926d65124bc70697e50f21a021c78e7c52df529c55748b740e0",
+                "fc328f216e6d5679fa0b8547aaf07b96f4de2ef831db49438ae1851a2384fa50",
+                "55db835f89f533c256b6d2829cd6794f87666051e94cb80538cd7c44d7349c03"
+              ]
+            }
+          },
+          {
+            "name": "net_sum_zero",
+            "value": "true",
+            "salt_hex": "0c6dc0b4a959beeb496691cb80dc70c926f2a7407286b6d23d9ea0a99c043262",
+            "commitment": "4ec9b5ae46e050b7369521b74d2d3a310f562a1d07cb4d5e92305071e903d17f",
+            "proof": {
+              "leaf_index": 6,
+              "total_leaves": 8,
+              "audit_path": [
+                "a94582b18ca6eb390c0c6bdc5b48ef4306544ec77d48a2c9775936842317b074",
+                "61ac7f5969efc3118b10e3d8c07f715a8280c19101d1912020d22ad521bed5e9",
+                "55db835f89f533c256b6d2829cd6794f87666051e94cb80538cd7c44d7349c03"
+              ]
+            }
+          }
+        ],
+        "issuer_id": "issuer-example-01",
+        "signature_hex": "844e75b782e9fcde0ad284061fe0a3f1febf1da08842ac2aa2da09315fad438cce23161290df41216c65ff519b71d3a6ee86c63af60b917648d374804ccc9602"
+      }
+    }
+  ],
+  "negative_bundle_controls": [
+    {
+      "id": "neg-forbidden-request-id",
+      "description": "Bundle attempting to disclose globally forbidden correlation field request_id must be rejected by both schema and verifier.",
+      "expect_schema_valid": false,
+      "expected_error": "forbidden_field",
+      "now_ms": 1765886500000,
+      "expected_audience": "auditor-alpha.example.test",
+      "bundle": {
+        "schema_version": "circula.disclosure.v1",
+        "protocol_version": "circula.disclosure.v1",
+        "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+        "purpose": "balance_attestation",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "nonce": "nonce-bal-0123456789abcdef",
+        "public_context": {
+          "protocol_version": "circula.disclosure.v1",
+          "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+          "ledger_seq": 17,
+          "audit_seq": 42,
+          "audit_hash": "8286ca91d6b8acdbfea800f894ddf3d9902c697c60e99ecc3ce058f5b19f19a5",
+          "state_root": "63407673a9483140a168e862840a879199edb4df71a72a6c76704780120cf00b",
+          "conservation_verified": true
+        },
+        "fields_root": "6990cb4179e2250a4603ba0d07fe02583a9edae38466d76a3ddd111632c8d225",
+        "disclosed_fields": [
+          {
+            "name": "balance",
+            "value": "1250",
+            "salt_hex": "66a58c18d84ee3f33ac9c27b1c3dc344a5f4adfc2353c302d855e43a0449712f",
+            "commitment": "062cba552f15be90e2f88aac2ab3bc7d0f1f1e1665a63ac1670ba2bb8e3aa7d5",
+            "proof": {
+              "leaf_index": 1,
+              "total_leaves": 5,
+              "audit_path": [
+                "b6dc927b632134035ce6c93cc1f2ecf90454026122831a932c339f6ce3b502c4",
+                "1a11003462af3a84cd10512cee5c49da30647761ceb2bd1cff745103799926e2",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "ledger_seq",
+            "value": "17",
+            "salt_hex": "854ab3e37e8c2797cde1fc0874e05ab5b85eac739087b9f511db5bfcd6eb6228",
+            "commitment": "2f6d9a59f149e559c6f4d4070d1a1e8ce44e62420808b846baf14b771f271ad1",
+            "proof": {
+              "leaf_index": 3,
+              "total_leaves": 5,
+              "audit_path": [
+                "512a6acef659a43b8db76faeec0df3ea39c9623555345ca457a15ce30d093904",
+                "7f4f9d7c2d19088ea928725e5ccef59ac134b68ecf6eb4fc816dfca719b55230",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "request_id",
+            "value": "req-00000042",
+            "salt_hex": "9965127ebb52fda6f1b26db847dedfb258296ea376eb0ca0b979fcc47e042496",
+            "commitment": "032977b867298d0de986abf9fec0055dd7567fe3a02c9af123fde50f2897159a",
+            "proof": {
+              "leaf_index": 4,
+              "total_leaves": 5,
+              "audit_path": [
+                "1e312ff38ef8fcbccf20df13c7387780718e4f85c9da9d3866bf456d61937808"
+              ]
+            }
+          }
+        ],
+        "issuer_id": "issuer-example-01",
+        "signature_hex": "105b97ed4124ba1bc9936390a30850be2537e813cc383bdff04f22ee51a6f25a901b51df4ee5ad682b4e59fa8e9b4d827333be2beed269e10e952a5b851e5a04"
+      }
+    },
+    {
+      "id": "neg-forbidden-email",
+      "description": "Bundle attempting to disclose globally forbidden PII field email must be rejected by both schema and verifier.",
+      "expect_schema_valid": false,
+      "expected_error": "forbidden_field",
+      "now_ms": 1765886500000,
+      "expected_audience": "auditor-alpha.example.test",
+      "bundle": {
+        "schema_version": "circula.disclosure.v1",
+        "protocol_version": "circula.disclosure.v1",
+        "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+        "purpose": "balance_attestation",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "nonce": "nonce-bal-0123456789abcdef",
+        "public_context": {
+          "protocol_version": "circula.disclosure.v1",
+          "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+          "ledger_seq": 17,
+          "audit_seq": 42,
+          "audit_hash": "8286ca91d6b8acdbfea800f894ddf3d9902c697c60e99ecc3ce058f5b19f19a5",
+          "state_root": "63407673a9483140a168e862840a879199edb4df71a72a6c76704780120cf00b",
+          "conservation_verified": true
+        },
+        "fields_root": "6990cb4179e2250a4603ba0d07fe02583a9edae38466d76a3ddd111632c8d225",
+        "disclosed_fields": [
+          {
+            "name": "email",
+            "value": "alice@example.test",
+            "salt_hex": "66a58c18d84ee3f33ac9c27b1c3dc344a5f4adfc2353c302d855e43a0449712f",
+            "commitment": "062cba552f15be90e2f88aac2ab3bc7d0f1f1e1665a63ac1670ba2bb8e3aa7d5",
+            "proof": {
+              "leaf_index": 1,
+              "total_leaves": 5,
+              "audit_path": [
+                "b6dc927b632134035ce6c93cc1f2ecf90454026122831a932c339f6ce3b502c4",
+                "1a11003462af3a84cd10512cee5c49da30647761ceb2bd1cff745103799926e2",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "ledger_seq",
+            "value": "17",
+            "salt_hex": "854ab3e37e8c2797cde1fc0874e05ab5b85eac739087b9f511db5bfcd6eb6228",
+            "commitment": "2f6d9a59f149e559c6f4d4070d1a1e8ce44e62420808b846baf14b771f271ad1",
+            "proof": {
+              "leaf_index": 3,
+              "total_leaves": 5,
+              "audit_path": [
+                "512a6acef659a43b8db76faeec0df3ea39c9623555345ca457a15ce30d093904",
+                "7f4f9d7c2d19088ea928725e5ccef59ac134b68ecf6eb4fc816dfca719b55230",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "pseudonym",
+            "value": "534494ecdc0551690389c0cf83ba0a9ea7a8008c9bf29bb7482110d9c3732155",
+            "salt_hex": "9965127ebb52fda6f1b26db847dedfb258296ea376eb0ca0b979fcc47e042496",
+            "commitment": "032977b867298d0de986abf9fec0055dd7567fe3a02c9af123fde50f2897159a",
+            "proof": {
+              "leaf_index": 4,
+              "total_leaves": 5,
+              "audit_path": [
+                "1e312ff38ef8fcbccf20df13c7387780718e4f85c9da9d3866bf456d61937808"
+              ]
+            }
+          }
+        ],
+        "issuer_id": "issuer-example-01",
+        "signature_hex": "105b97ed4124ba1bc9936390a30850be2537e813cc383bdff04f22ee51a6f25a901b51df4ee5ad682b4e59fa8e9b4d827333be2beed269e10e952a5b851e5a04"
+      }
+    },
+    {
+      "id": "neg-unallowlisted-balance-in-conservation",
+      "description": "Conservation proof attempting to disclose private balance field must be rejected by both schema and verifier.",
+      "expect_schema_valid": false,
+      "expected_error": "field_not_allowlisted",
+      "now_ms": 1765886500000,
+      "expected_audience": "public-observer.example.test",
+      "bundle": {
+        "schema_version": "circula.disclosure.v1",
+        "protocol_version": "circula.disclosure.v1",
+        "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+        "purpose": "conservation_proof",
+        "audience": "public-observer.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "nonce": "nonce-cns-0123456789abcdef",
+        "public_context": {
+          "protocol_version": "circula.disclosure.v1",
+          "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+          "ledger_seq": 17,
+          "audit_seq": 42,
+          "audit_hash": "8286ca91d6b8acdbfea800f894ddf3d9902c697c60e99ecc3ce058f5b19f19a5",
+          "state_root": "63407673a9483140a168e862840a879199edb4df71a72a6c76704780120cf00b",
+          "conservation_verified": true
+        },
+        "fields_root": "443d0892a4012ab06f698d43bdf0e6cf0165ab5a21feb0aeed2b6d3231d4edec",
+        "disclosed_fields": [
+          {
+            "name": "account_count",
+            "value": "24",
+            "salt_hex": "6f0a74542ee5a329b982749285ddb3b0f1e239284719cdd3ac160dd01312e295",
+            "commitment": "ba02f23659b55a738b3ce474b8235b9842b46c7e86866fb1be774d989b42d6d7",
+            "proof": {
+              "leaf_index": 0,
+              "total_leaves": 8,
+              "audit_path": [
+                "1fcb0ca2bb10bc269675830ddb41236774f01ee39a7b210fb93318af366d2d5f",
+                "a0f5ea92285ff0e0bb16369127c942bf7eb74214737edb7e3c6cabfa12ea67cd",
+                "7a785901a360c9f8c9bcfc3a9b3d5e30f8da5725bf030ff8728e6c188a8e0284"
+              ]
+            }
+          },
+          {
+            "name": "balance",
+            "value": "1250",
+            "salt_hex": "996ef72a42607c7080cb5c79effbee4de89420179efd82c5cd74a5b46b840f65",
+            "commitment": "640e8c24d3850c73daffcf6e285b8a8682a31f4a2fff322d612436cfd3f089fd",
+            "proof": {
+              "leaf_index": 2,
+              "total_leaves": 8,
+              "audit_path": [
+                "8cf5cda3b258f9ee1b755848909c47fae989932608f284dca4738e53e28110a9",
+                "865b4ac8a4ebce14ee3c2fdfe2a69c8673dd891d0564d6d7e0f0be67498a5e4f",
+                "7a785901a360c9f8c9bcfc3a9b3d5e30f8da5725bf030ff8728e6c188a8e0284"
+              ]
+            }
+          },
+          {
+            "name": "limits_verified",
+            "value": "true",
+            "salt_hex": "6ac0a98871198b2de6ce700b27c803c49d82a0fdc8d8dbff4064f8cd2491a5c6",
+            "commitment": "9f0812a563ec015a638fdde4d5ccfdd3e071c96dd6e472c6e62afa31ef4b342e",
+            "proof": {
+              "leaf_index": 5,
+              "total_leaves": 8,
+              "audit_path": [
+                "6e77124cb84d7926d65124bc70697e50f21a021c78e7c52df529c55748b740e0",
+                "fc328f216e6d5679fa0b8547aaf07b96f4de2ef831db49438ae1851a2384fa50",
+                "55db835f89f533c256b6d2829cd6794f87666051e94cb80538cd7c44d7349c03"
+              ]
+            }
+          },
+          {
+            "name": "net_sum_zero",
+            "value": "true",
+            "salt_hex": "0c6dc0b4a959beeb496691cb80dc70c926f2a7407286b6d23d9ea0a99c043262",
+            "commitment": "4ec9b5ae46e050b7369521b74d2d3a310f562a1d07cb4d5e92305071e903d17f",
+            "proof": {
+              "leaf_index": 6,
+              "total_leaves": 8,
+              "audit_path": [
+                "a94582b18ca6eb390c0c6bdc5b48ef4306544ec77d48a2c9775936842317b074",
+                "61ac7f5969efc3118b10e3d8c07f715a8280c19101d1912020d22ad521bed5e9",
+                "55db835f89f533c256b6d2829cd6794f87666051e94cb80538cd7c44d7349c03"
+              ]
+            }
+          }
+        ],
+        "issuer_id": "issuer-example-01",
+        "signature_hex": "844e75b782e9fcde0ad284061fe0a3f1febf1da08842ac2aa2da09315fad438cce23161290df41216c65ff519b71d3a6ee86c63af60b917648d374804ccc9602"
+      }
+    },
+    {
+      "id": "neg-wrong-audience",
+      "description": "Structurally valid bundle replayed to an unintended verifier audience must be rejected.",
+      "expect_schema_valid": true,
+      "expected_error": "audience_mismatch",
+      "now_ms": 1765886500000,
+      "expected_audience": "wrong-verifier.example.test",
+      "bundle": {
+        "schema_version": "circula.disclosure.v1",
+        "protocol_version": "circula.disclosure.v1",
+        "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+        "purpose": "balance_attestation",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "nonce": "nonce-bal-0123456789abcdef",
+        "public_context": {
+          "protocol_version": "circula.disclosure.v1",
+          "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+          "ledger_seq": 17,
+          "audit_seq": 42,
+          "audit_hash": "8286ca91d6b8acdbfea800f894ddf3d9902c697c60e99ecc3ce058f5b19f19a5",
+          "state_root": "63407673a9483140a168e862840a879199edb4df71a72a6c76704780120cf00b",
+          "conservation_verified": true
+        },
+        "fields_root": "6990cb4179e2250a4603ba0d07fe02583a9edae38466d76a3ddd111632c8d225",
+        "disclosed_fields": [
+          {
+            "name": "balance",
+            "value": "1250",
+            "salt_hex": "66a58c18d84ee3f33ac9c27b1c3dc344a5f4adfc2353c302d855e43a0449712f",
+            "commitment": "062cba552f15be90e2f88aac2ab3bc7d0f1f1e1665a63ac1670ba2bb8e3aa7d5",
+            "proof": {
+              "leaf_index": 1,
+              "total_leaves": 5,
+              "audit_path": [
+                "b6dc927b632134035ce6c93cc1f2ecf90454026122831a932c339f6ce3b502c4",
+                "1a11003462af3a84cd10512cee5c49da30647761ceb2bd1cff745103799926e2",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "ledger_seq",
+            "value": "17",
+            "salt_hex": "854ab3e37e8c2797cde1fc0874e05ab5b85eac739087b9f511db5bfcd6eb6228",
+            "commitment": "2f6d9a59f149e559c6f4d4070d1a1e8ce44e62420808b846baf14b771f271ad1",
+            "proof": {
+              "leaf_index": 3,
+              "total_leaves": 5,
+              "audit_path": [
+                "512a6acef659a43b8db76faeec0df3ea39c9623555345ca457a15ce30d093904",
+                "7f4f9d7c2d19088ea928725e5ccef59ac134b68ecf6eb4fc816dfca719b55230",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "pseudonym",
+            "value": "534494ecdc0551690389c0cf83ba0a9ea7a8008c9bf29bb7482110d9c3732155",
+            "salt_hex": "9965127ebb52fda6f1b26db847dedfb258296ea376eb0ca0b979fcc47e042496",
+            "commitment": "032977b867298d0de986abf9fec0055dd7567fe3a02c9af123fde50f2897159a",
+            "proof": {
+              "leaf_index": 4,
+              "total_leaves": 5,
+              "audit_path": [
+                "1e312ff38ef8fcbccf20df13c7387780718e4f85c9da9d3866bf456d61937808"
+              ]
+            }
+          }
+        ],
+        "issuer_id": "issuer-example-01",
+        "signature_hex": "105b97ed4124ba1bc9936390a30850be2537e813cc383bdff04f22ee51a6f25a901b51df4ee5ad682b4e59fa8e9b4d827333be2beed269e10e952a5b851e5a04"
+      }
+    },
+    {
+      "id": "neg-tampered-salt",
+      "description": "Structurally valid bundle with a 1-bit salt flip must fail commitment recomputation.",
+      "expect_schema_valid": true,
+      "expected_error": "commitment_mismatch",
+      "now_ms": 1765886500000,
+      "expected_audience": "auditor-alpha.example.test",
+      "bundle": {
+        "schema_version": "circula.disclosure.v1",
+        "protocol_version": "circula.disclosure.v1",
+        "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+        "purpose": "balance_attestation",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "nonce": "nonce-bal-0123456789abcdef",
+        "public_context": {
+          "protocol_version": "circula.disclosure.v1",
+          "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+          "ledger_seq": 17,
+          "audit_seq": 42,
+          "audit_hash": "8286ca91d6b8acdbfea800f894ddf3d9902c697c60e99ecc3ce058f5b19f19a5",
+          "state_root": "63407673a9483140a168e862840a879199edb4df71a72a6c76704780120cf00b",
+          "conservation_verified": true
+        },
+        "fields_root": "6990cb4179e2250a4603ba0d07fe02583a9edae38466d76a3ddd111632c8d225",
+        "disclosed_fields": [
+          {
+            "name": "balance",
+            "value": "1250",
+            "salt_hex": "67a58c18d84ee3f33ac9c27b1c3dc344a5f4adfc2353c302d855e43a0449712f",
+            "commitment": "062cba552f15be90e2f88aac2ab3bc7d0f1f1e1665a63ac1670ba2bb8e3aa7d5",
+            "proof": {
+              "leaf_index": 1,
+              "total_leaves": 5,
+              "audit_path": [
+                "b6dc927b632134035ce6c93cc1f2ecf90454026122831a932c339f6ce3b502c4",
+                "1a11003462af3a84cd10512cee5c49da30647761ceb2bd1cff745103799926e2",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "ledger_seq",
+            "value": "17",
+            "salt_hex": "854ab3e37e8c2797cde1fc0874e05ab5b85eac739087b9f511db5bfcd6eb6228",
+            "commitment": "2f6d9a59f149e559c6f4d4070d1a1e8ce44e62420808b846baf14b771f271ad1",
+            "proof": {
+              "leaf_index": 3,
+              "total_leaves": 5,
+              "audit_path": [
+                "512a6acef659a43b8db76faeec0df3ea39c9623555345ca457a15ce30d093904",
+                "7f4f9d7c2d19088ea928725e5ccef59ac134b68ecf6eb4fc816dfca719b55230",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "pseudonym",
+            "value": "534494ecdc0551690389c0cf83ba0a9ea7a8008c9bf29bb7482110d9c3732155",
+            "salt_hex": "9965127ebb52fda6f1b26db847dedfb258296ea376eb0ca0b979fcc47e042496",
+            "commitment": "032977b867298d0de986abf9fec0055dd7567fe3a02c9af123fde50f2897159a",
+            "proof": {
+              "leaf_index": 4,
+              "total_leaves": 5,
+              "audit_path": [
+                "1e312ff38ef8fcbccf20df13c7387780718e4f85c9da9d3866bf456d61937808"
+              ]
+            }
+          }
+        ],
+        "issuer_id": "issuer-example-01",
+        "signature_hex": "105b97ed4124ba1bc9936390a30850be2537e813cc383bdff04f22ee51a6f25a901b51df4ee5ad682b4e59fa8e9b4d827333be2beed269e10e952a5b851e5a04"
+      }
+    },
+    {
+      "id": "neg-expired-timestamp",
+      "description": "Structurally valid bundle verified after expires_at_ms must be rejected as expired.",
+      "expect_schema_valid": true,
+      "expected_error": "bundle_expired",
+      "now_ms": 1765999999000,
+      "expected_audience": "auditor-alpha.example.test",
+      "bundle": {
+        "schema_version": "circula.disclosure.v1",
+        "protocol_version": "circula.disclosure.v1",
+        "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+        "purpose": "balance_attestation",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "nonce": "nonce-bal-0123456789abcdef",
+        "public_context": {
+          "protocol_version": "circula.disclosure.v1",
+          "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+          "ledger_seq": 17,
+          "audit_seq": 42,
+          "audit_hash": "8286ca91d6b8acdbfea800f894ddf3d9902c697c60e99ecc3ce058f5b19f19a5",
+          "state_root": "63407673a9483140a168e862840a879199edb4df71a72a6c76704780120cf00b",
+          "conservation_verified": true
+        },
+        "fields_root": "6990cb4179e2250a4603ba0d07fe02583a9edae38466d76a3ddd111632c8d225",
+        "disclosed_fields": [
+          {
+            "name": "balance",
+            "value": "1250",
+            "salt_hex": "66a58c18d84ee3f33ac9c27b1c3dc344a5f4adfc2353c302d855e43a0449712f",
+            "commitment": "062cba552f15be90e2f88aac2ab3bc7d0f1f1e1665a63ac1670ba2bb8e3aa7d5",
+            "proof": {
+              "leaf_index": 1,
+              "total_leaves": 5,
+              "audit_path": [
+                "b6dc927b632134035ce6c93cc1f2ecf90454026122831a932c339f6ce3b502c4",
+                "1a11003462af3a84cd10512cee5c49da30647761ceb2bd1cff745103799926e2",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "ledger_seq",
+            "value": "17",
+            "salt_hex": "854ab3e37e8c2797cde1fc0874e05ab5b85eac739087b9f511db5bfcd6eb6228",
+            "commitment": "2f6d9a59f149e559c6f4d4070d1a1e8ce44e62420808b846baf14b771f271ad1",
+            "proof": {
+              "leaf_index": 3,
+              "total_leaves": 5,
+              "audit_path": [
+                "512a6acef659a43b8db76faeec0df3ea39c9623555345ca457a15ce30d093904",
+                "7f4f9d7c2d19088ea928725e5ccef59ac134b68ecf6eb4fc816dfca719b55230",
+                "37680f736aad74961f0124c3e52ab179edcb662c3dd6e5eba7df9fa68ab5f560"
+              ]
+            }
+          },
+          {
+            "name": "pseudonym",
+            "value": "534494ecdc0551690389c0cf83ba0a9ea7a8008c9bf29bb7482110d9c3732155",
+            "salt_hex": "9965127ebb52fda6f1b26db847dedfb258296ea376eb0ca0b979fcc47e042496",
+            "commitment": "032977b867298d0de986abf9fec0055dd7567fe3a02c9af123fde50f2897159a",
+            "proof": {
+              "leaf_index": 4,
+              "total_leaves": 5,
+              "audit_path": [
+                "1e312ff38ef8fcbccf20df13c7387780718e4f85c9da9d3866bf456d61937808"
+              ]
+            }
+          }
+        ],
+        "issuer_id": "issuer-example-01",
+        "signature_hex": "105b97ed4124ba1bc9936390a30850be2537e813cc383bdff04f22ee51a6f25a901b51df4ee5ad682b4e59fa8e9b4d827333be2beed269e10e952a5b851e5a04"
+      }
+    }
+  ],
+  "authz_vectors": [
+    {
+      "id": "authz-allow-member-self-balance",
+      "input": {
+        "purpose": "balance_attestation",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-authz-0123456789ab",
+        "requested_fields": [
+          "balance",
+          "pseudonym",
+          "ledger_seq"
+        ],
+        "authenticated": true,
+        "actor_role": "member",
+        "actor_status": "active",
+        "actor_member_id": "01950000-0000-7000-8000-000000000101",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": false,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": true,
+        "conflict_with_subject": false,
+        "reason": "",
+        "multi_admin_network": false,
+        "secondary_approver_id": "",
+        "secondary_approver_tenured": false
+      },
+      "expected": {
+        "allowed": true,
+        "purpose": "balance_attestation",
+        "allowed_fields": [
+          "balance",
+          "ledger_seq",
+          "pseudonym"
+        ],
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-deny-break-glass",
+      "input": {
+        "purpose": "balance_attestation",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-authz-0123456789ab",
+        "requested_fields": [
+          "balance",
+          "pseudonym",
+          "ledger_seq"
+        ],
+        "authenticated": true,
+        "actor_role": "member",
+        "actor_status": "active",
+        "actor_member_id": "01950000-0000-7000-8000-000000000101",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": true,
+        "actor_must_change_password": false,
+        "mfa_compliant": false,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": true,
+        "conflict_with_subject": false,
+        "reason": "",
+        "multi_admin_network": false,
+        "secondary_approver_id": "",
+        "secondary_approver_tenured": false
+      },
+      "expected": {
+        "allowed": false,
+        "denial_code": "denied_break_glass",
+        "purpose": "balance_attestation",
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-deny-missing-consent",
+      "input": {
+        "purpose": "balance_attestation",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-authz-0123456789ab",
+        "requested_fields": [
+          "balance",
+          "pseudonym",
+          "ledger_seq"
+        ],
+        "authenticated": true,
+        "actor_role": "member",
+        "actor_status": "active",
+        "actor_member_id": "01950000-0000-7000-8000-000000000101",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": false,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": false,
+        "conflict_with_subject": false,
+        "reason": "",
+        "multi_admin_network": false,
+        "secondary_approver_id": "",
+        "secondary_approver_tenured": false
+      },
+      "expected": {
+        "allowed": false,
+        "denial_code": "denied_consent_required",
+        "purpose": "balance_attestation",
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-deny-third-party-self-disclosure",
+      "input": {
+        "purpose": "balance_attestation",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-authz-0123456789ab",
+        "requested_fields": [
+          "balance",
+          "pseudonym",
+          "ledger_seq"
+        ],
+        "authenticated": true,
+        "actor_role": "member",
+        "actor_status": "active",
+        "actor_member_id": "01950000-0000-7000-8000-000000000101",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": false,
+        "subject_member_id": "01950000-0000-7000-8000-000000000102",
+        "subject_consent": true,
+        "conflict_with_subject": false,
+        "reason": "",
+        "multi_admin_network": false,
+        "secondary_approver_id": "",
+        "secondary_approver_tenured": false
+      },
+      "expected": {
+        "allowed": false,
+        "denial_code": "denied_unauthorized_scope",
+        "purpose": "balance_attestation",
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-deny-suspended-actor",
+      "input": {
+        "purpose": "balance_attestation",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-authz-0123456789ab",
+        "requested_fields": [
+          "balance",
+          "pseudonym",
+          "ledger_seq"
+        ],
+        "authenticated": true,
+        "actor_role": "member",
+        "actor_status": "suspended",
+        "actor_member_id": "01950000-0000-7000-8000-000000000101",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": false,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": true,
+        "conflict_with_subject": false,
+        "reason": "",
+        "multi_admin_network": false,
+        "secondary_approver_id": "",
+        "secondary_approver_tenured": false
+      },
+      "expected": {
+        "allowed": false,
+        "denial_code": "denied_unauthorized_scope",
+        "purpose": "balance_attestation",
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-deny-erased-actor",
+      "input": {
+        "purpose": "balance_attestation",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-authz-0123456789ab",
+        "requested_fields": [
+          "balance",
+          "pseudonym",
+          "ledger_seq"
+        ],
+        "authenticated": true,
+        "actor_role": "member",
+        "actor_status": "erased",
+        "actor_member_id": "01950000-0000-7000-8000-000000000101",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": false,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": true,
+        "conflict_with_subject": false,
+        "reason": "",
+        "multi_admin_network": false,
+        "secondary_approver_id": "",
+        "secondary_approver_tenured": false
+      },
+      "expected": {
+        "allowed": false,
+        "denial_code": "denied_unauthorized_scope",
+        "purpose": "balance_attestation",
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-deny-forbidden-field-email",
+      "input": {
+        "purpose": "balance_attestation",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-authz-0123456789ab",
+        "requested_fields": [
+          "balance",
+          "email"
+        ],
+        "authenticated": true,
+        "actor_role": "member",
+        "actor_status": "active",
+        "actor_member_id": "01950000-0000-7000-8000-000000000101",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": false,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": true,
+        "conflict_with_subject": false,
+        "reason": "",
+        "multi_admin_network": false,
+        "secondary_approver_id": "",
+        "secondary_approver_tenured": false
+      },
+      "expected": {
+        "allowed": false,
+        "denial_code": "denied_forbidden_field",
+        "purpose": "balance_attestation",
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-deny-conservation-private-balance",
+      "input": {
+        "purpose": "conservation_proof",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-authz-0123456789ab",
+        "requested_fields": [
+          "net_sum_zero",
+          "balance"
+        ],
+        "authenticated": true,
+        "actor_role": "member",
+        "actor_status": "active",
+        "actor_member_id": "01950000-0000-7000-8000-000000000101",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": false,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": true,
+        "conflict_with_subject": false,
+        "reason": "",
+        "multi_admin_network": false,
+        "secondary_approver_id": "",
+        "secondary_approver_tenured": false
+      },
+      "expected": {
+        "allowed": false,
+        "denial_code": "denied_purpose_mismatch",
+        "purpose": "conservation_proof",
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-deny-expired-window",
+      "input": {
+        "purpose": "balance_attestation",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "auditor-alpha.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765999999000,
+        "nonce": "nonce-authz-0123456789ab",
+        "requested_fields": [
+          "balance",
+          "pseudonym",
+          "ledger_seq"
+        ],
+        "authenticated": true,
+        "actor_role": "member",
+        "actor_status": "active",
+        "actor_member_id": "01950000-0000-7000-8000-000000000101",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": false,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": true,
+        "conflict_with_subject": false,
+        "reason": "",
+        "multi_admin_network": false,
+        "secondary_approver_id": "",
+        "secondary_approver_tenured": false
+      },
+      "expected": {
+        "allowed": false,
+        "denial_code": "denied_invalid_window",
+        "purpose": "balance_attestation",
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-deny-compliance-no-mfa",
+      "input": {
+        "purpose": "authorized_compliance_minimal",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "compliance-review.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-comp-0123456789abc",
+        "requested_fields": [
+          "pseudonym",
+          "amount",
+          "status",
+          "audit_seq"
+        ],
+        "authenticated": true,
+        "actor_role": "network_administrator",
+        "actor_status": "active",
+        "actor_member_id": "01950000-0000-7000-8000-000000000190",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": false,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": false,
+        "conflict_with_subject": false,
+        "reason": "Authorized cooperative audit verification #2026-01",
+        "multi_admin_network": true,
+        "secondary_approver_id": "01950000-0000-7000-8000-000000000191",
+        "secondary_approver_tenured": true
+      },
+      "expected": {
+        "allowed": false,
+        "denial_code": "denied_mfa_required",
+        "purpose": "authorized_compliance_minimal",
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-deny-compliance-conflict",
+      "input": {
+        "purpose": "authorized_compliance_minimal",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "compliance-review.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-comp-0123456789abc",
+        "requested_fields": [
+          "pseudonym",
+          "amount",
+          "status",
+          "audit_seq"
+        ],
+        "authenticated": true,
+        "actor_role": "network_administrator",
+        "actor_status": "active",
+        "actor_member_id": "01950000-0000-7000-8000-000000000190",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": true,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": false,
+        "conflict_with_subject": true,
+        "reason": "Authorized cooperative audit verification #2026-01",
+        "multi_admin_network": true,
+        "secondary_approver_id": "01950000-0000-7000-8000-000000000191",
+        "secondary_approver_tenured": true
+      },
+      "expected": {
+        "allowed": false,
+        "denial_code": "denied_conflict_of_interest",
+        "purpose": "authorized_compliance_minimal",
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-deny-compliance-untenured-second-approver",
+      "input": {
+        "purpose": "authorized_compliance_minimal",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "compliance-review.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-comp-0123456789abc",
+        "requested_fields": [
+          "pseudonym",
+          "amount",
+          "status",
+          "audit_seq"
+        ],
+        "authenticated": true,
+        "actor_role": "network_administrator",
+        "actor_status": "active",
+        "actor_member_id": "01950000-0000-7000-8000-000000000190",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": true,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": false,
+        "conflict_with_subject": false,
+        "reason": "Authorized cooperative audit verification #2026-01",
+        "multi_admin_network": true,
+        "secondary_approver_id": "01950000-0000-7000-8000-000000000191",
+        "secondary_approver_tenured": false
+      },
+      "expected": {
+        "allowed": false,
+        "denial_code": "denied_dual_approval_required",
+        "purpose": "authorized_compliance_minimal",
+        "dual_control_met": false
+      }
+    },
+    {
+      "id": "authz-allow-compliance-dual-control",
+      "input": {
+        "purpose": "authorized_compliance_minimal",
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audience": "compliance-review.example.test",
+        "issued_at_ms": 1765886400000,
+        "expires_at_ms": 1765890000000,
+        "now_ms": 1765886500000,
+        "nonce": "nonce-comp-0123456789abc",
+        "requested_fields": [
+          "pseudonym",
+          "amount",
+          "status",
+          "audit_seq"
+        ],
+        "authenticated": true,
+        "actor_role": "network_administrator",
+        "actor_status": "active",
+        "actor_member_id": "01950000-0000-7000-8000-000000000190",
+        "actor_network_id": "01950000-0000-7000-8000-000000000010",
+        "actor_is_break_glass": false,
+        "actor_must_change_password": false,
+        "mfa_compliant": true,
+        "subject_member_id": "01950000-0000-7000-8000-000000000101",
+        "subject_consent": false,
+        "conflict_with_subject": false,
+        "reason": "Authorized cooperative audit verification #2026-01",
+        "multi_admin_network": true,
+        "secondary_approver_id": "01950000-0000-7000-8000-000000000191",
+        "secondary_approver_tenured": true
+      },
+      "expected": {
+        "allowed": true,
+        "purpose": "authorized_compliance_minimal",
+        "allowed_fields": [
+          "amount",
+          "audit_seq",
+          "pseudonym",
+          "status"
+        ],
+        "dual_control_met": true
+      }
+    }
+  ],
+  "witness_vectors": [
+    {
+      "id": "witness-blinded-anchor-quorum-2of3",
+      "network_id": "01950000-0000-7000-8000-000000000010",
+      "scope_salt_hex": "fb8b32c14216fa4868012b4b3ecb9e9622d10a7c335775a71ac0c9e9498baa91",
+      "blinded_scope_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+      "canonical_preimage_sha256": "e80b83666fc0e062643d4d94729c78a1cd74727009d05903772e3351459b13b9",
+      "summary": {
+        "schema_version": "circula.witness.anchor.v1",
+        "blinded_scope_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",
+        "audit_seq": 42,
+        "audit_hash": "8286ca91d6b8acdbfea800f894ddf3d9902c697c60e99ecc3ce058f5b19f19a5",
+        "ledger_seq": 17,
+        "backup_seq": 12,
+        "state_root": "63407673a9483140a168e862840a879199edb4df71a72a6c76704780120cf00b",
+        "created_at_ms": 1765886400000
+      },
+      "witnesses": [
+        {
+          "witness_id": "witness-alpha-01",
+          "seed_hex": "8ca9c001ae1fc037c486c1c17185d70b227aa4c9d7748449476b2e5f9a1fde53",
+          "public_key_hex": "f34c47ecf8911c9c4fe39819e04dceb3fb9467a073020f2af56584ce1f44ffe3"
+        },
+        {
+          "witness_id": "witness-beta-02",
+          "seed_hex": "da9c6b3fe853ba5d1916f19d459b25999ee11ba84efc6a98fce003f2f299fe61",
+          "public_key_hex": "811f35d458e305a5d86a97eb31e7b68070deade7b9b69e30dd8fa3d4638d9ddc"
+        },
+        {
+          "witness_id": "witness-gamma-03",
+          "seed_hex": "a1134d41cd63acec341cafa5d1782ad6ca5f43099493b4e75c509bcf21735492",
+          "public_key_hex": "584795c5aa3f4a2dbe793b00d90d7087bb4fcd52794aa8b75dd844d8ac30477b"
+        }
+      ],
+      "threshold": 2,
+      "attestations": [
+        {
+          "witness_id": "witness-alpha-01",
+          "signature_hex": "ad348e345e34576e2261bd56f6d80aa9d3ec067d72f8deeffdfc252be6f235b991cdcef7e8b5a94f3ba66a352dc64d1815c00bf2a0549f7eede215d57f0c7005"
+        },
+        {
+          "witness_id": "witness-beta-02",
+          "signature_hex": "a33cec4111441968e820d94f2e4ab01b36081989a58cfc13d944c7b6852249253cf7a28639f53d76ba1fb1ac40ff12dd080d6193a1c26c86cf04c4ba313d3f02"
+        }
+      ]
+    }
+  ]
+}

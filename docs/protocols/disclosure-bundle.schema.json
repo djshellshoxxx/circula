@@ -1,0 +1,383 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circula.invalid/cps/disclosure-bundle.schema.json",
+  "title": "Circula Selective Disclosure Bundle (circula.disclosure.v1)",
+  "description": "Strict Draft 2020-12 JSON Schema for privacy-preserving selective disclosure bundles conforming to circula.disclosure.v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_version",
+    "network_commitment_id",
+    "purpose",
+    "audience",
+    "issued_at_ms",
+    "expires_at_ms",
+    "nonce",
+    "public_context",
+    "fields_root",
+    "disclosed_fields",
+    "issuer_id",
+    "signature_hex"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "circula.disclosure.v1"
+    },
+    "protocol_version": {
+      "const": "circula.disclosure.v1"
+    },
+    "network_commitment_id": {
+      "$ref": "#/$defs/hex64"
+    },
+    "purpose": {
+      "enum": [
+        "balance_attestation",
+        "single_trade_proof",
+        "audit_inclusion_proof",
+        "conservation_proof",
+        "authorized_compliance_minimal"
+      ]
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$(?![\\s\\S])"
+    },
+    "issued_at_ms": {
+      "$ref": "#/$defs/positive_ms"
+    },
+    "expires_at_ms": {
+      "$ref": "#/$defs/positive_ms"
+    },
+    "nonce": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._~+/-]+$(?![\\s\\S])"
+    },
+    "public_context": {
+      "$ref": "#/$defs/public_verification_context"
+    },
+    "fields_root": {
+      "$ref": "#/$defs/hex64"
+    },
+    "disclosed_fields": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1024,
+      "items": {
+        "$ref": "#/$defs/disclosed_field"
+      }
+    },
+    "issuer_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$(?![\\s\\S])"
+    },
+    "signature_hex": {
+      "$ref": "#/$defs/hex128"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "purpose": { "const": "balance_attestation" }
+        },
+        "required": ["purpose"]
+      },
+      "then": {
+        "properties": {
+          "disclosed_fields": {
+            "items": {
+              "properties": {
+                "name": {
+                  "enum": [
+                    "as_of_ms",
+                    "balance",
+                    "effective_limit",
+                    "ledger_seq",
+                    "pseudonym"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": { "const": "single_trade_proof" }
+        },
+        "required": ["purpose"]
+      },
+      "then": {
+        "properties": {
+          "disclosed_fields": {
+            "items": {
+              "properties": {
+                "name": {
+                  "enum": [
+                    "amount",
+                    "completed_at_ms",
+                    "counterparty_pseudonym",
+                    "ledger_seq",
+                    "pseudonym",
+                    "status",
+                    "trade_ref",
+                    "unit_code"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": { "const": "audit_inclusion_proof" }
+        },
+        "required": ["purpose"]
+      },
+      "then": {
+        "properties": {
+          "disclosed_fields": {
+            "items": {
+              "properties": {
+                "name": {
+                  "enum": [
+                    "action",
+                    "audit_hash",
+                    "audit_seq",
+                    "occurred_at_ms",
+                    "prev_hash",
+                    "subject_pseudonym",
+                    "target_type"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": { "const": "conservation_proof" }
+        },
+        "required": ["purpose"]
+      },
+      "then": {
+        "properties": {
+          "disclosed_fields": {
+            "items": {
+              "properties": {
+                "name": {
+                  "enum": [
+                    "account_count",
+                    "as_of_ms",
+                    "audit_chain_verified",
+                    "entry_count",
+                    "ledger_seq",
+                    "limits_verified",
+                    "net_sum_zero",
+                    "network_commitment_id"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": { "const": "authorized_compliance_minimal" }
+        },
+        "required": ["purpose"]
+      },
+      "then": {
+        "properties": {
+          "disclosed_fields": {
+            "items": {
+              "properties": {
+                "name": {
+                  "enum": [
+                    "action",
+                    "amount",
+                    "audit_hash",
+                    "audit_seq",
+                    "balance",
+                    "completed_at_ms",
+                    "effective_limit",
+                    "ledger_seq",
+                    "occurred_at_ms",
+                    "pseudonym",
+                    "status",
+                    "trade_ref",
+                    "unit_code"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "hex128": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$(?![\\s\\S])"
+    },
+    "positive_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "non_negative_seq": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "public_verification_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "network_commitment_id",
+        "ledger_seq",
+        "audit_seq",
+        "audit_hash",
+        "state_root",
+        "conservation_verified"
+      ],
+      "properties": {
+        "protocol_version": {
+          "const": "circula.disclosure.v1"
+        },
+        "network_commitment_id": {
+          "$ref": "#/$defs/hex64"
+        },
+        "ledger_seq": {
+          "$ref": "#/$defs/non_negative_seq"
+        },
+        "audit_seq": {
+          "$ref": "#/$defs/non_negative_seq"
+        },
+        "audit_hash": {
+          "type": "string"
+        },
+        "state_root": {
+          "$ref": "#/$defs/hex64"
+        },
+        "conservation_verified": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "audit_seq": { "const": 0 }
+        },
+        "required": ["audit_seq"]
+      },
+      "then": {
+        "properties": {
+          "audit_hash": { "const": "" }
+        }
+      },
+      "else": {
+        "properties": {
+          "audit_hash": { "$ref": "#/$defs/hex64" }
+        }
+      }
+    },
+    "field_inclusion_proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leaf_index",
+        "total_leaves",
+        "audit_path"
+      ],
+      "properties": {
+        "leaf_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1023
+        },
+        "total_leaves": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "audit_path": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/hex64"
+          }
+        }
+      }
+    },
+    "disclosed_field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value",
+        "salt_hex",
+        "commitment",
+        "proof"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$(?![\\s\\S])",
+          "not": {
+            "enum": [
+              "password_hash",
+              "mfa_secret",
+              "recovery_code",
+              "session_token",
+              "api_token",
+              "email",
+              "phone",
+              "ip_address",
+              "request_id",
+              "idem_ref",
+              "activity_signals",
+              "raw_person_id"
+            ]
+          }
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "salt_hex": {
+          "$ref": "#/$defs/hex64"
+        },
+        "commitment": {
+          "$ref": "#/$defs/hex64"
+        },
+        "proof": {
+          "$ref": "#/$defs/field_inclusion_proof"
+        }
+      }
+    }
+  }
+}

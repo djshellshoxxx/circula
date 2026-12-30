@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-PIN = "5049513fc8eb943ab861a6fcfe06fbb75f3bdad1"
+PIN = "7f3c9445493242815bfb59a0d2c0d4e823e5f6f8"
 LO, HI, CAP = -(1 << 63), (1 << 63) - 1, 1 << 62
 HARNESS = r'''package main
 import ("encoding/json"; "errors"; "fmt"; "os")
@@ -51,8 +51,14 @@ def run():
     source = (ROOT / "internal/store/sqlite_verify.go").read_bytes()
     if blob(source) != PIN:
         raise ValueError("source pin mismatch")
-    method = source.decode().split("func (t *txImpl) sumSaturating(", 1)[1].split("\nfunc (t *txImpl) ReversalMismatches", 1)[0]
-    extracted = 'package main\nimport ("math"; "math/big"; "strings")\nfunc (t *txImpl) sumSaturating(' + method
+    text = source.decode()
+    helpers = text.split("func isIntegerOverflow(", 1)[1].split("\nfunc isPostedTxStatus(", 1)[0]
+    method = text.split("func (t *txImpl) sumSaturating(", 1)[1].split("\nfunc (t *txImpl) ReversalMismatches", 1)[0]
+    extracted = (
+        'package main\nimport ("math"; "math/big"; "strings")\n'
+        + "func isIntegerOverflow(" + helpers + "\n"
+        + "func (t *txImpl) sumSaturating(" + method
+    )
     rng = random.Random(167)
     fixed = [[], [0], [HI], [LO], [CAP,CAP,-CAP,-CAP], [-CAP,-CAP,-1,CAP,CAP,1], [HI,1], [LO,-1], [HI,1,-1], [LO,-1,1], [HI,HI,-HI], [CAP,-CAP,CAP,-CAP]]
     inputs = fixed + [[rng.choice([LO, HI, CAP, -CAP, 0, 1, -1, rng.randint(LO,HI)]) for _ in range(rng.randrange(1,33))] for _ in range(1000)]

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circula.protocol/schemas/protocol-integrity-manifest.v1.schema.json",
+  "title": "Circula Additive Protocol Integrity SHA-256 Pin Manifest (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "schema_version",
+    "protocol_family",
+    "status",
+    "baseline",
+    "contract_scope",
+    "pinned_digest_algorithm",
+    "schema_dialect",
+    "artifacts",
+    "pinned_sha256"
+  ],
+  "properties": {
+    "manifest_version": {
+      "const": "1.0.0"
+    },
+    "schema_version": {
+      "const": "circula.protocol-integrity-manifest.v1"
+    },
+    "protocol_family": {
+      "const": "circula-cps"
+    },
+    "status": {
+      "enum": [
+        "recovered-not-approved",
+        "owner-approved"
+      ]
+    },
+    "baseline": {
+      "$ref": "#/$defs/git_sha1"
+    },
+    "contract_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "additive_to",
+        "preserves_interface_contract_pins",
+        "description"
+      ],
+      "properties": {
+        "additive_to": {
+          "const": "interface-contract.json"
+        },
+        "preserves_interface_contract_pins": {
+          "type": "integer",
+          "const": 90
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "pinned_digest_algorithm": {
+      "const": "sha256"
+    },
+    "schema_dialect": {
+      "const": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    },
+    "pinned_sha256": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/rel_path"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/sha256_hex"
+      }
+    }
+  },
+  "$defs": {
+    "git_sha1": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$(?![\\s\\S])"
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "rel_path": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$(?![\\s\\S])",
+      "not": {
+        "pattern": "\\.\\."
+      }
+    },
+    "cps_volume": {
+      "type": "string",
+      "pattern": "^CPS-0[01][0-9]$(?![\\s\\S])"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "kind",
+        "cps_volumes",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/rel_path"
+        },
+        "kind": {
+          "enum": [
+            "model",
+            "schema",
+            "vectors",
+            "conformance"
+          ]
+        },
+        "cps_volumes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/cps_volume"
+          }
+        },
+        "schema": {
+          "$ref": "#/$defs/rel_path"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        }
+      }
+    }
+  }
+}

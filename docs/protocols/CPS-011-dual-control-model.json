@@ -1,0 +1,167 @@
+{
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "schema_version": "circula.protocol-model.v1",
+  "volume": "CPS-011",
+  "title": "Dual Control for Adjustments, Adjustment Reversals, and Credit-Limit Raises",
+  "baseline": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "authority_citations": [
+    {
+      "id": "DEC-013",
+      "source": "docs/DECISIONS.md#section-5",
+      "status": "approved-in-decisions",
+      "summary": "Owner accepted SEC-011 options C (24h rolling cap 1x threshold), A.1 (large adjustment reversals need approval), and B.1 (large limit/grant raises need platform operator under break-glass) on 2026-12-03"
+    },
+    {
+      "id": "DEC-014",
+      "source": "docs/DECISIONS.md#section-5",
+      "status": "approved-in-decisions",
+      "summary": "A3-F02: break-glass-only administrators cannot propose, approve, or reject dual-control adjustments or move value"
+    },
+    {
+      "id": "A3-01",
+      "source": "internal/service/dualcontrol.go",
+      "status": "implemented-as-built",
+      "summary": "Approver grant chain must not descend from proposer (max 32 hops) and approver admin tenure must be >= 24h (founder exempt)"
+    }
+  ],
+  "source_refs": [
+    {
+      "file": "internal/service/dualcontrol_totals.go",
+      "symbols": [
+        "rollingCapWindow",
+        "dualControlActive",
+        "overRollingCap",
+        "adjustmentNeedsApproval",
+        "checkAdjustmentReversal",
+        "checkLimitRaise",
+        "checkPolicyRaise"
+      ]
+    },
+    {
+      "file": "internal/service/adjustments.go",
+      "symbols": [
+        "CreateAdjustment",
+        "CreateAdjustmentRequest",
+        "proposeAdjustment"
+      ]
+    },
+    {
+      "file": "internal/service/dualcontrol.go",
+      "symbols": [
+        "DefaultNewAdminApprovalDelay",
+        "maxGrantChain",
+        "requireIndependentApprover",
+        "ApproveAdjustment",
+        "RejectAdjustment",
+        "CancelAdjustment",
+        "ExpirePendingAdjustments"
+      ]
+    },
+    {
+      "file": "internal/store/sqlite_pending_adjustment.go",
+      "symbols": [
+        "SumDirectAdjustments"
+      ]
+    }
+  ],
+  "related_vectors": [
+    "dual-control-vectors.json"
+  ],
+  "constants": {
+    "max_policy_amount": "1125899906842624",
+    "rolling_cap_window_ms": 86400000,
+    "default_new_admin_approval_delay_ms": 86400000,
+    "default_pending_adjustment_ttl_ms": 604800000,
+    "max_grant_chain": 32,
+    "min_active_admins_for_rolling_and_raises": 2,
+    "commands": [
+      "direct",
+      "request",
+      "reverse",
+      "raise"
+    ]
+  },
+  "decision_precedence": [
+    {
+      "step": 1,
+      "id": "threshold-zero-disables",
+      "condition": "threshold == 0",
+      "outcome": "pass",
+      "notes": "Zero disables the dual-control gate for all commands."
+    },
+    {
+      "step": 2,
+      "id": "single-admin-above-threshold",
+      "condition": "threshold > 0 && active_admins < 2 && command in {direct, request} && amount > threshold",
+      "outcome": "refuse",
+      "error_code": "approval-required|invalid-transaction-state",
+      "notes": "D1 still holds with a single active admin: direct returns approval-required; request returns invalid-transaction-state and creates no pending record."
+    },
+    {
+      "step": 3,
+      "id": "activation-rule-d6",
+      "condition": "threshold > 0 && active_admins < 2 && command not gated by step 2",
+      "outcome": "pass",
+      "notes": "Rolling cap (C), adjustment reversal (A.1), and limit/grant raise (B.1) gates activate only when active_admins >= 2."
+    },
+    {
+      "step": 4,
+      "id": "limit-and-grant-raises-b1",
+      "condition": "command == raise && !operator && delta > threshold",
+      "outcome": "refuse",
+      "error_code": "approval-required",
+      "notes": "Single-step raise above threshold needs operator command (circula credit-limit or network-limits under break-glass). Decreases or <= threshold pass; smaller steps do not accumulate."
+    },
+    {
+      "step": 5,
+      "id": "direct-threshold-or-rolling-cap",
+      "condition": "command in {direct, request, reverse} && (amount > threshold || rolling_sum_24h > threshold - amount)",
+      "outcome": "pending|refuse",
+      "error_code": "approval-required",
+      "notes": "Crossing the gate returns approval-required for direct and reverse, or creates an audited pending adjustment for request with zero ledger posting. Exact equality (rolling_sum_24h == threshold - amount) passes."
+    }
+  ],
+  "rules": [
+    {
+      "id": "DC-01",
+      "title": "Strict 24-hour Rolling History Window",
+      "predicate": "same_network && same_admin && completed_at > now - 86400000ms && kind in {direct_adjustment_credit, direct_adjustment_debit, reversal_of_adjustment}",
+      "effect": "Sum absolute minor-unit amounts without netting; exactly 86400000ms elapsed is outside the window. Exclude trades, trade reversals, and dual-control approved adjustments."
+    },
+    {
+      "id": "DC-02",
+      "title": "Independent Tenured Approver",
+      "predicate": "approver != proposer && approver != target && lasting_admin(approver) && grant_chain_independent(approver, proposer, max_depth=32) && (is_founder(approver) || now >= granted_at + 24h)",
+      "effect": "Authorizes approval or rejection of an unexpired pending adjustment; failure returns forbidden.",
+      "error_code": "forbidden"
+    },
+    {
+      "id": "DC-03",
+      "title": "Break-Glass Prohibition",
+      "predicate": "actor holds admin only through a live break-glass grant",
+      "effect": "Refuse proposing, approving, rejecting, direct adjustments, adjustment reversals, and credit-limit changes with forbidden (A3-F02, DEC-014).",
+      "error_code": "forbidden"
+    },
+    {
+      "id": "DC-04",
+      "title": "Departure Settlement Dual Control",
+      "predicate": "admin removal under departure_rule=settle-to-zero && threshold > 0 && abs(balance) > threshold",
+      "effect": "Refuse removal with approval-required so balance is adjusted through dual control first (SA2-02).",
+      "error_code": "approval-required"
+    }
+  ],
+  "invariants": [
+    "All monetary inputs and threshold are bounded in [0, 2^50] minor units with exact signed 64-bit integer arithmetic",
+    "Rolling history never nets credits against debits and propagates 64-bit sum overflow errors to abort the write",
+    "Approving a pending adjustment re-verifies proposer lasting admin status, target status, network activity, and LED-5 inside the serialized write unit",
+    "No pending adjustment posts ledger entries before an eligible independent administrator approves it"
+  ],
+  "open_owner_decisions": [
+    {
+      "id": "SEC-011-B2",
+      "status": "owner-decision-pending",
+      "summary": "Optional pending workflow for cumulative multi-step credit-limit raises (option B.2) remains deferred unless networks request it"
+    }
+  ]
+}

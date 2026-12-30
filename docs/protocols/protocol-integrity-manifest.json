@@ -1,0 +1,225 @@
+{
+  "manifest_version": "1.0.0",
+  "schema_version": "circula.protocol-integrity-manifest.v1",
+  "protocol_family": "circula-cps",
+  "status": "recovered-not-approved",
+  "baseline": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "contract_scope": {
+    "additive_to": "interface-contract.json",
+    "preserves_interface_contract_pins": 90,
+    "description": "Additive SHA-256 integrity manifest pinning consolidated protocol integrity artifacts (Swarm C formal state machines, canonical serialization spec, checkpoint v1 vectors, unified verification-evidence/verification-result v1 schemas, CPS-011/012/014/015 models, extended mutual-credit vectors, Swarm D selective disclosure schema/vectors, and Python integrity + disclosure conformance suites) without modifying interface-contract.json's 90 immutable Rust-verified pins."
+  },
+  "pinned_digest_algorithm": "sha256",
+  "schema_dialect": "https://json-schema.org/draft/2020-12/schema",
+  "artifacts": [
+    {
+      "path": "state-machines.schema.json",
+      "kind": "schema",
+      "cps_volumes": [
+        "CPS-003",
+        "CPS-011",
+        "CPS-012",
+        "CPS-013",
+        "CPS-015"
+      ],
+      "sha256": "60c3666f3b44a8176272135ed03c2fd8082778749a8cd2ee3123c65f2d90b327"
+    },
+    {
+      "path": "state-machines.json",
+      "kind": "model",
+      "cps_volumes": [
+        "CPS-003",
+        "CPS-011",
+        "CPS-012",
+        "CPS-013",
+        "CPS-015"
+      ],
+      "sha256": "12f016739ffb3f8f7d94c998784b8038247e42abe9dbeaab09dc76b8f74047f8",
+      "schema": "state-machines.schema.json"
+    },
+    {
+      "path": "canonical-serialization.schema.json",
+      "kind": "schema",
+      "cps_volumes": [
+        "CPS-002",
+        "CPS-013",
+        "CPS-017"
+      ],
+      "sha256": "09e4b68b6acf25e5ecaa77d887a95219de5fef34fcc0133415e64d6405f92275"
+    },
+    {
+      "path": "canonical-serialization.json",
+      "kind": "model",
+      "cps_volumes": [
+        "CPS-002",
+        "CPS-013",
+        "CPS-017"
+      ],
+      "sha256": "7497a5bb183dcfb2e95b20a906c9a8c3b7b1eb0a380b2c9810aa72fab03eb049",
+      "schema": "canonical-serialization.schema.json"
+    },
+    {
+      "path": "checkpoint-v1.schema.json",
+      "kind": "schema",
+      "cps_volumes": [
+        "CPS-013"
+      ],
+      "sha256": "94208bc080b8f828c2b58d49605f02b1b043a5787bc3aa00f83a8b0da98a25e5"
+    },
+    {
+      "path": "checkpoint-v1-vectors.json",
+      "kind": "vectors",
+      "cps_volumes": [
+        "CPS-013"
+      ],
+      "sha256": "a63e1a3d6ebd809b25b69723c562439a0270f9fba742ff91ecedab8cd048df5a",
+      "schema": "checkpoint-v1.schema.json"
+    },
+    {
+      "path": "verification-evidence.schema.json",
+      "kind": "schema",
+      "cps_volumes": [
+        "CPS-013",
+        "CPS-017"
+      ],
+      "sha256": "92cf4bc4fc9458c36a033231be3842ae11159ebc7d4e0624b8c9f833a99c6c73"
+    },
+    {
+      "path": "verification-result.schema.json",
+      "kind": "schema",
+      "cps_volumes": [
+        "CPS-013",
+        "CPS-017"
+      ],
+      "sha256": "0ab102901d0606683e7fa0a3f9e8c3bddf136ea0ea4073dfee2912505ca9ae08"
+    },
+    {
+      "path": "protocol-models.schema.json",
+      "kind": "schema",
+      "cps_volumes": [
+        "CPS-011",
+        "CPS-012",
+        "CPS-014",
+        "CPS-015"
+      ],
+      "sha256": "2997946ea563e9415fc74658643cd2e1a721531d528402016fe8afb20cde19fc"
+    },
+    {
+      "path": "CPS-011-dual-control-model.json",
+      "kind": "model",
+      "cps_volumes": [
+        "CPS-011"
+      ],
+      "sha256": "d2da5405cb56ce2a1f2b05058239e1e9f7fb4738617335d80581d42a5a9a44b3",
+      "schema": "protocol-models.schema.json"
+    },
+    {
+      "path": "CPS-012-dispute-model.json",
+      "kind": "model",
+      "cps_volumes": [
+        "CPS-012"
+      ],
+      "sha256": "4fcb87d71d10e65af01d70a20e0c722226d465002549ecc2af29548d5ae0ac39",
+      "schema": "protocol-models.schema.json"
+    },
+    {
+      "path": "CPS-014-export-model.json",
+      "kind": "model",
+      "cps_volumes": [
+        "CPS-014"
+      ],
+      "sha256": "2aae1544f4e98be095dc34e4e4b15c521e1f8e8004099fd22939ea5ca74f4d47",
+      "schema": "protocol-models.schema.json"
+    },
+    {
+      "path": "CPS-015-network-scope-model.json",
+      "kind": "model",
+      "cps_volumes": [
+        "CPS-015"
+      ],
+      "sha256": "77d24f91f566e2b6ec0251ac6a066b2c523508b9bb90248082905cd3dd3889bc",
+      "schema": "protocol-models.schema.json"
+    },
+    {
+      "path": "mutual-credit-extended-vectors.schema.json",
+      "kind": "schema",
+      "cps_volumes": [
+        "CPS-002",
+        "CPS-003"
+      ],
+      "sha256": "ebf492a38280083da2ec6da0ba5972deb6cdfeb1d54a8ea2cd3d0960121e0c63"
+    },
+    {
+      "path": "mutual-credit-extended-vectors.json",
+      "kind": "vectors",
+      "cps_volumes": [
+        "CPS-002",
+        "CPS-003"
+      ],
+      "sha256": "67141d1e4a350a444c360199a067be711d18ab1fb54f2b6e27d9cc9c3bd77188",
+      "schema": "mutual-credit-extended-vectors.schema.json"
+    },
+    {
+      "path": "protocol-integrity-manifest.schema.json",
+      "kind": "schema",
+      "cps_volumes": [
+        "CPS-019"
+      ],
+      "sha256": "c79843152ad6ad46088b04693b3433a54bb9242e1170da5c892477cb88fae3c2"
+    },
+    {
+      "path": "conformance/test_protocol_integrity.py",
+      "kind": "conformance",
+      "cps_volumes": [
+        "CPS-019"
+      ],
+      "sha256": "fd06d0fb6b7952a36fffc245303bc538de9a71d2e2242c0a1d9c6912a5213398"
+    },
+    {
+      "path": "disclosure-bundle.schema.json",
+      "kind": "schema",
+      "cps_volumes": [
+        "CPS-014"
+      ],
+      "sha256": "660dcce2a2f51951d12e79d419192c7dc20c9ebf3512ed118e96e6d93d6c61a3"
+    },
+    {
+      "path": "disclosure-vectors.json",
+      "kind": "vectors",
+      "cps_volumes": [
+        "CPS-014"
+      ],
+      "sha256": "548040816ba55f23fb07c1aaff5823e594c982673305eafff0d072c69962f203"
+    },
+    {
+      "path": "conformance/test_disclosure.py",
+      "kind": "conformance",
+      "cps_volumes": [
+        "CPS-014"
+      ],
+      "sha256": "f942d66b3340969bf3de15a44a03c3fc2bcfadd4a6e576c684e4114f53321e90"
+    }
+  ],
+  "pinned_sha256": {
+    "state-machines.schema.json": "60c3666f3b44a8176272135ed03c2fd8082778749a8cd2ee3123c65f2d90b327",
+    "state-machines.json": "12f016739ffb3f8f7d94c998784b8038247e42abe9dbeaab09dc76b8f74047f8",
+    "canonical-serialization.schema.json": "09e4b68b6acf25e5ecaa77d887a95219de5fef34fcc0133415e64d6405f92275",
+    "canonical-serialization.json": "7497a5bb183dcfb2e95b20a906c9a8c3b7b1eb0a380b2c9810aa72fab03eb049",
+    "checkpoint-v1.schema.json": "94208bc080b8f828c2b58d49605f02b1b043a5787bc3aa00f83a8b0da98a25e5",
+    "checkpoint-v1-vectors.json": "a63e1a3d6ebd809b25b69723c562439a0270f9fba742ff91ecedab8cd048df5a",
+    "verification-evidence.schema.json": "92cf4bc4fc9458c36a033231be3842ae11159ebc7d4e0624b8c9f833a99c6c73",
+    "verification-result.schema.json": "0ab102901d0606683e7fa0a3f9e8c3bddf136ea0ea4073dfee2912505ca9ae08",
+    "protocol-models.schema.json": "2997946ea563e9415fc74658643cd2e1a721531d528402016fe8afb20cde19fc",
+    "CPS-011-dual-control-model.json": "d2da5405cb56ce2a1f2b05058239e1e9f7fb4738617335d80581d42a5a9a44b3",
+    "CPS-012-dispute-model.json": "4fcb87d71d10e65af01d70a20e0c722226d465002549ecc2af29548d5ae0ac39",
+    "CPS-014-export-model.json": "2aae1544f4e98be095dc34e4e4b15c521e1f8e8004099fd22939ea5ca74f4d47",
+    "CPS-015-network-scope-model.json": "77d24f91f566e2b6ec0251ac6a066b2c523508b9bb90248082905cd3dd3889bc",
+    "mutual-credit-extended-vectors.schema.json": "ebf492a38280083da2ec6da0ba5972deb6cdfeb1d54a8ea2cd3d0960121e0c63",
+    "mutual-credit-extended-vectors.json": "67141d1e4a350a444c360199a067be711d18ab1fb54f2b6e27d9cc9c3bd77188",
+    "protocol-integrity-manifest.schema.json": "c79843152ad6ad46088b04693b3433a54bb9242e1170da5c892477cb88fae3c2",
+    "conformance/test_protocol_integrity.py": "fd06d0fb6b7952a36fffc245303bc538de9a71d2e2242c0a1d9c6912a5213398",
+    "disclosure-bundle.schema.json": "660dcce2a2f51951d12e79d419192c7dc20c9ebf3512ed118e96e6d93d6c61a3",
+    "disclosure-vectors.json": "548040816ba55f23fb07c1aaff5823e594c982673305eafff0d072c69962f203",
+    "conformance/test_disclosure.py": "f942d66b3340969bf3de15a44a03c3fc2bcfadd4a6e576c684e4114f53321e90"
+  }
+}
