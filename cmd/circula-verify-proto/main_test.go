@@ -2,20 +2,56 @@ package main
 
 import (
 	"bytes"
+	"context"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/disclosure"
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/integrity"
+	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/statecommit"
+	"github.com/djshellshoxxx/circula/internal/store"
+	tu "github.com/djshellshoxxx/circula/internal/testutil"
 	"github.com/djshellshoxxx/circula/internal/verifyevidence"
+	"github.com/santhosh-tekuri/jsonschema/v6"
+	_ "modernc.org/sqlite"
 )
+
+var (
+	resultSchemaOnce sync.Once
+	resultSchema     *jsonschema.Schema
+	resultSchemaErr  error
+)
+
+func getVerificationResultSchema(t *testing.T) *jsonschema.Schema {
+	t.Helper()
+	resultSchemaOnce.Do(func() {
+		c := jsonschema.NewCompiler()
+		c.UseRegexpEngine(func(s string) (jsonschema.Regexp, error) {
+			translated := strings.ReplaceAll(s, `$(?![\s\S])`, `\z`)
+			return regexp.Compile(translated)
+		})
+		absPath, err := filepath.Abs(filepath.Join("..", "..", "docs", "protocols", "verification-result.schema.json"))
+		if err != nil {
+			resultSchemaErr = err
+			return
+		}
+		resultSchema, resultSchemaErr = c.Compile(absPath)
+	})
+	if resultSchemaErr != nil {
+		t.Fatalf("compile verification-result.schema.json: %v", resultSchemaErr)
+	}
+	return resultSchema
+}
 
 func writeTempJSON(t *testing.T, dir, name string, v any) string {
 	t.Helper()
@@ -32,6 +68,13 @@ func writeTempJSON(t *testing.T, dir, name string, v any) string {
 
 func decodeResult(t *testing.T, out []byte) verifyevidence.VerificationResult {
 	t.Helper()
+	inst, err := jsonschema.UnmarshalJSON(bytes.NewReader(out))
+	if err != nil {
+		t.Fatalf("stdout is not valid JSON: %v\noutput:\n%s", err, string(out))
+	}
+	if err := getVerificationResultSchema(t).Validate(inst); err != nil {
+		t.Fatalf("stdout failed verification-result.schema.json validation: %v\noutput:\n%s", err, string(out))
+	}
 	var res verifyevidence.VerificationResult
 	if err := json.Unmarshal(out, &res); err != nil {
 		t.Fatalf("stdout is not valid VerificationResult JSON: %v\noutput:\n%s", err, string(out))
@@ -597,5 +640,317 @@ func TestCLIDisclosureSubcommand(t *testing.T) {
 	res = decodeResult(t, out.Bytes())
 	if res.OK || res.FailureSummary[verifyevidence.ErrDisclosureInvalid] == 0 {
 		t.Fatalf("expected E_DISCLOSURE_INVALID, got %+v", res)
+	}
+}
+
+func TestCLIExportZipAndSQLiteCopySubcommands(t *testing.T) {
+	dir := t.TempDir()
+	ctx := context.Background()
+	dbPath := filepath.Join(dir, "circula-cli.db")
+
+	st, err := store.Open(ctx, dbPath)
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	clk := &tu.Clock{}
+	clk.Advance(time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC).Sub(time.Time{}))
+	svc, err := service.New(st, service.Config{
+		Clock: clk,
+		IDs:   &tu.IDs{},
+		Argon: service.Argon2Params{MemoryKiB: 64, Time: 1, Threads: 1, KeyLen: 16, SaltLen: 8},
+	})
+	if err != nil {
+		_ = st.Close()
+		t.Fatalf("service.New: %v", err)
+	}
+
+	reg := func(login string) domain.Actor {
+		p, err := svc.RegisterPerson(ctx, service.RegisterInput{Login: login, Password: "correct horse battery"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return domain.Actor{PersonID: p.ID, Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}}
+	}
+	admin := reg("cli-admin@example.org")
+	pol := domain.DefaultPolicy()
+	pol.DefaultCreditLimit = 10000
+	net, _, err := svc.CreateNetwork(ctx, admin, service.CreateNetworkInput{
+		Name: "CLI Net", Slug: "cli-net", Policy: &pol, CreatorDisplayName: "Founder",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	net, err = svc.ActivateNetwork(ctx, admin, net.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	alice := reg("cli-alice@example.org")
+	tokA, _, err := svc.CreateInvitation(ctx, admin, net.ID, service.InviteInput{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	aliceM, err := svc.RedeemInvitation(ctx, alice, tokA, "Alice")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bob := reg("cli-bob@example.org")
+	tokB, _, err := svc.CreateInvitation(ctx, admin, net.ID, service.InviteInput{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bobM, err := svc.RedeemInvitation(ctx, bob, tokB, "Bob")
+	if err != nil {
+		t.Fatal(err)
+	}
+	prop, err := svc.ProposeTransaction(ctx, alice, net.ID, service.ProposeInput{
+		CounterpartyID: bobM.ID, Direction: service.ProposerPays, Amount: 1200, IdempotencyKey: "cli-k1",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.AcceptTransaction(ctx, bob, net.ID, service.TxRef{TxID: prop.ID, IdempotencyKey: "cli-k2"}); err != nil {
+		t.Fatal(err)
+	}
+
+	// Produce real ExportFull ZIP and directory packages.
+	exportZipPath := filepath.Join(dir, "full-export.zip")
+	zf, err := os.Create(exportZipPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	zs := service.NewZipSink(zf)
+	man, err := svc.Export(ctx, admin, net.ID, service.ExportFull, service.FormatJSON, zs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := zs.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := zf.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	exportDirPath := filepath.Join(dir, "full-export-dir")
+	if err := os.MkdirAll(exportDirPath, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Export(ctx, admin, net.ID, service.ExportFull, service.FormatJSON, service.DirSink{Dir: exportDirPath}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := st.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	// Load read-only snapshot to build matching external anchor and quorum checkpoints.
+	snapData, err := verifyevidence.LoadSQLiteSnapshot(dbPath, net.ID)
+	if err != nil {
+		t.Fatalf("LoadSQLiteSnapshot: %v", err)
+	}
+	// Earlier audit event covered by exportZipPath (before second export's audit event).
+	earlierEv := snapData.Snapshot.AuditEvents[len(snapData.Snapshot.AuditEvents)-2]
+	var platSeq int64
+	var platHash string
+	for _, ev := range snapData.AllAuditEvents {
+		if ev.NetworkID == "" && ev.Seq > platSeq {
+			platSeq = ev.Seq
+			platHash = ev.Hash
+		}
+	}
+
+	// Anchor v2 + key file.
+	hmacMaterial := []byte("synthetic-cli-subcommand-hmac-material")
+	anchor := verifyevidence.AuditAnchorV2{
+		Version:   2,
+		CreatedAt: "2026-03-01T13:00:00Z",
+		DBID:      snapData.DBID,
+		Networks:  []verifyevidence.AnchorNetwork{{NetworkID: net.ID, Slug: net.Slug, Seq: earlierEv.Seq, Hash: earlierEv.Hash}},
+		Platform:  &verifyevidence.AnchorCheckpoint{Seq: platSeq, Hash: platHash},
+	}
+	mac, err := verifyevidence.ComputeAnchorMAC(anchor, hmacMaterial)
+	if err != nil {
+		t.Fatal(err)
+	}
+	anchor.MAC = mac
+	anchorPath := writeTempJSON(t, dir, "cli-anchor.json", anchor)
+	anchorKeyPath := filepath.Join(dir, "cli-anchor.key")
+	if err := os.WriteFile(anchorKeyPath, append(hmacMaterial, '\n'), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	// 2-of-2 Ed25519 quorum checkpoint + keys file.
+	s1, _ := statecommit.NewEd25519CheckpointSignerFromSeedWithID(cliTestSeed(0x91), "cli-w1")
+	defer s1.Close()
+	s2, _ := statecommit.NewEd25519CheckpointSignerFromSeedWithID(cliTestSeed(0x92), "cli-w2")
+	defer s2.Close()
+	quorumKeysPath := writeTempJSON(t, dir, "cli-quorum-keys.json", map[string]any{
+		"threshold": 2,
+		"signers": map[string]string{
+			s1.SignerID(): s1.PublicKey().Hex(),
+			s2.SignerID(): s2.PublicKey().Hex(),
+		},
+	})
+	cpPayload := statecommit.CheckpointPayload{
+		NetworkID:   net.ID,
+		AuditSeq:    earlierEv.Seq,
+		AuditHash:   earlierEv.Hash,
+		LedgerSeq:   man.LedgerSeq,
+		BackupSeq:   1,
+		CreatedAtMs: 1772370000000,
+	}
+	sig1, _ := s1.SignCheckpoint(cpPayload)
+	sig2, _ := s2.SignCheckpoint(cpPayload)
+	cpObs := verifyevidence.CheckpointObservation{
+		Source: "cli-quorum",
+		Payload: verifyevidence.CheckpointPayload{
+			NetworkID:   cpPayload.NetworkID,
+			AuditSeq:    cpPayload.AuditSeq,
+			AuditHash:   cpPayload.AuditHash,
+			LedgerSeq:   cpPayload.LedgerSeq,
+			BackupSeq:   cpPayload.BackupSeq,
+			CreatedAtMs: cpPayload.CreatedAtMs,
+		},
+		Attestations: []verifyevidence.CheckpointAttestation{
+			{SignerID: sig1.SignerID, SignatureHex: sig1.SignatureHex},
+			{SignerID: sig2.SignerID, SignatureHex: sig2.SignatureHex},
+		},
+	}
+	cpPath := writeTempJSON(t, dir, "cli-cp.json", cpObs)
+
+	var out, errOut bytes.Buffer
+
+	// 1. export-zip on .zip archive (self-consistent).
+	if code := run([]string{"export-zip", "-path", exportZipPath}, &out, &errOut); code != exitOK {
+		t.Fatalf("export-zip ok: code=%d stderr=%s stdout=%s", code, errOut.String(), out.String())
+	}
+	res := decodeResult(t, out.Bytes())
+	if !res.OK || res.GuaranteeLevel != verifyevidence.GuaranteeSelfConsistentOnly {
+		t.Fatalf("unexpected export-zip result: %+v", res)
+	}
+
+	// 2. export-zip on extracted directory + keyed anchor -> GuaranteeHMACAnchored.
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{
+		"export-zip", "-path", exportDirPath,
+		"-anchor", anchorPath, "-anchor-key-file", anchorKeyPath,
+	}, &out, &errOut); code != exitOK {
+		t.Fatalf("export-zip dir + anchor: code=%d stderr=%s stdout=%s", code, errOut.String(), out.String())
+	}
+	res = decodeResult(t, out.Bytes())
+	if !res.OK || res.GuaranteeLevel != verifyevidence.GuaranteeHMACAnchored {
+		t.Fatalf("unexpected export-zip anchor result: %+v", res)
+	}
+
+	// 3. export-zip + 2-of-2 quorum checkpoint -> GuaranteeQuorumAttested.
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{
+		"export-zip", "-path", exportZipPath,
+		"-checkpoint", cpPath, "-checkpoint-keys", quorumKeysPath,
+	}, &out, &errOut); code != exitOK {
+		t.Fatalf("export-zip quorum: code=%d stderr=%s stdout=%s", code, errOut.String(), out.String())
+	}
+	res = decodeResult(t, out.Bytes())
+	if !res.OK || res.GuaranteeLevel != verifyevidence.GuaranteeQuorumAttested {
+		t.Fatalf("unexpected export-zip quorum result: %+v", res)
+	}
+
+	// 4. sqlite-copy with -check-admin and -emit-commitment -> exit 0, schema-valid stdout, commitment on stderr.
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{
+		"sqlite-copy", "-db", dbPath, "-network", net.ID,
+		"-check-admin", "-emit-commitment",
+		"-checkpoint", cpPath, "-checkpoint-keys", quorumKeysPath,
+	}, &out, &errOut); code != exitOK {
+		t.Fatalf("sqlite-copy ok: code=%d stderr=%s stdout=%s", code, errOut.String(), out.String())
+	}
+	res = decodeResult(t, out.Bytes())
+	if !res.OK || res.GuaranteeLevel != verifyevidence.GuaranteeQuorumAttested {
+		t.Fatalf("unexpected sqlite-copy quorum result: %+v", res)
+	}
+	var emittedCommitment statecommit.StateCommitment
+	if err := json.Unmarshal(errOut.Bytes(), &emittedCommitment); err != nil {
+		t.Fatalf("stderr did not contain valid StateCommitment JSON: %v\nstderr:\n%s", err, errOut.String())
+	}
+	if len(emittedCommitment.CommitmentHash) != 64 || emittedCommitment.NetworkID != net.ID {
+		t.Fatalf("unexpected emitted commitment: %+v", emittedCommitment)
+	}
+
+	// 5. sqlite-copy with keyed anchor -> GuaranteeHMACAnchored.
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{
+		"sqlite-copy", "-db", dbPath, "-network", net.ID,
+		"-anchor", anchorPath, "-anchor-key-file", anchorKeyPath,
+	}, &out, &errOut); code != exitOK {
+		t.Fatalf("sqlite-copy anchor: code=%d stderr=%s stdout=%s", code, errOut.String(), out.String())
+	}
+	res = decodeResult(t, out.Bytes())
+	if !res.OK || res.GuaranteeLevel != verifyevidence.GuaranteeHMACAnchored {
+		t.Fatalf("unexpected sqlite-copy anchor result: %+v", res)
+	}
+
+	// 6. Tampered SQLite copy -> exit 3 with schema-valid E_BALANCE_MISMATCH.
+	tamperedDB := filepath.Join(dir, "tampered.db")
+	rawDB, err := os.ReadFile(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(tamperedDB, rawDB, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	rawSQL, err := sql.Open("sqlite", tamperedDB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rawSQL.Exec(`UPDATE accounts SET balance = balance + 50 WHERE id = ?`, aliceM.AccountID); err != nil {
+		_ = rawSQL.Close()
+		t.Fatal(err)
+	}
+	_ = rawSQL.Close()
+
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"sqlite-copy", "-db", tamperedDB, "-network", net.ID}, &out, &errOut); code != exitVerifyFailed {
+		t.Fatalf("sqlite-copy tampered: code=%d want %d stderr=%s", code, exitVerifyFailed, errOut.String())
+	}
+	res = decodeResult(t, out.Bytes())
+	if res.OK || res.FailureSummary[verifyevidence.ErrBalanceMismatch] == 0 {
+		t.Fatalf("expected E_BALANCE_MISMATCH on tampered sqlite copy, got %+v", res)
+	}
+
+	// 7. Symlink and usage errors -> exit 2.
+	symZip := filepath.Join(dir, "sym-export.zip")
+	if err := os.Symlink(exportZipPath, symZip); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"export-zip", "-path", symZip}, &out, &errOut); code != exitUsage {
+		t.Fatalf("export-zip symlink: code=%d want %d", code, exitUsage)
+	}
+
+	symDB := filepath.Join(dir, "sym.db")
+	if err := os.Symlink(dbPath, symDB); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"sqlite-copy", "-db", symDB, "-network", net.ID}, &out, &errOut); code != exitUsage {
+		t.Fatalf("sqlite-copy symlink: code=%d want %d", code, exitUsage)
+	}
+
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"sqlite-copy", "-db", dbPath}, &out, &errOut); code != exitUsage {
+		t.Fatalf("sqlite-copy missing -network: code=%d want %d", code, exitUsage)
+	}
+
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"export-zip", "-path", exportZipPath, "-anchor-key-file", anchorKeyPath}, &out, &errOut); code != exitUsage {
+		t.Fatalf("export-zip key without anchor: code=%d want %d", code, exitUsage)
 	}
 }

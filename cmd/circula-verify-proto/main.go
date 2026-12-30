@@ -63,6 +63,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runStateCheckpoint(rest, stdout, stderr)
 	case "disclosure":
 		return runDisclosure(rest, stdout, stderr)
+	case "export-zip":
+		return runExportZip(rest, stdout, stderr)
+	case "sqlite-copy":
+		return runSQLiteCopy(rest, stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "circula-verify-proto: unknown subcommand %q\n", sub)
 		printUsage(stderr)
@@ -81,6 +85,8 @@ func printUsage(w io.Writer) {
 	_, _ = fmt.Fprintln(w, "  selective          [-input <file>] [-checkpoint-keys <file.json>] [<file>]")
 	_, _ = fmt.Fprintln(w, "  state-checkpoint   -checkpoint-keys <file.json> [-input <file>] [<file>]")
 	_, _ = fmt.Fprintln(w, "  disclosure         (-pubkey <hex> | -pubkey-file <file>) -audience <aud> -network-commitment <hex> [-issuer <id>] [-now-ms <ms>] [-input <file>] [<file>]")
+	_, _ = fmt.Fprintln(w, "  export-zip         -path <archive.zip|dir> [-anchor <file>] [-anchor-key-file <file>] [-checkpoint <file>] [-checkpoint-keys <file>]")
+	_, _ = fmt.Fprintln(w, "  sqlite-copy        -db <copy.db> -network <network-id> [-anchor <file>] [-anchor-key-file <file>] [-checkpoint <file>] [-checkpoint-keys <file>] [-check-admin] [-emit-commitment]")
 }
 
 func emitResult(stdout, stderr io.Writer, res *verifyevidence.VerificationResult) int {
@@ -656,6 +662,244 @@ func runDisclosure(args []string, stdout, stderr io.Writer) int {
 		PublicKey:                   pubArr,
 	}
 	return emitResult(stdout, stderr, verifyevidence.VerifyDisclosureBundle(&bundle, opts))
+}
+
+func runExportZip(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("export-zip", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	archivePath := fs.String("path", "", "path to Circula export .zip archive or extracted directory")
+	anchorPath := fs.String("anchor", "", "optional path to audit-anchor v2 JSON")
+	anchorKeyFile := fs.String("anchor-key-file", "", "optional path to audit-anchor HMAC key file")
+	checkpointPath := fs.String("checkpoint", "", "optional path to checkpoint observation(s) JSON")
+	checkpointKeysPath := fs.String("checkpoint-keys", "", "optional path to trusted Ed25519 checkpoint signer or quorum keys JSON")
+	if err := fs.Parse(args); err != nil {
+		return exitUsage
+	}
+	path, ok := resolveSinglePath(*archivePath, fs.Args(), "export-zip", stderr)
+	if !ok {
+		return exitUsage
+	}
+	if err := validateNoFollowPath(path, true); err != nil {
+		fmt.Fprintf(stderr, "circula-verify-proto export-zip: %v\n", err)
+		return exitUsage
+	}
+	if *anchorKeyFile != "" && *anchorPath == "" {
+		fmt.Fprintln(stderr, "circula-verify-proto export-zip: -anchor-key-file requires -anchor")
+		return exitUsage
+	}
+	if *checkpointKeysPath != "" && *checkpointPath == "" {
+		fmt.Fprintln(stderr, "circula-verify-proto export-zip: -checkpoint-keys requires -checkpoint")
+		return exitUsage
+	}
+
+	opts := verifyevidence.ExportVerifyOptions{}
+	if *anchorPath != "" {
+		rawAnchor, err := readBoundedRegularFile(*anchorPath, maxInputBytes)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto export-zip: anchor: %v\n", err)
+			return exitUsage
+		}
+		opts.AnchorJSON = rawAnchor
+	}
+	if *anchorKeyFile != "" {
+		rawKey, err := readBoundedRegularFile(*anchorKeyFile, maxKeyFileBytes)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto export-zip: anchor-key-file: %v\n", err)
+			return exitUsage
+		}
+		defer clear(rawKey)
+		key := bytes.TrimRight(rawKey, "\r\n")
+		if len(key) == 0 {
+			fmt.Fprintln(stderr, "circula-verify-proto export-zip: anchor-key-file is empty")
+			return exitUsage
+		}
+		opts.AnchorHMACKey = key
+	}
+	if *checkpointPath != "" {
+		obs, err := loadCheckpointObservationsFile(*checkpointPath)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto export-zip: checkpoint: %v\n", err)
+			return exitUsage
+		}
+		opts.Checkpoints = obs
+	}
+	if *checkpointKeysPath != "" {
+		loaded, err := loadCheckpointKeysFile(*checkpointKeysPath)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto export-zip: checkpoint-keys: %v\n", err)
+			return exitUsage
+		}
+		sigVerifier, err := loaded.toCheckpointSignatureVerifier()
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto export-zip: checkpoint-keys: %v\n", err)
+			return exitUsage
+		}
+		opts.SigVerifier = sigVerifier
+	}
+
+	return emitResult(stdout, stderr, verifyevidence.VerifyExportPackage(path, opts))
+}
+
+func runSQLiteCopy(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("sqlite-copy", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	dbFlag := fs.String("db", "", "path to copied Circula SQLite database file (opened strictly read-only)")
+	networkID := fs.String("network", "", "target network ID to verify (required)")
+	anchorPath := fs.String("anchor", "", "optional path to audit-anchor v2 JSON")
+	anchorKeyFile := fs.String("anchor-key-file", "", "optional path to audit-anchor HMAC key file")
+	checkpointPath := fs.String("checkpoint", "", "optional path to checkpoint observation(s) JSON")
+	checkpointKeysPath := fs.String("checkpoint-keys", "", "optional path to trusted Ed25519 checkpoint signer or quorum keys JSON")
+	checkAdmin := fs.Bool("check-admin", false, "also verify administrative governance transitions (dual control, break-glass, disputes, policy)")
+	emitCommitment := fs.Bool("emit-commitment", false, "also compute canonical statecommit.StateCommitment (emitted on stderr)")
+	if err := fs.Parse(args); err != nil {
+		return exitUsage
+	}
+	if strings.TrimSpace(*networkID) == "" {
+		fmt.Fprintln(stderr, "circula-verify-proto sqlite-copy: -network is required")
+		return exitUsage
+	}
+	dbPath, ok := resolveSinglePath(*dbFlag, fs.Args(), "sqlite-copy", stderr)
+	if !ok {
+		return exitUsage
+	}
+	if err := validateNoFollowPath(dbPath, false); err != nil {
+		fmt.Fprintf(stderr, "circula-verify-proto sqlite-copy: %v\n", err)
+		return exitUsage
+	}
+	if *anchorKeyFile != "" && *anchorPath == "" {
+		fmt.Fprintln(stderr, "circula-verify-proto sqlite-copy: -anchor-key-file requires -anchor")
+		return exitUsage
+	}
+	if *checkpointKeysPath != "" && *checkpointPath == "" {
+		fmt.Fprintln(stderr, "circula-verify-proto sqlite-copy: -checkpoint-keys requires -checkpoint")
+		return exitUsage
+	}
+
+	opts := verifyevidence.SQLiteVerifyOptions{
+		NetworkID:      *networkID,
+		CheckAdmin:     *checkAdmin,
+		EmitCommitment: *emitCommitment,
+	}
+	if *anchorPath != "" {
+		rawAnchor, err := readBoundedRegularFile(*anchorPath, maxInputBytes)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto sqlite-copy: anchor: %v\n", err)
+			return exitUsage
+		}
+		opts.AnchorJSON = rawAnchor
+	}
+	if *anchorKeyFile != "" {
+		rawKey, err := readBoundedRegularFile(*anchorKeyFile, maxKeyFileBytes)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto sqlite-copy: anchor-key-file: %v\n", err)
+			return exitUsage
+		}
+		defer clear(rawKey)
+		key := bytes.TrimRight(rawKey, "\r\n")
+		if len(key) == 0 {
+			fmt.Fprintln(stderr, "circula-verify-proto sqlite-copy: anchor-key-file is empty")
+			return exitUsage
+		}
+		opts.AnchorHMACKey = key
+	}
+	if *checkpointPath != "" {
+		obs, err := loadCheckpointObservationsFile(*checkpointPath)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto sqlite-copy: checkpoint: %v\n", err)
+			return exitUsage
+		}
+		opts.Checkpoints = obs
+	}
+	if *checkpointKeysPath != "" {
+		loaded, err := loadCheckpointKeysFile(*checkpointKeysPath)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto sqlite-copy: checkpoint-keys: %v\n", err)
+			return exitUsage
+		}
+		sigVerifier, err := loaded.toCheckpointSignatureVerifier()
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto sqlite-copy: checkpoint-keys: %v\n", err)
+			return exitUsage
+		}
+		opts.SigVerifier = sigVerifier
+	}
+
+	res, commitment := verifyevidence.VerifySQLiteSnapshotDetailed(dbPath, opts)
+	if *emitCommitment && commitment != nil {
+		enc := json.NewEncoder(stderr)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(commitment)
+	}
+	return emitResult(stdout, stderr, res)
+}
+
+func loadCheckpointObservationsFile(path string) ([]verifyevidence.CheckpointObservation, error) {
+	raw, err := readBoundedRegularFile(path, maxInputBytes)
+	if err != nil {
+		return nil, err
+	}
+	trimmed := bytes.TrimSpace(raw)
+	if len(trimmed) == 0 {
+		return nil, fmt.Errorf("%s is empty", filepath.Base(path))
+	}
+	if trimmed[0] == '[' {
+		var out []verifyevidence.CheckpointObservation
+		if err := decodeStrictJSON(trimmed, &out); err != nil {
+			return nil, err
+		}
+		return out, nil
+	}
+	var single verifyevidence.CheckpointObservation
+	if err := decodeStrictJSON(trimmed, &single); err == nil {
+		return []verifyevidence.CheckpointObservation{single}, nil
+	}
+	var env historiesEnvelope
+	if err := decodeStrictJSON(trimmed, &env); err != nil {
+		return nil, err
+	}
+	return env.Observations, nil
+}
+
+// validateNoFollowPath rejects symlinks, non-regular files (or directories when
+// allowDir is false), and path swaps during open using O_NOFOLLOW.
+func validateNoFollowPath(path string, allowDir bool) error {
+	if strings.TrimSpace(path) == "" {
+		return fmt.Errorf("file path is required")
+	}
+	linfo, err := os.Lstat(path)
+	if err != nil {
+		return err
+	}
+	if linfo.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("%s must not be a symlink", filepath.Base(path))
+	}
+	if allowDir {
+		if !linfo.Mode().IsRegular() && !linfo.IsDir() {
+			return fmt.Errorf("%s is not a regular file or directory", filepath.Base(path))
+		}
+	} else if !linfo.Mode().IsRegular() {
+		return fmt.Errorf("%s is not a regular file", filepath.Base(path))
+	}
+	f, err := os.OpenFile(path, os.O_RDONLY|safeOpenFlags, 0)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = f.Close() }()
+	finfo, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	if !os.SameFile(linfo, finfo) {
+		return fmt.Errorf("%s changed during open", filepath.Base(path))
+	}
+	if allowDir {
+		if !finfo.Mode().IsRegular() && !finfo.IsDir() {
+			return fmt.Errorf("%s is not a regular file or directory", filepath.Base(path))
+		}
+	} else if !finfo.Mode().IsRegular() {
+		return fmt.Errorf("%s is not a regular file", filepath.Base(path))
+	}
+	return nil
 }
 
 func loadAuditEventsFile(path string) ([]verifyevidence.AuditEventSnapshot, error) {
