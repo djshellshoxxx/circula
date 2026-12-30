@@ -1,0 +1,145 @@
+{{define "content"}}
+<section class="card" aria-labelledby="ag-msg-guarantees">
+  <h2 id="ag-msg-guarantees">End-to-End Privacy Guarantees</h2>
+  <p>Messages are encrypted with a fresh per-message <code>X25519</code> ephemeral key pair, <code>HKDF-SHA256</code> key derivation, and <code>AES-256-GCM</code> with authenticated context metadata.</p>
+  <p><strong>Zero server-side private-key or plaintext storage:</strong> this server never stores member private keys or plaintext messages in the database or logs. Decryption runs transiently in memory and scrubs key bytes immediately after use.</p>
+</section>
+
+{{if not .D.Available}}
+<div class="notice" role="note">
+  <p><strong>Ephemeral messaging unavailable.</strong> Forward-secret ephemeral messaging is not configured on this server.</p>
+</div>
+{{else}}
+
+<section class="card" aria-labelledby="ag-msg-keygen">
+  <h2 id="ag-msg-keygen">One-Time X25519 Key Pair Generator</h2>
+  <p>Generate a fresh 64-hex <code>X25519</code> key pair in memory, or use any standard 64-hex <code>X25519</code> key pair generated locally on your own device. Generated private keys are displayed once and are never saved on this server.</p>
+  <form method="post" action="/n/{{.Slug}}/privacy/messages/keygen">
+    {{template "csrf" .}}
+    <div class="actions">
+      <button type="submit" class="secondary">Generate one-time X25519 key pair</button>
+    </div>
+  </form>
+
+  {{with .D.GeneratedKey}}
+  <div class="notice" role="alert" aria-labelledby="ag-msg-generated">
+    <h3 id="ag-msg-generated">Save your private key locally now</h3>
+    <p>This key pair was generated strictly in memory and is not persisted anywhere on the server. Share only your public key with senders; keep your private key confidential and store it outside this server.</p>
+    <dl class="kv">
+      <dt>X25519 public key (shareable, 64 hex)</dt><dd><code>{{.PublicHex}}</code></dd>
+      <dt>X25519 private key (shown once, never stored)</dt><dd><code>{{.PrivateHex}}</code></dd>
+    </dl>
+  </div>
+  {{end}}
+</section>
+
+<section class="card" aria-labelledby="ag-msg-inbox">
+  <h2 id="ag-msg-inbox">Received Encrypted Message Envelopes</h2>
+  <p>Only unexpired ciphertext envelopes addressed to your membership appear below. Ciphertext payloads cannot be read without your private key.</p>
+
+  {{if .D.ListErr}}
+    <p class="notice" role="note">{{.D.ListErr}}</p>
+  {{else if .D.Envelopes}}
+    <div class="scroll">
+      <table class="stack">
+        <caption>Unexpired encrypted envelopes addressed to you</caption>
+        <thead>
+          <tr>
+            <th scope="col">Sender</th>
+            <th scope="col">Message ID</th>
+            <th scope="col">Created</th>
+            <th scope="col">Expires</th>
+            <th scope="col">Ciphertext fingerprint</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .D.Envelopes}}
+          <tr>
+            <td data-label="Sender">{{.Sender}}</td>
+            <td data-label="Message ID"><code>{{.ID}}</code></td>
+            <td data-label="Created">{{.Created}}</td>
+            <td data-label="Expires">{{if .HasExpiry}}{{.Expires}}{{else}}No expiry{{end}}</td>
+            <td data-label="Ciphertext fingerprint"><code>{{.Fingerprint}}</code></td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  {{else}}
+    <p>You have no unexpired encrypted message envelopes in this network.</p>
+  {{end}}
+
+  <form method="post" action="/n/{{.Slug}}/privacy/messages/purge">
+    {{template "csrf" .}}
+    <div class="actions">
+      <button type="submit" class="secondary">Purge expired messages</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="ag-msg-decrypt">
+  <h2 id="ag-msg-decrypt">Decrypt Message In-Memory</h2>
+  <p>Paste your 64-hex <code>X25519</code> private key transiently to decrypt one of your received envelopes. The response is marked <code>Cache-Control: no-store</code>, key bytes are scrubbed from memory, and neither plaintext nor keys are written to storage.</p>
+
+  {{with .D.Decrypted}}
+  <div class="flash" role="status" aria-labelledby="ag-msg-decrypted">
+    <h3 id="ag-msg-decrypted">Decrypted message (shown once, not cached)</h3>
+    <dl class="kv">
+      <dt>Message ID</dt><dd><code>{{.ID}}</code></dd>
+      <dt>Sender</dt><dd>{{.Sender}}</dd>
+      <dt>Created</dt><dd>{{.Created}}</dd>
+      <dt>Expires</dt><dd>{{if .HasExpiry}}{{.Expires}}{{else}}No expiry{{end}}</dd>
+      <dt>Decrypted text</dt><dd><pre>{{.Plaintext}}</pre></dd>
+    </dl>
+  </div>
+  {{end}}
+
+  <form method="post" action="/n/{{.Slug}}/privacy/messages/decrypt" novalidate>
+    {{template "csrf" .}}
+    {{if .D.Envelopes}}
+      {{template "select" dict "P" . "Name" "message_id" "Label" "Received encrypted message" "Hint" "Choose one of your unexpired envelopes." "Opts" .D.EnvelopeOptions}}
+    {{else}}
+      {{template "field" dict "P" . "Name" "message_id" "Label" "Received message ID" "Hint" "Enter a message ID from your received inbox once a message arrives." "Max" "128" "Auto" "off"}}
+    {{end}}
+    {{template "field" dict "P" . "Name" "private_key_hex" "Label" "Your 64-hex X25519 private key (transient)" "Hint" "Used once in memory and immediately scrubbed; never stored or logged." "Max" "64" "Auto" "off" "Req" true}}
+    <div class="actions">
+      <button type="submit">Decrypt message in memory</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="ag-msg-send">
+  <h2 id="ag-msg-send">Send Encrypted Message</h2>
+  {{if not .D.CanSend}}
+    <div class="notice" role="note">
+      <p>Only active members of this network can send new encrypted messages.</p>
+    </div>
+  {{else if not .D.HasRecipients}}
+    <div class="notice" role="note">
+      <p>No other active members are currently available in this network to receive an encrypted message.</p>
+    </div>
+  {{else}}
+    <p>Plaintext is encrypted with a fresh ephemeral key pair before storage so only ciphertext and minimal routing metadata are saved.</p>
+    <form method="post" action="/n/{{.Slug}}/privacy/messages/send" novalidate>
+      {{template "csrf" .}}
+      {{template "select" dict "P" . "Name" "recipient_member_id" "Label" "Recipient member" "Hint" "Choose another active member in this network." "Opts" .D.Recipients}}
+      {{template "field" dict "P" . "Name" "recipient_pubkey_hex" "Label" "Recipient 64-hex X25519 public key" "Hint" "Paste the recipient's 64-character hexadecimal X25519 public key." "Max" "64" "Auto" "off" "Req" true}}
+      {{template "field" dict "P" . "Name" "plaintext" "Type" "textarea" "Label" "Message text" "Hint" "Encrypted in memory before storage; plaintext is never persisted." "Max" "65536" "Req" true}}
+      {{template "select" dict "P" . "Name" "ttl" "Label" "Expiry window" "Hint" "Messages cannot be decrypted after expiry and can be removed with Purge expired messages." "Opts" .D.TTLOptions}}
+      <div class="actions">
+        <button type="submit">Encrypt and send message</button>
+      </div>
+    </form>
+  {{end}}
+</section>
+
+{{end}}
+
+<section aria-labelledby="ag-msg-links">
+  <h2 id="ag-msg-links">Related privacy controls</h2>
+  <ul class="rows">
+    <li><a href="/n/{{.Slug}}/privacy">Personal privacy summary</a></li>
+    <li><a href="/n/{{.Slug}}/privacy/disclosure">Selective disclosure and delayed activity summary</a></li>
+  </ul>
+</section>
+{{end}}
