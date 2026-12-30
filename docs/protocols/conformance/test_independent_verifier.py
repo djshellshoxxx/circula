@@ -224,16 +224,7 @@ class IndependentVerifierTests(unittest.TestCase):
                     val.validate(bad)
 
     def test_cps016_and_cps017_protocol_models(self):
-        base_schema = load_json("protocol-models.schema.json")
-        Draft202012Validator.check_schema(base_schema)
-        untouched_validator = Draft202012Validator(base_schema)
-
-        extended_schema = copy.deepcopy(base_schema)
-        extended_schema["properties"]["volume"]["enum"] = list(
-            extended_schema["properties"]["volume"]["enum"]
-        ) + ["CPS-016", "CPS-017"]
-        Draft202012Validator.check_schema(extended_schema)
-        extended_validator = Draft202012Validator(extended_schema)
+        validator = make_validator("protocol-models.schema.json")
 
         for want_vol, rel in (
             ("CPS-016", "CPS-016-atomicity-model.json"),
@@ -243,12 +234,13 @@ class IndependentVerifierTests(unittest.TestCase):
                 doc = load_json(rel)
                 self.assertEqual(doc["volume"], want_vol)
                 self.assertEqual(doc["status"], "recovered-not-approved")
-                extended_validator.validate(doc)
-                # Prove 100% structural fidelity against untouched pinned protocol-models.schema.json
-                # (only volume enum extension is deferred to Consolidation).
-                projected = copy.deepcopy(doc)
-                projected["volume"] = "CPS-011"
-                untouched_validator.validate(projected)
+                validator.validate(doc)
+
+                # Negative control: unknown volume rejected by on-disk schema.
+                bad_vol = copy.deepcopy(doc)
+                bad_vol["volume"] = "CPS-999"
+                with self.assertRaises(ValidationError):
+                    validator.validate(bad_vol)
 
                 for src in doc["source_refs"]:
                     self.assertTrue((ROOT / src["file"]).is_file(), f"missing source {src['file']}")

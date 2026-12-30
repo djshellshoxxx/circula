@@ -6,31 +6,57 @@
   "merge_authorized": false,
   "merge_authorization_note": "Pending explicit owner approval of protocol PRs and open owner decisions (D1-D13, DEC-072..079, FNET-203).",
   "occupied_by_other_instances": {
-    "source_reference": "PR #207 coordination boundary and active parallel PRs",
+    "source_reference": "Merged PR #207 coordination boundary and active parallel PRs as of main@2eca58e (PRs #190, #196, #207, #220, #222, #223, #235 merged)",
     "open_prs": [
       163,
       177,
       188,
       189,
-      190,
-      194,
-      196,
-      198,
-      201,
-      202,
-      203,
-      204,
-      205,
-      206,
-      207
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      221,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230,
+      233,
+      234,
+      236,
+      237,
+      238,
+      239,
+      240,
+      241
+    ],
+    "open_pr_ranges": [
+      "#163",
+      "#177",
+      "#188-#189",
+      "#208-#230 (excluding merged #220, #222, #223)",
+      "#233-#241 (excluding merged #235)"
     ],
     "off_limits_paths": [
-      "sdk/rust/**",
-      "sdk/coordination/**",
+      "sdk/**",
       "cmd/circula/**",
       "internal/econ/**",
       "internal/web/**",
       "internal/api/**",
+      "internal/netimport/**",
+      "internal/integrity/check.go",
+      "internal/integrity/credit_limits.go",
       "site/**",
       "go.mod",
       "go.sum",
@@ -201,9 +227,9 @@
     },
     {
       "id": "consolidation",
-      "name": "Cross-Swarm Consolidation, Deduplication & Live Conformance",
+      "name": "Round 1 Cross-Swarm Consolidation, Deduplication & Live Conformance",
       "branch": "proto/protocol-integrity-consolidation",
-      "commit": "HEAD",
+      "commit": "376b227",
       "owned_files": [
         "internal/integrity/report.go",
         "internal/verifyevidence/statecommit_adapters.go",
@@ -223,7 +249,176 @@
         "All 28 checkpoint-v1-vectors.json cases verified directly against production internal/statecommit including quorum progression",
         "End-to-end cross-swarm trust-minimization workflow connecting StateCommitment, QuorumStateCheckpoint, RFC 6962 InclusionProof, verifyevidence quorum adapters, DisclosureBundle, and CLI verification subcommands",
         "Additive CheckLedgerStructured and CheckAuditStructured in internal/integrity/report.go preserving exact interface-contract.json source_blobs pins on internal/integrity/check.go and internal/integrity/credit_limits.go, plus re-qualified direct_sum_qualification.py and aggregate_qualification.py against hardened internal/store/sqlite_verify.go",
-        "20 additive SHA-256 pins in protocol-integrity-manifest.json including Swarm C and Swarm D assets with zero modifications to off-limits paths or the 90 immutable interface-contract.json pins"
+        "20 Round 1 additive SHA-256 pins in protocol-integrity-manifest.json including Swarm C and Swarm D assets with zero modifications to off-limits paths or the 90 immutable interface-contract.json pins"
+      ],
+      "remaining_owner_decisions": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "DEC-072",
+        "DEC-073",
+        "DEC-074",
+        "DEC-075",
+        "DEC-076",
+        "DEC-077",
+        "DEC-078",
+        "DEC-079",
+        "FNET-203"
+      ]
+    },
+    {
+      "id": "r2-swarm-a",
+      "name": "Round 2 Multi-Scope Witness Bundles & PR #220 Cross-Artifact Crypto Parity",
+      "branch": "proto/r2-swarm-a-crypto-state",
+      "commit": "6cbf57a",
+      "owned_files": [
+        "internal/statecommit/bundle.go",
+        "internal/statecommit/bundle_test.go",
+        "internal/statecommit/cross_verify.go",
+        "internal/statecommit/cross_verify_test.go",
+        "internal/protocolcheck/pr220_crypto_parity_test.go"
+      ],
+      "guarantees_established": [
+        "CPS-013 \u00a76.5 multi-scope witness checkpoint bundles under domain tag circula.checkpoint.bundle.v1\\n with hash-chain continuity, tenant non-deletion, and per-scope rollback/equivocation detection",
+        "Cross-artifact verification (VerifyAuditChain with SA-13 AuditVerifyOptions, VerifyCheckpointAgainstAuditChain, VerifyQuorumCheckpointAgainstAuditChain, VerifyStateCommitmentHistory)",
+        "Byte-exact Go vs Rust PR #220 parity verified in internal/protocolcheck/pr220_crypto_parity_test.go"
+      ],
+      "remaining_owner_decisions": [
+        "D3",
+        "D6",
+        "D8"
+      ]
+    },
+    {
+      "id": "r2-swarm-b",
+      "name": "Round 2 Offline Export Bridge, Read-Only SQLite Verifier & Fork Graph Detector",
+      "branch": "proto/r2-swarm-b-offline-verifier",
+      "commit": "16e009e",
+      "owned_files": [
+        "cmd/circula-verify-proto/main.go",
+        "cmd/circula-verify-proto/main_test.go",
+        "internal/verifyevidence/export_bridge.go",
+        "internal/verifyevidence/export_bridge_test.go",
+        "internal/verifyevidence/sqlite_reader.go",
+        "internal/verifyevidence/differential_sqlite_test.go",
+        "internal/verifyevidence/fork_detect.go",
+        "internal/verifyevidence/fork_detect_test.go"
+      ],
+      "guarantees_established": [
+        "Offline verification of service.Export ZIP/directory packages (full, ledger, mine, members) with manifest digest, double-entry conservation, formatted twin, anchor, and checkpoint cross-checks",
+        "Strictly read-only SQLite verifier (mode=ro, query_only=ON, trusted_schema=0) extracting snapshots, governance evidence, and StateCommitments without opening store migrations",
+        "Differential live-vs-offline SQLite oracle discovering DISC-22 (networks.ledger_seq < MAX(entries.ledger_seq) caught by offline verifier with E_LEDGER_SEQ_VIOLATION)",
+        "Order-independent checkpoint fork graph analyzer (AnalyzeCheckpointForks) and two-history audit chain fork detector (DetectChainFork), plus CLI subcommands export, sqlite, forks, chain-fork"
+      ],
+      "remaining_owner_decisions": [
+        "D2",
+        "D3",
+        "D12"
+      ]
+    },
+    {
+      "id": "r2-swarm-c",
+      "name": "Round 2 Independent Python Verifier, Formal Schemas/Vectors & CPS-016/017 Models",
+      "branch": "proto/r2-swarm-c-protocol-formalization",
+      "commit": "84f726b",
+      "owned_files": [
+        "docs/protocols/CPS-016-atomicity-model.json",
+        "docs/protocols/CPS-017-interoperability-model.json",
+        "docs/protocols/admin-transitions-v1-vectors.json",
+        "docs/protocols/admin-transitions-v1.schema.json",
+        "docs/protocols/checkpoint-bundle-v1-vectors.json",
+        "docs/protocols/checkpoint-bundle-v1.schema.json",
+        "docs/protocols/conformance/independent_verifier.py",
+        "docs/protocols/conformance/test_independent_verifier.py",
+        "docs/protocols/state-commitment-v1-vectors.json",
+        "docs/protocols/state-commitment-v1.schema.json",
+        "docs/protocols/verification-flows.json",
+        "docs/protocols/verification-flows.schema.json",
+        "internal/protocolcheck/round2_conformance_test.go"
+      ],
+      "guarantees_established": [
+        "Pure-Python strict Ed25519 language-independent reference verifier (independent_verifier.py) cross-checking audit chains, checkpoint v1, state commitments, checkpoint bundles, ledger snapshots, and admin transitions",
+        "34 state-commitment-v1 vectors, 30 checkpoint-bundle-v1 vectors, 28 admin-transitions-v1 vectors, and 5 deterministic directed verification flow graphs",
+        "Machine-readable CPS-016 atomicity and CPS-017 interoperability rule models preserving D4 and D5 as owner-decision-pending"
+      ],
+      "remaining_owner_decisions": [
+        "D3",
+        "D4",
+        "D5",
+        "D8"
+      ]
+    },
+    {
+      "id": "r2-swarm-d",
+      "name": "Round 2 Selective Ledger Proofs, Compartment Policy & Blinded Witness Gossip",
+      "branch": "proto/r2-swarm-d-privacy-trust",
+      "commit": "af3dca1",
+      "owned_files": [
+        "docs/protocols/PRIVACY-TRUST-ARCHITECTURE.md",
+        "docs/protocols/conformance/test_witness_gossip.py",
+        "docs/protocols/witness-gossip-v1-vectors.json",
+        "docs/protocols/witness-gossip-v1.schema.json",
+        "internal/disclosure/compartment.go",
+        "internal/disclosure/compartment_test.go",
+        "internal/disclosure/gossip.go",
+        "internal/disclosure/gossip_test.go",
+        "internal/disclosure/ledger_proof.go",
+        "internal/disclosure/ledger_proof_test.go"
+      ],
+      "guarantees_established": [
+        "Zero-PII selective ledger entry and balance disclosures (BuildSelectiveEntryDisclosure, BuildSelectiveBalanceDisclosure) and PublicConservationBundle bound to StateCommitment Merkle roots and external checkpoints",
+        "5-boundary compartment policy validator (ValidateBoundaryCrossing) and pre-release correlation risk auditor (AnalyzeCorrelationRisk)",
+        "Peer-signed blinded witness gossip (circula.witness.gossip.v1) and portable third-party-verifiable EquivocationProofs (circula.witness.equivocation.v1) with false-accusation rejection"
+      ],
+      "remaining_owner_decisions": [
+        "DEC-078",
+        "DEC-079",
+        "FNET-203"
+      ]
+    },
+    {
+      "id": "r2-consolidation",
+      "name": "Round 2 Cross-Swarm Consolidation, Byte-for-Byte Alignment & 15-Gate Verification",
+      "branch": "proto/protocol-integrity-consolidation",
+      "commit": "HEAD",
+      "owned_files": [
+        "docs/protocols/protocol-models.schema.json",
+        "docs/protocols/machine-readable-coverage.schema.json",
+        "docs/protocols/machine-readable-coverage.json",
+        "docs/protocols/protocol-integrity-manifest.schema.json",
+        "docs/protocols/protocol-integrity-manifest.json",
+        "docs/protocols/conformance/independent_verifier.py",
+        "docs/protocols/conformance/test_independent_verifier.py",
+        "docs/protocols/conformance/test_protocol_integrity.py",
+        "docs/protocols/DISCREPANCY-REGISTER.md",
+        "docs/protocols/SDK-INTERFACE-HANDOFF.md",
+        "docs/protocols/PROTOCOL-OWNERSHIP.json",
+        "docs/TRACEABILITY.md",
+        "internal/statecommit/bundle.go",
+        "internal/statecommit/bundle_test.go",
+        "internal/statecommit/merkle.go",
+        "internal/statecommit/merkle_test.go",
+        "internal/protocolcheck/pr220_crypto_parity_test.go",
+        "internal/protocolcheck/round2_conformance_test.go",
+        "internal/protocolcheck/consolidation_conformance_test.go"
+      ],
+      "guarantees_established": [
+        "Zero-conflict --no-ff consolidation of all 4 Round 2 swarm branches onto synced origin/main@2eca58e",
+        "Direct on-disk CPS-016 and CPS-017 validation in protocol-models.schema.json (removing temporary in-memory enum workarounds in both Go and Python)",
+        "100% byte-for-byte alignment across Go internal/statecommit/bundle.go, Python independent_verifier.py, and all 30 checkpoint-bundle-v1-vectors.json vectors (1-based genesis checkpoint_seq==1, required state_commitment_hash JSON field, auth-first verification, and commitment-stripping defense)",
+        "Schema-compliant 64-char lowercase hex JSON serialization for statecommit.InclusionProof and ConsistencyProof validated live against state-commitment-v1.schema.json",
+        "End-to-end Round 2 multi-tenant trust-minimization workflow connecting real 2-network SQLite DB -> LoadSQLiteSnapshot -> StateCommitment + QuorumCheckpointBundle -> tenant-deletion rejection -> SelectiveBalanceDisclosure + PublicConservationBundle -> ValidateBoundaryCrossing + AnalyzeCorrelationRisk -> witness gossip split-view & portable EquivocationProof verification",
+        "35 additive SHA-256 pins in protocol-integrity-manifest.json (20 Round 1 + 15 Round 2) with zero overlap with interface-contract.json's 90 immutable pins and 0 constant-time division instructions across production amd64/arm64 binaries"
       ],
       "remaining_owner_decisions": [
         "D1",
@@ -251,6 +446,6 @@
       ]
     }
   ],
-  "synced_main_sha": "8f6cfcfe1f2f2a0c136158eae28e189b8da07e38",
-  "synced_main_note": "Cleanly merged origin/main@8f6cfcf (PRs #194, #198, #201-#206) with zero code conflicts; regenerated docs/TRACEABILITY.md via make traceability."
+  "synced_main_sha": "2eca58ed9909488b7e67b04e70c5207dba95ca86",
+  "synced_main_note": "Cleanly merged origin/main@2eca58e (PRs #190, #196, #207, #220, #222, #223, #235) and all 4 Round 2 swarm branches (6cbf57a, 16e009e, 84f726b, af3dca1) with zero conflicts; regenerated docs/TRACEABILITY.md via make traceability."
 }

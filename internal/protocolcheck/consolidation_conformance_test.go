@@ -2,6 +2,7 @@ package protocolcheck
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -9,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -16,7 +18,10 @@ import (
 	"github.com/djshellshoxxx/circula/internal/disclosure"
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/integrity"
+	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/statecommit"
+	"github.com/djshellshoxxx/circula/internal/store"
+	tu "github.com/djshellshoxxx/circula/internal/testutil"
 	"github.com/djshellshoxxx/circula/internal/verifyevidence"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
@@ -1041,4 +1046,900 @@ func TestEndToEndTrustMinimizationWorkflow(t *testing.T) {
 		t.Fatalf("break-glass adjustment must fail with E_ADMIN_BREAK_GLASS_VIOLATION, got %+v", bgAdmin)
 	}
 	assertJSONValidates(t, resultSchema, "E2E/BreakGlassAdmin", bgAdmin)
+}
+
+// TestRound2LiveSerializedOutputsValidateAgainstDraft202012Schemas compiles all
+// Round 2 Draft 2020-12 protocol schemas and validates REAL serialized JSON
+// outputs from:
+//   - internal/statecommit (SignedCheckpointBundle, QuorumCheckpointBundle,
+//     StateCommitment, InclusionProof, ConsistencyProof, LedgerTransition)
+//   - internal/disclosure (WitnessGossipObservation, EquivocationProof)
+//   - internal/verifyevidence (VerifyExportPackage, VerifySQLiteSnapshot,
+//     AnalyzeCheckpointForks, DetectChainFork)
+func TestRound2LiveSerializedOutputsValidateAgainstDraft202012Schemas(t *testing.T) {
+	resultSchema := compileProtocolSchema(t, "verification-result.schema.json", "")
+	signedBundleSchema := compileProtocolSchema(t, "checkpoint-bundle-v1.schema.json", "/$defs/SignedCheckpointBundle")
+	quorumBundleSchema := compileProtocolSchema(t, "checkpoint-bundle-v1.schema.json", "/$defs/QuorumCheckpointBundle")
+	stateCommitSchema := compileProtocolSchema(t, "state-commitment-v1.schema.json", "/$defs/StateCommitment")
+	inclusionSchema := compileProtocolSchema(t, "state-commitment-v1.schema.json", "/$defs/InclusionProof")
+	consistencySchema := compileProtocolSchema(t, "state-commitment-v1.schema.json", "/$defs/ConsistencyProof")
+	transitionSchema := compileProtocolSchema(t, "state-commitment-v1.schema.json", "/$defs/LedgerTransition")
+	witnessGossipSchema := compileProtocolSchema(t, "witness-gossip-v1.schema.json", "")
+
+	const netID = "01950000-0000-7000-8000-000000000010"
+	const netID2 = "01950000-0000-7000-8000-000000000020"
+	const instID = "inst-r2-schema-01"
+	const t0 int64 = 1765886400000
+
+	// 1. statecommit: StateCommitment, InclusionProof, ConsistencyProof, LedgerTransition.
+	au1 := makeConformanceAuditEvent("au-r2-1", netID, 1, "", t0)
+	au2 := makeConformanceAuditEvent("au-r2-2", netID, 2, au1.Hash, t0+1000)
+	snap0 := statecommit.LedgerSnapshotInput{
+		Context:   statecommit.DomainContext{ProtocolVersion: statecommit.ProtocolVersionV1, InstanceID: instID, NetworkID: netID},
+		LedgerSeq: 0,
+		Accounts: []statecommit.AccountState{
+			{AccountID: "acct-sys", IsSystem: true, Balance: 0},
+			{AccountID: "acct-a", Balance: 0},
+			{AccountID: "acct-b", Balance: 0},
+		},
+	}
+	commit0, err := statecommit.BuildStateCommitment(snap0)
+	if err != nil {
+		t.Fatalf("BuildStateCommitment(0): %v", err)
+	}
+	e1 := statecommit.EntryRecord{EntryID: "ent-1", TxID: "tx-1", AccountID: "acct-a", LedgerSeq: 1, Amount: -100, PostedAtMs: t0}
+	e2 := statecommit.EntryRecord{EntryID: "ent-2", TxID: "tx-1", AccountID: "acct-b", LedgerSeq: 1, Amount: 100, PostedAtMs: t0}
+	snap1 := statecommit.LedgerSnapshotInput{
+		Context:   snap0.Context,
+		LedgerSeq: 1,
+		Accounts: []statecommit.AccountState{
+			{AccountID: "acct-sys", IsSystem: true, Balance: 0},
+			{AccountID: "acct-a", Balance: -100},
+			{AccountID: "acct-b", Balance: 100},
+		},
+		Entries: []statecommit.EntryRecord{e1, e2},
+		Audit:   []statecommit.AuditAnchorPoint{{Seq: 1, Hash: au1.Hash}},
+	}
+	commit1, err := statecommit.BuildStateCommitment(snap1)
+	if err != nil {
+		t.Fatalf("BuildStateCommitment(1): %v", err)
+	}
+	assertJSONValidates(t, stateCommitSchema, "statecommit.StateCommitment/1", commit1)
+
+	e3 := statecommit.EntryRecord{EntryID: "ent-3", TxID: "tx-2", AccountID: "acct-a", LedgerSeq: 2, Amount: -50, PostedAtMs: t0 + 1000}
+	e4 := statecommit.EntryRecord{EntryID: "ent-4", TxID: "tx-2", AccountID: "acct-b", LedgerSeq: 2, Amount: 50, PostedAtMs: t0 + 1000}
+	snap2 := statecommit.LedgerSnapshotInput{
+		Context:   snap1.Context,
+		LedgerSeq: 2,
+		Accounts: []statecommit.AccountState{
+			{AccountID: "acct-sys", IsSystem: true, Balance: 0},
+			{AccountID: "acct-a", Balance: -150},
+			{AccountID: "acct-b", Balance: 150},
+		},
+		Entries: append(slices.Clone(snap1.Entries), e3, e4),
+		Audit:   []statecommit.AuditAnchorPoint{{Seq: 1, Hash: au1.Hash}, {Seq: 2, Hash: au2.Hash}},
+	}
+	commit2, err := statecommit.BuildStateCommitment(snap2)
+	if err != nil {
+		t.Fatalf("BuildStateCommitment(2): %v", err)
+	}
+	assertJSONValidates(t, stateCommitSchema, "statecommit.StateCommitment/2", commit2)
+
+	entryLeaves := make([][32]byte, len(snap2.Entries))
+	for i, e := range snap2.Entries {
+		entryLeaves[i] = statecommit.HashEntryLeaf(e)
+	}
+	incProof, err := statecommit.ComputeInclusionProof(entryLeaves, 2)
+	if err != nil {
+		t.Fatalf("ComputeInclusionProof: %v", err)
+	}
+	assertJSONValidates(t, inclusionSchema, "statecommit.InclusionProof", incProof)
+
+	consProof, err := statecommit.ComputeConsistencyProof(entryLeaves, 2)
+	if err != nil {
+		t.Fatalf("ComputeConsistencyProof: %v", err)
+	}
+	assertJSONValidates(t, consistencySchema, "statecommit.ConsistencyProof", consProof)
+
+	entriesDigest1, err := statecommit.ComputeTransitionEntriesDigest(e1, e2)
+	if err != nil {
+		t.Fatalf("ComputeTransitionEntriesDigest(1): %v", err)
+	}
+	tr1 := statecommit.LedgerTransition{
+		Context:            snap0.Context,
+		PrevCommitmentHash: commit0.CommitmentHash,
+		NextCommitmentHash: commit1.CommitmentHash,
+		TxID:               "tx-1",
+		TxKind:             "trade",
+		LedgerSeq:          1,
+		PayerAccountID:     "acct-a",
+		PayeeAccountID:     "acct-b",
+		Amount:             100,
+		EntriesDigest:      entriesDigest1,
+		AuditSeq:           1,
+		AuditHash:          au1.Hash,
+	}
+	tr1.TransitionHash = statecommit.ComputeTransitionHash(tr1)
+
+	entriesDigest2, err := statecommit.ComputeTransitionEntriesDigest(e3, e4)
+	if err != nil {
+		t.Fatalf("ComputeTransitionEntriesDigest(2): %v", err)
+	}
+	tr2 := statecommit.LedgerTransition{
+		Context:            snap0.Context,
+		PrevCommitmentHash: commit1.CommitmentHash,
+		NextCommitmentHash: commit2.CommitmentHash,
+		TxID:               "tx-2",
+		TxKind:             "trade",
+		LedgerSeq:          2,
+		PayerAccountID:     "acct-a",
+		PayeeAccountID:     "acct-b",
+		Amount:             50,
+		EntriesDigest:      entriesDigest2,
+		AuditSeq:           2,
+		AuditHash:          au2.Hash,
+	}
+	tr2.TransitionHash = statecommit.ComputeTransitionHash(tr2)
+	if err := statecommit.VerifyTransitionChain(commit0.CommitmentHash, snap0.Context, []statecommit.LedgerTransition{tr1, tr2}); err != nil {
+		t.Fatalf("VerifyTransitionChain: %v", err)
+	}
+	assertJSONValidates(t, transitionSchema, "statecommit.LedgerTransition/1", tr1)
+	assertJSONValidates(t, transitionSchema, "statecommit.LedgerTransition/2", tr2)
+
+	// 2. statecommit: SignedCheckpointBundle & QuorumCheckpointBundle against checkpoint-bundle-v1.schema.json.
+	w1, _ := statecommit.NewEd25519CheckpointSignerFromSeedWithID(paritySeed(0x41), "witness-01")
+	defer w1.Close()
+	w2, _ := statecommit.NewEd25519CheckpointSignerFromSeedWithID(paritySeed(0x42), "witness-02")
+	defer w2.Close()
+
+	bundlePayload := statecommit.CheckpointBundlePayload{
+		ProtocolVersion: statecommit.ProtocolVersionV1,
+		DBID:            "0123456789abcdef",
+		CheckpointSeq:   1,
+		PrevBundleHash:  "",
+		BackupSeq:       1,
+		CreatedAtMs:     t0,
+		Scopes: []statecommit.BundleScopeCommitment{
+			{ScopeID: "", AuditSeq: 1, AuditHash: au1.Hash, LedgerSeq: 0, StateCommitmentHash: ""},
+			{ScopeID: netID, AuditSeq: 2, AuditHash: au2.Hash, LedgerSeq: 2, StateCommitmentHash: commit2.CommitmentHash},
+			{ScopeID: netID2, AuditSeq: 0, AuditHash: "", LedgerSeq: 0, StateCommitmentHash: ""},
+		},
+	}
+	sb1, err := w1.SignBundle(bundlePayload)
+	if err != nil {
+		t.Fatalf("SignBundle(1): %v", err)
+	}
+	sb2, err := w2.SignBundle(bundlePayload)
+	if err != nil {
+		t.Fatalf("SignBundle(2): %v", err)
+	}
+	qb := statecommit.NewQuorumCheckpointBundle(bundlePayload)
+	if err := qb.PushSigned(sb1); err != nil {
+		t.Fatal(err)
+	}
+	if err := qb.PushSigned(sb2); err != nil {
+		t.Fatal(err)
+	}
+	assertJSONValidates(t, signedBundleSchema, "statecommit.SignedCheckpointBundle", sb1)
+	assertJSONValidates(t, quorumBundleSchema, "statecommit.QuorumCheckpointBundle", qb)
+
+	// 3. disclosure: WitnessGossipObservation & EquivocationProof against witness-gossip-v1.schema.json.
+	gSeed1 := paritySeed(0x71)
+	gSeed2 := paritySeed(0x72)
+	gSeed3 := paritySeed(0x73)
+	gw1, err := disclosure.NewEd25519WitnessCosigner("witness-01", gSeed1[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer gw1.Close()
+	gw2, err := disclosure.NewEd25519WitnessCosigner("witness-02", gSeed2[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer gw2.Close()
+	gw3, err := disclosure.NewEd25519WitnessCosigner("witness-03", gSeed3[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer gw3.Close()
+
+	gCoord, err := disclosure.NewQuorumWitnessCoordinator(2, []disclosure.TrustedWitness{
+		{WitnessID: gw1.WitnessID(), PublicKey: gw1.PublicKey()},
+		{WitnessID: gw2.WitnessID(), PublicKey: gw2.PublicKey()},
+		{WitnessID: gw3.WitnessID(), PublicKey: gw3.PublicKey()},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	gKeys := make(map[string]statecommit.Ed25519PublicKey, 3)
+	for _, gw := range []*disclosure.Ed25519WitnessCosigner{gw1, gw2, gw3} {
+		rawPK := gw.PublicKey()
+		pk, err := statecommit.ParseEd25519PublicKey(rawPK[:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		gKeys[gw.WitnessID()] = pk
+	}
+
+	scopeSalt := paritySeed(0x74)
+	blindedScope, err := disclosure.BlindedScopeID(netID, scopeSalt[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	sumA := disclosure.WitnessCheckpointSummary{
+		SchemaVersion:  disclosure.WitnessAnchorSchemaV1,
+		BlindedScopeID: blindedScope,
+		AuditSeq:       2,
+		AuditHash:      au2.Hash,
+		LedgerSeq:      2,
+		BackupSeq:      1,
+		StateRoot:      commit2.CommitmentHash,
+		CreatedAtMs:    t0 + 1000,
+	}
+	sumB := sumA
+	sumB.AuditHash = strings.Repeat("e", 64)
+
+	recA, err := gCoord.Collect(sumA, []disclosure.WitnessCosigner{gw1, gw2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	recB, err := gCoord.Collect(sumB, []disclosure.WitnessCosigner{gw2, gw3})
+	if err != nil {
+		t.Fatal(err)
+	}
+	obsA, err := disclosure.SignGossipObservation(gw1, recA, t0+2000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	obsB, err := disclosure.SignGossipObservation(gw3, recB, t0+2500)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertJSONValidates(t, witnessGossipSchema, "disclosure.WitnessGossipObservation/A", obsA)
+	assertJSONValidates(t, witnessGossipSchema, "disclosure.WitnessGossipObservation/B", obsB)
+
+	gRec, err := disclosure.ReconcileWitnessGossip([]disclosure.WitnessGossipObservation{obsA, obsB}, gKeys, 2)
+	if err != nil {
+		t.Fatalf("ReconcileWitnessGossip: %v", err)
+	}
+	if gRec.Consistent || len(gRec.Equivocations) != 1 {
+		t.Fatalf("expected 1 gossip equivocation, got %+v", gRec)
+	}
+	assertJSONValidates(t, witnessGossipSchema, "disclosure.EquivocationProof", gRec.Equivocations[0])
+
+	// 4. verifyevidence: VerifyExportPackage, VerifySQLiteSnapshot, AnalyzeCheckpointForks, DetectChainFork.
+	env := tu.NewEnv(t)
+	founder := env.Person("founder-r2@example.org")
+	net, _ := env.Network(founder, "r2-export-net", func(p *domain.Policy) {
+		p.DefaultCreditLimit = 50000
+	})
+	alice, aliceM := env.Member(founder, net, "alice-r2@example.org")
+	bob, bobM := env.Member(founder, net, "bob-r2@example.org")
+	env.Trade(net.ID, alice, bob, aliceM, bobM, 1500)
+
+	zipPath := filepath.Join(t.TempDir(), "export-full.zip")
+	f, err := os.Create(zipPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	zs := service.NewZipSink(f)
+	if _, err := env.Svc.Export(env.Ctx, founder, net.ID, service.ExportFull, service.FormatJSON, zs); err != nil {
+		_ = zs.Close()
+		_ = f.Close()
+		t.Fatalf("service.Export: %v", err)
+	}
+	if err := zs.Close(); err != nil {
+		_ = f.Close()
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	expOK := verifyevidence.VerifyExportPackage(zipPath, verifyevidence.ExportVerifyOptions{})
+	if !expOK.OK {
+		t.Fatalf("VerifyExportPackage OK failed: %+v", expOK)
+	}
+	assertJSONValidates(t, resultSchema, "VerifyExportPackage/OK", expOK)
+
+	expBad := verifyevidence.VerifyExportPackage(filepath.Join(t.TempDir(), "missing.zip"), verifyevidence.ExportVerifyOptions{})
+	if expBad.OK {
+		t.Fatal("VerifyExportPackage on missing archive must fail")
+	}
+	assertJSONValidates(t, resultSchema, "VerifyExportPackage/Failed", expBad)
+
+	// Real SQLite DB verified strictly read-only via VerifySQLiteSnapshot.
+	dbPath := filepath.Join(t.TempDir(), "schema-check.db")
+	st, err := store.Open(context.Background(), dbPath)
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	clk := fixedTestClock{t: time.Date(2026, 4, 1, 12, 0, 0, 0, time.UTC)}
+	svc, err := service.New(st, service.Config{
+		Clock: clk,
+		IDs:   &tu.IDs{},
+		Argon: service.Argon2Params{MemoryKiB: 64, Time: 1, Threads: 1, KeyLen: 16, SaltLen: 8},
+	})
+	if err != nil {
+		_ = st.Close()
+		t.Fatalf("service.New: %v", err)
+	}
+	pAdmin, err := svc.RegisterPerson(context.Background(), service.RegisterInput{Login: "sq-admin@example.org", Password: "correct horse battery"})
+	if err != nil {
+		_ = st.Close()
+		t.Fatal(err)
+	}
+	adminActor := domain.Actor{PersonID: pAdmin.ID, Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}}
+	sqNet, _, err := svc.CreateNetwork(context.Background(), adminActor, service.CreateNetworkInput{
+		Name: "SQLite Net", Slug: "sqlite-net", CreatorDisplayName: "Admin",
+	})
+	if err != nil {
+		_ = st.Close()
+		t.Fatal(err)
+	}
+	sqNet, err = svc.ActivateNetwork(context.Background(), adminActor, sqNet.ID)
+	if err != nil {
+		_ = st.Close()
+		t.Fatal(err)
+	}
+	if err := st.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	sqOK := verifyevidence.VerifySQLiteSnapshot(dbPath, verifyevidence.SQLiteVerifyOptions{
+		NetworkID:      sqNet.ID,
+		InstanceID:     instID,
+		CheckAdmin:     true,
+		EmitCommitment: true,
+	})
+	if !sqOK.OK {
+		t.Fatalf("VerifySQLiteSnapshot OK failed: %+v", sqOK)
+	}
+	assertJSONValidates(t, resultSchema, "VerifySQLiteSnapshot/OK", sqOK)
+
+	sqBad := verifyevidence.VerifySQLiteSnapshot(dbPath, verifyevidence.SQLiteVerifyOptions{
+		NetworkID: "nonexistent-network-id",
+	})
+	if sqBad.OK {
+		t.Fatal("VerifySQLiteSnapshot for nonexistent network must fail")
+	}
+	assertJSONValidates(t, resultSchema, "VerifySQLiteSnapshot/Failed", sqBad)
+
+	// AnalyzeCheckpointForks (compatible + forked) and DetectChainFork (compatible + forked).
+	veQuorum, err := verifyevidence.NewQuorumCheckpointVerifier(2, map[string]string{
+		w1.SignerID(): w1.PublicKey().Hex(),
+		w2.SignerID(): w2.PublicKey().Hex(),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeObs := func(seq int64, hash string) verifyevidence.CheckpointObservation {
+		p := statecommit.CheckpointPayload{NetworkID: netID, AuditSeq: seq, AuditHash: hash, LedgerSeq: 1, BackupSeq: 1, CreatedAtMs: t0 + seq*1000}
+		s1, _ := w1.SignCheckpoint(p)
+		s2, _ := w2.SignCheckpoint(p)
+		return verifyevidence.CheckpointObservation{
+			Source: "witness-quorum",
+			Payload: verifyevidence.CheckpointPayload{
+				NetworkID: p.NetworkID, AuditSeq: p.AuditSeq, AuditHash: p.AuditHash,
+				LedgerSeq: p.LedgerSeq, BackupSeq: p.BackupSeq, CreatedAtMs: p.CreatedAtMs,
+			},
+			Attestations: []verifyevidence.CheckpointAttestation{
+				{SignerID: s1.SignerID, SignatureHex: s1.SignatureHex},
+				{SignerID: s2.SignerID, SignatureHex: s2.SignatureHex},
+			},
+		}
+	}
+	cpObs1 := makeObs(1, au1.Hash)
+	cpObs2 := makeObs(2, au2.Hash)
+	cpObs2Fork := makeObs(2, strings.Repeat("d", 64))
+
+	forkOK := verifyevidence.AnalyzeCheckpointForks([]verifyevidence.CheckpointObservation{cpObs2, cpObs1}, veQuorum)
+	if forkOK.ForkDetected || !forkOK.Result.OK {
+		t.Fatalf("AnalyzeCheckpointForks compatible failed: %+v", forkOK)
+	}
+	assertJSONValidates(t, resultSchema, "AnalyzeCheckpointForks/OK", forkOK.Result)
+
+	forkBad := verifyevidence.AnalyzeCheckpointForks([]verifyevidence.CheckpointObservation{cpObs1, cpObs2, cpObs2Fork}, veQuorum)
+	if !forkBad.ForkDetected || forkBad.Result.OK {
+		t.Fatalf("AnalyzeCheckpointForks fork expected failure, got %+v", forkBad)
+	}
+	assertJSONValidates(t, resultSchema, "AnalyzeCheckpointForks/Forked", forkBad.Result)
+
+	au2Fork := makeConformanceAuditEvent("au-r2-2-fork", netID, 2, au1.Hash, t0+1500)
+	chainOK := verifyevidence.DetectChainFork([]verifyevidence.AuditEventSnapshot{au1}, []verifyevidence.AuditEventSnapshot{au1, au2})
+	if chainOK.ForkDetected || !chainOK.Result.OK {
+		t.Fatalf("DetectChainFork compatible failed: %+v", chainOK)
+	}
+	assertJSONValidates(t, resultSchema, "DetectChainFork/OK", chainOK.Result)
+
+	chainFork := verifyevidence.DetectChainFork([]verifyevidence.AuditEventSnapshot{au1, au2}, []verifyevidence.AuditEventSnapshot{au1, au2Fork})
+	if !chainFork.ForkDetected || chainFork.Result.OK {
+		t.Fatalf("DetectChainFork fork expected failure, got %+v", chainFork)
+	}
+	assertJSONValidates(t, resultSchema, "DetectChainFork/Forked", chainFork.Result)
+}
+
+type fixedTestClock struct{ t time.Time }
+
+func (c fixedTestClock) Now() time.Time { return c.t }
+
+// TestRound2EndToEndMultiTenantTrustMinimizationWorkflow executes the full
+// Round 2 cross-swarm workflow:
+//  1. Create a real Circula SQLite DB with 2 active networks and settled trades.
+//  2. Extract both networks strictly read-only via verifyevidence.LoadSQLiteSnapshot.
+//  3. Build statecommit.StateCommitment for both networks and sign a multi-scope
+//     QuorumCheckpointBundle (circula.checkpoint.bundle.v1).
+//  4. Verify VerifyBundleProgression & VerifyQuorumBundleProgression catch tenant deletion.
+//  5. Build & verify disclosure.BuildSelectiveBalanceDisclosure and BuildPublicConservationBundle.
+//  6. Verify disclosure.ValidateBoundaryCrossing and disclosure.AnalyzeCorrelationRisk.
+//  7. Simulate witness gossip split-view, generate & verify portable EquivocationProof.
+func TestRound2EndToEndMultiTenantTrustMinimizationWorkflow(t *testing.T) {
+	resultSchema := compileProtocolSchema(t, "verification-result.schema.json", "")
+	quorumBundleSchema := compileProtocolSchema(t, "checkpoint-bundle-v1.schema.json", "/$defs/QuorumCheckpointBundle")
+	stateCommitSchema := compileProtocolSchema(t, "state-commitment-v1.schema.json", "/$defs/StateCommitment")
+	disclosureSchema := compileProtocolSchema(t, "disclosure-bundle.schema.json", "")
+	witnessGossipSchema := compileProtocolSchema(t, "witness-gossip-v1.schema.json", "")
+
+	// 1. Build a real 2-network Circula SQLite DB via internal/store + internal/service.
+	ctx := context.Background()
+	dbPath := filepath.Join(t.TempDir(), "multi-tenant-r2.db")
+	st, err := store.Open(ctx, dbPath)
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	clk := fixedTestClock{t: time.Date(2026, 5, 1, 10, 0, 0, 0, time.UTC)}
+	svc, err := service.New(st, service.Config{
+		Clock: clk,
+		IDs:   &tu.IDs{},
+		Argon: service.Argon2Params{MemoryKiB: 64, Time: 1, Threads: 1, KeyLen: 16, SaltLen: 8},
+	})
+	if err != nil {
+		_ = st.Close()
+		t.Fatalf("service.New: %v", err)
+	}
+
+	var keyCounter int
+	nextKey := func() string {
+		keyCounter++
+		return "r2-e2e-key-" + string(rune('a'+keyCounter/26)) + string(rune('a'+keyCounter%26))
+	}
+	regPerson := func(login string) domain.Actor {
+		p, err := svc.RegisterPerson(ctx, service.RegisterInput{Login: login, Password: "correct horse battery"})
+		if err != nil {
+			t.Fatalf("RegisterPerson(%s): %v", login, err)
+		}
+		return domain.Actor{PersonID: p.ID, Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}}
+	}
+	invite := func(adm domain.Actor, netID, login string) (domain.Actor, *domain.Member) {
+		a := regPerson(login)
+		tok, _, err := svc.CreateInvitation(ctx, adm, netID, service.InviteInput{})
+		if err != nil {
+			t.Fatalf("CreateInvitation: %v", err)
+		}
+		m, err := svc.RedeemInvitation(ctx, a, tok, login)
+		if err != nil {
+			t.Fatalf("RedeemInvitation: %v", err)
+		}
+		return a, m
+	}
+	doTrade := func(netID string, payer, payee domain.Actor, payeeM *domain.Member, amt int64) {
+		prop, err := svc.ProposeTransaction(ctx, payer, netID, service.ProposeInput{
+			CounterpartyID: payeeM.ID, Direction: service.ProposerPays, Amount: amt, IdempotencyKey: nextKey(),
+		})
+		if err != nil {
+			t.Fatalf("ProposeTransaction: %v", err)
+		}
+		if _, err := svc.AcceptTransaction(ctx, payee, netID, service.TxRef{TxID: prop.ID, IdempotencyKey: nextKey()}); err != nil {
+			t.Fatalf("AcceptTransaction: %v", err)
+		}
+	}
+
+	pol := domain.DefaultPolicy()
+	pol.DefaultCreditLimit = 50000
+	pol.ResponsePeriodDays = 0
+
+	adm1 := regPerson("adm1@coop.test")
+	net1, _, err := svc.CreateNetwork(ctx, adm1, service.CreateNetworkInput{
+		Name: "Coop Alpha", Slug: "coop-alpha", Policy: &pol, CreatorDisplayName: "Admin1",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	net1, err = svc.ActivateNetwork(ctx, adm1, net1.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	alice, aliceM := invite(adm1, net1.ID, "alice@coop.test")
+	bob, bobM := invite(adm1, net1.ID, "bob@coop.test")
+	doTrade(net1.ID, alice, bob, bobM, 1250)
+
+	adm2 := regPerson("adm2@coop.test")
+	net2, _, err := svc.CreateNetwork(ctx, adm2, service.CreateNetworkInput{
+		Name: "Coop Beta", Slug: "coop-beta", Policy: &pol, CreatorDisplayName: "Admin2",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	net2, err = svc.ActivateNetwork(ctx, adm2, net2.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	carol, _ := invite(adm2, net2.ID, "carol@coop.test")
+	dave, daveM := invite(adm2, net2.ID, "dave@coop.test")
+	doTrade(net2.ID, carol, dave, daveM, 800)
+
+	if err := st.Close(); err != nil {
+		t.Fatalf("store.Close: %v", err)
+	}
+
+	// 2. Strictly read-only extraction via verifyevidence.LoadSQLiteSnapshot for BOTH networks.
+	const instID = "inst-r2-e2e"
+	snapData1, err := verifyevidence.LoadSQLiteSnapshot(dbPath, net1.ID)
+	if err != nil {
+		t.Fatalf("LoadSQLiteSnapshot(net1): %v", err)
+	}
+	snapData2, err := verifyevidence.LoadSQLiteSnapshot(dbPath, net2.ID)
+	if err != nil {
+		t.Fatalf("LoadSQLiteSnapshot(net2): %v", err)
+	}
+	if snapData1.DBID == "" || snapData1.DBID != snapData2.DBID {
+		t.Fatalf("expected matching non-empty DBID across tenants, got %q vs %q", snapData1.DBID, snapData2.DBID)
+	}
+
+	for label, nid := range map[string]string{"net1": net1.ID, "net2": net2.ID} {
+		vRes := verifyevidence.VerifySQLiteSnapshot(dbPath, verifyevidence.SQLiteVerifyOptions{
+			NetworkID: nid, InstanceID: instID, CheckAdmin: true, EmitCommitment: true,
+		})
+		if !vRes.OK {
+			t.Fatalf("VerifySQLiteSnapshot(%s) failed: %+v", label, vRes)
+		}
+		assertJSONValidates(t, resultSchema, "R2E2E/SQLite/"+label, vRes)
+	}
+
+	// 3. Build statecommit.StateCommitment for both networks + multi-scope QuorumCheckpointBundle.
+	in1 := snapData1.StateInput
+	in1.Context.InstanceID = instID
+	commit1, err := statecommit.BuildStateCommitment(in1)
+	if err != nil {
+		t.Fatalf("BuildStateCommitment(net1): %v", err)
+	}
+	assertJSONValidates(t, stateCommitSchema, "R2E2E/StateCommitment/net1", commit1)
+
+	in2 := snapData2.StateInput
+	in2.Context.InstanceID = instID
+	commit2, err := statecommit.BuildStateCommitment(in2)
+	if err != nil {
+		t.Fatalf("BuildStateCommitment(net2): %v", err)
+	}
+	assertJSONValidates(t, stateCommitSchema, "R2E2E/StateCommitment/net2", commit2)
+
+	// Extract platform audit head (if any) from AllAuditEvents.
+	var platSeq int64
+	var platHash string
+	for _, ev := range snapData1.AllAuditEvents {
+		if ev.NetworkID == "" && ev.Seq > platSeq {
+			platSeq = ev.Seq
+			platHash = ev.Hash
+		}
+	}
+
+	scopes1 := []statecommit.BundleScopeCommitment{
+		{ScopeID: "", AuditSeq: platSeq, AuditHash: platHash, LedgerSeq: 0, StateCommitmentHash: ""},
+		{ScopeID: net1.ID, AuditSeq: commit1.AuditSeq, AuditHash: commit1.AuditHash, LedgerSeq: commit1.LedgerSeq, StateCommitmentHash: commit1.CommitmentHash},
+		{ScopeID: net2.ID, AuditSeq: commit2.AuditSeq, AuditHash: commit2.AuditHash, LedgerSeq: commit2.LedgerSeq, StateCommitmentHash: commit2.CommitmentHash},
+	}
+	slices.SortFunc(scopes1, func(a, b statecommit.BundleScopeCommitment) int {
+		return strings.Compare(a.ScopeID, b.ScopeID)
+	})
+
+	nowMs := clk.Now().UnixMilli()
+	bundle1Payload := statecommit.CheckpointBundlePayload{
+		ProtocolVersion: statecommit.ProtocolVersionV1,
+		DBID:            snapData1.DBID,
+		CheckpointSeq:   1,
+		PrevBundleHash:  "",
+		BackupSeq:       1,
+		CreatedAtMs:     nowMs,
+		Scopes:          scopes1,
+	}
+
+	bw1, _ := statecommit.NewEd25519CheckpointSignerFromSeedWithID(paritySeed(0x81), "witness-01")
+	defer bw1.Close()
+	bw2, _ := statecommit.NewEd25519CheckpointSignerFromSeedWithID(paritySeed(0x82), "witness-02")
+	defer bw2.Close()
+	bw3, _ := statecommit.NewEd25519CheckpointSignerFromSeedWithID(paritySeed(0x83), "witness-03")
+	defer bw3.Close()
+
+	quorumVerifier, err := statecommit.NewEd25519QuorumVerifier([]statecommit.QuorumSigner{
+		{SignerID: bw1.SignerID(), PublicKey: bw1.PublicKey()},
+		{SignerID: bw2.SignerID(), PublicKey: bw2.PublicKey()},
+		{SignerID: bw3.SignerID(), PublicKey: bw3.PublicKey()},
+	}, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	singleVerifier := statecommit.NewMultiKeyCheckpointVerifier()
+	_ = singleVerifier.TryInsert(bw1.SignerID(), bw1.PublicKey())
+	_ = singleVerifier.TryInsert(bw2.SignerID(), bw2.PublicKey())
+
+	signQuorumBundle := func(p statecommit.CheckpointBundlePayload) (*statecommit.SignedCheckpointBundle, *statecommit.QuorumCheckpointBundle) {
+		s1, err := bw1.SignBundle(p)
+		if err != nil {
+			t.Fatalf("bw1.SignBundle: %v", err)
+		}
+		s2, err := bw2.SignBundle(p)
+		if err != nil {
+			t.Fatalf("bw2.SignBundle: %v", err)
+		}
+		qb := statecommit.NewQuorumCheckpointBundle(p)
+		_ = qb.PushSigned(s1)
+		_ = qb.PushSigned(s2)
+		return s1, &qb
+	}
+
+	sb1, qb1 := signQuorumBundle(bundle1Payload)
+	assertJSONValidates(t, quorumBundleSchema, "R2E2E/QuorumCheckpointBundle/1", qb1)
+	if _, err := quorumVerifier.VerifyQuorumBundle(qb1); err != nil {
+		t.Fatalf("VerifyQuorumBundle(1): %v", err)
+	}
+
+	// 4. Verify VerifyBundleProgression & VerifyQuorumBundleProgression catch tenant deletion!
+	droppedPayload := bundle1Payload
+	droppedPayload.CheckpointSeq = 2
+	droppedPayload.PrevBundleHash = statecommit.ComputeBundleHash(bundle1Payload)
+	droppedPayload.BackupSeq = 2
+	droppedPayload.CreatedAtMs = nowMs + 5000
+	droppedPayload.Scopes = make([]statecommit.BundleScopeCommitment, 0, len(scopes1)-1)
+	for _, sc := range scopes1 {
+		if sc.ScopeID != net2.ID {
+			droppedPayload.Scopes = append(droppedPayload.Scopes, sc)
+		}
+	}
+	sbDrop, qbDrop := signQuorumBundle(droppedPayload)
+	if err := statecommit.VerifyBundleProgression(sb1, sbDrop, singleVerifier); !errors.Is(err, statecommit.ErrBundleScopeDeleted) {
+		t.Fatalf("VerifyBundleProgression tenant deletion err = %v, want ErrBundleScopeDeleted", err)
+	}
+	if err := statecommit.VerifyQuorumBundleProgression(qb1, qbDrop, quorumVerifier); !errors.Is(err, statecommit.ErrBundleScopeDeleted) {
+		t.Fatalf("VerifyQuorumBundleProgression tenant deletion err = %v, want ErrBundleScopeDeleted", err)
+	}
+
+	// 5. Build & verify disclosure.BuildSelectiveBalanceDisclosure & BuildPublicConservationBundle.
+	scp1, err := statecommit.NewStateCheckpointPayload(commit1, 1, nowMs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s1CP, _ := bw1.SignStateCheckpoint(scp1)
+	s2CP, _ := bw2.SignStateCheckpoint(scp1)
+	qcp1 := statecommit.NewQuorumStateCheckpoint(scp1)
+	_ = qcp1.PushSigned(s1CP)
+	_ = qcp1.PushSigned(s2CP)
+
+	issuerSeed := paritySeed(0x84)
+	issuer, err := disclosure.NewBundleSigner("issuer-r2-e2e", issuerSeed[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer issuer.Close()
+
+	pseudoMaterial := paritySeed(0x85)
+	net1ScopeSalt := paritySeed(0x86)
+	net1CommitID, err := disclosure.BlindedScopeID(net1.ID, net1ScopeSalt[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Locate Alice's account in snapData1.Snapshot.Accounts.
+	var aliceAcctID string
+	for _, acct := range snapData1.Snapshot.Accounts {
+		if acct.MemberID == aliceM.ID {
+			aliceAcctID = acct.ID
+			break
+		}
+	}
+	if aliceAcctID == "" {
+		t.Fatal("failed to find Alice's account in extracted SQLite snapshot")
+	}
+	effLimit := int64(50000)
+
+	balProofA, err := disclosure.BuildSelectiveBalanceDisclosure(disclosure.SelectiveBalanceRequest{
+		Snapshot:               in1,
+		AccountID:              aliceAcctID,
+		EffectiveLimit:         &effLimit,
+		AsOfMs:                 nowMs,
+		QuorumCheckpoint:       &qcp1,
+		Signer:                 issuer,
+		Audience:               "auditor-a.coop.test",
+		PseudonymScopeMaterial: pseudoMaterial[:],
+		NetworkScopeSalt:       net1ScopeSalt[:],
+		DiscloseFields:         []string{"pseudonym", "balance", "effective_limit", "ledger_seq"},
+		Authz: disclosure.DisclosureAuthzRequest{
+			Purpose:         disclosure.PurposeBalanceAttestation,
+			NetworkID:       net1.ID,
+			Audience:        "auditor-a.coop.test",
+			IssuedAtMs:      nowMs,
+			ExpiresAtMs:     nowMs + 3600000,
+			NowMs:           nowMs + 1000,
+			Nonce:           "r2-e2e-bal-nonce-0001",
+			RequestedFields: []string{"pseudonym", "balance", "effective_limit", "ledger_seq"},
+			Authenticated:   true,
+			ActorRole:       disclosure.RoleMember,
+			ActorStatus:     disclosure.StatusActive,
+			ActorMemberID:   aliceM.ID,
+			ActorNetworkID:  net1.ID,
+			SubjectMemberID: aliceM.ID,
+			SubjectConsent:  true,
+		},
+	})
+	if err != nil {
+		t.Fatalf("BuildSelectiveBalanceDisclosure(A): %v", err)
+	}
+	assertJSONValidates(t, disclosureSchema, "R2E2E/SelectiveBalanceDisclosure", &balProofA.Bundle)
+
+	if err := disclosure.VerifySelectiveBalanceDisclosure(balProofA, disclosure.VerifySelectiveProofOptions{
+		BundleOpts: disclosure.VerifyBundleOptions{
+			ExpectedAudience:            "auditor-a.coop.test",
+			ExpectedNetworkCommitmentID: net1CommitID,
+			ExpectedIssuerID:            "issuer-r2-e2e",
+			NowMs:                       nowMs + 2000,
+			PublicKey:                   issuer.PublicKey(),
+		},
+		QuorumVerifier:        quorumVerifier,
+		ExpectedDomainContext: &in1.Context,
+	}); err != nil {
+		t.Fatalf("VerifySelectiveBalanceDisclosure: %v", err)
+	}
+
+	consBundle, err := disclosure.BuildPublicConservationBundle(in1, qcp1, net1ScopeSalt[:])
+	if err != nil {
+		t.Fatalf("BuildPublicConservationBundle: %v", err)
+	}
+	if _, err := disclosure.VerifyPublicConservationBundle(consBundle, quorumVerifier, &in1.Context); err != nil {
+		t.Fatalf("VerifyPublicConservationBundle: %v", err)
+	}
+
+	// 6. Verify ValidateBoundaryCrossing & AnalyzeCorrelationRisk.
+	cleanWitnessPayload := map[string]any{
+		"schema_version":   disclosure.WitnessAnchorSchemaV1,
+		"blinded_scope_id": net1CommitID,
+		"audit_seq":        commit1.AuditSeq,
+		"audit_hash":       commit1.AuditHash,
+		"ledger_seq":       commit1.LedgerSeq,
+		"backup_seq":       int64(1),
+		"state_root":       commit1.CommitmentHash,
+		"created_at_ms":    nowMs,
+	}
+	if res := disclosure.ValidateBoundaryCrossing(disclosure.TB2ToTB7BlindedWitness, cleanWitnessPayload); !res.Allowed {
+		t.Fatalf("clean blinded witness payload rejected at TB2ToTB7BlindedWitness: %+v", res)
+	}
+	leakyWitnessPayload := map[string]any{
+		"schema_version":   disclosure.WitnessAnchorSchemaV1,
+		"blinded_scope_id": net1CommitID,
+		"network_id":       net1.ID, // forbidden raw network UUIDv7 at blinded witness boundary!
+		"email":            "alice@coop.test",
+	}
+	if res := disclosure.ValidateBoundaryCrossing(disclosure.TB2ToTB7BlindedWitness, leakyWitnessPayload); res.Allowed || len(res.Violations) < 2 {
+		t.Fatalf("expected >= 2 boundary violations for leaky witness payload, got %+v", res)
+	}
+
+	// Build a second clean balance disclosure to a distinct audience with distinct issued_at_ms and fresh salts/nonce.
+	balProofB, err := disclosure.BuildSelectiveBalanceDisclosure(disclosure.SelectiveBalanceRequest{
+		Snapshot:               in1,
+		AccountID:              aliceAcctID,
+		EffectiveLimit:         &effLimit,
+		AsOfMs:                 nowMs + 5000,
+		QuorumCheckpoint:       &qcp1,
+		Signer:                 issuer,
+		Audience:               "auditor-b.coop.test",
+		PseudonymScopeMaterial: pseudoMaterial[:],
+		NetworkScopeSalt:       net1ScopeSalt[:],
+		DiscloseFields:         []string{"pseudonym", "balance", "ledger_seq"},
+		Authz: disclosure.DisclosureAuthzRequest{
+			Purpose:         disclosure.PurposeBalanceAttestation,
+			NetworkID:       net1.ID,
+			Audience:        "auditor-b.coop.test",
+			IssuedAtMs:      nowMs + 5000,
+			ExpiresAtMs:     nowMs + 3605000,
+			NowMs:           nowMs + 6000,
+			Nonce:           "r2-e2e-bal-nonce-0002",
+			RequestedFields: []string{"pseudonym", "balance", "ledger_seq"},
+			Authenticated:   true,
+			ActorRole:       disclosure.RoleMember,
+			ActorStatus:     disclosure.StatusActive,
+			ActorMemberID:   aliceM.ID,
+			ActorNetworkID:  net1.ID,
+			SubjectMemberID: aliceM.ID,
+			SubjectConsent:  true,
+		},
+	})
+	if err != nil {
+		t.Fatalf("BuildSelectiveBalanceDisclosure(B): %v", err)
+	}
+	cleanCorr := disclosure.AnalyzeCorrelationRisk([]disclosure.DisclosureBundle{balProofA.Bundle, balProofB.Bundle})
+	if !cleanCorr.Pass || cleanCorr.HasCritical || cleanCorr.HasHigh {
+		t.Fatalf("expected clean correlation report for distinct audiences & fresh nonces, got %+v", cleanCorr)
+	}
+	// Replaying the same bundle (reused nonce + reused salts) MUST fail AnalyzeCorrelationRisk!
+	replayedCorr := disclosure.AnalyzeCorrelationRisk([]disclosure.DisclosureBundle{balProofA.Bundle, balProofA.Bundle})
+	if replayedCorr.Pass || !replayedCorr.HasCritical || !replayedCorr.HasHigh {
+		t.Fatalf("expected critical+high correlation findings on replayed bundle, got %+v", replayedCorr)
+	}
+
+	// 7. Simulate witness gossip split-view -> generate & verify portable EquivocationProof!
+	gs1, gs2, gs3 := paritySeed(0x91), paritySeed(0x92), paritySeed(0x93)
+	gw1, _ := disclosure.NewEd25519WitnessCosigner("witness-01", gs1[:])
+	defer gw1.Close()
+	gw2, _ := disclosure.NewEd25519WitnessCosigner("witness-02", gs2[:])
+	defer gw2.Close()
+	gw3, _ := disclosure.NewEd25519WitnessCosigner("witness-03", gs3[:])
+	defer gw3.Close()
+
+	gCoord, err := disclosure.NewQuorumWitnessCoordinator(2, []disclosure.TrustedWitness{
+		{WitnessID: gw1.WitnessID(), PublicKey: gw1.PublicKey()},
+		{WitnessID: gw2.WitnessID(), PublicKey: gw2.PublicKey()},
+		{WitnessID: gw3.WitnessID(), PublicKey: gw3.PublicKey()},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	gKeys := make(map[string]statecommit.Ed25519PublicKey, 3)
+	for _, gw := range []*disclosure.Ed25519WitnessCosigner{gw1, gw2, gw3} {
+		rawPK := gw.PublicKey()
+		pk, err := statecommit.ParseEd25519PublicKey(rawPK[:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		gKeys[gw.WitnessID()] = pk
+	}
+
+	honestSummary := disclosure.WitnessCheckpointSummary{
+		SchemaVersion:  disclosure.WitnessAnchorSchemaV1,
+		BlindedScopeID: net1CommitID,
+		AuditSeq:       commit1.AuditSeq,
+		AuditHash:      commit1.AuditHash,
+		LedgerSeq:      commit1.LedgerSeq,
+		BackupSeq:      1,
+		StateRoot:      commit1.CommitmentHash,
+		CreatedAtMs:    nowMs,
+	}
+	forkedSummary := honestSummary
+	forkedSummary.StateRoot = strings.Repeat("a", 64)
+
+	recHonest, err := gCoord.Collect(honestSummary, []disclosure.WitnessCosigner{gw1, gw2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	recForked, err := gCoord.Collect(forkedSummary, []disclosure.WitnessCosigner{gw2, gw3})
+	if err != nil {
+		t.Fatal(err)
+	}
+	obsHonest, err := disclosure.SignGossipObservation(gw1, recHonest, nowMs+1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	obsForked, err := disclosure.SignGossipObservation(gw3, recForked, nowMs+2000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertJSONValidates(t, witnessGossipSchema, "R2E2E/GossipObs/Honest", obsHonest)
+	assertJSONValidates(t, witnessGossipSchema, "R2E2E/GossipObs/Forked", obsForked)
+
+	gossipRes, err := disclosure.ReconcileWitnessGossip([]disclosure.WitnessGossipObservation{obsHonest, obsForked}, gKeys, 2)
+	if err != nil {
+		t.Fatalf("ReconcileWitnessGossip: %v", err)
+	}
+	if gossipRes.Consistent || len(gossipRes.Equivocations) != 1 || gossipRes.Equivocations[0].Kind != disclosure.EquivocationKindStateRoot {
+		t.Fatalf("expected 1 state_root_equivocation proof, got %+v", gossipRes)
+	}
+	eqProof := gossipRes.Equivocations[0]
+	assertJSONValidates(t, witnessGossipSchema, "R2E2E/EquivocationProof", eqProof)
+
+	if err := disclosure.VerifyEquivocationProof(eqProof, gKeys, 2); err != nil {
+		t.Fatalf("VerifyEquivocationProof failed on valid split-view proof: %v", err)
+	}
+	// Negative control: identical honest records must be rejected as false accusation.
+	falseAccusation := eqProof
+	falseAccusation.RecordB = eqProof.RecordA
+	if err := disclosure.VerifyEquivocationProof(falseAccusation, gKeys, 2); !errors.Is(err, disclosure.ErrNoEquivocationContradiction) {
+		t.Fatalf("false accusation err = %v, want ErrNoEquivocationContradiction", err)
+	}
 }

@@ -28,7 +28,7 @@ func baseBundlePayload() CheckpointBundlePayload {
 	return CheckpointBundlePayload{
 		ProtocolVersion: ProtocolVersionV1,
 		DBID:            testDBID(),
-		CheckpointSeq:   1,
+		CheckpointSeq:   2,
 		PrevBundleHash:  strings.Repeat("1", 64),
 		BackupSeq:       5,
 		CreatedAtMs:     1700000001000,
@@ -91,7 +91,7 @@ func TestValidateBundlePayloadInvariants(t *testing.T) {
 	genEmpty := CheckpointBundlePayload{
 		ProtocolVersion: ProtocolVersionV1,
 		DBID:            "",
-		CheckpointSeq:   0,
+		CheckpointSeq:   1,
 		PrevBundleHash:  "",
 		BackupSeq:       0,
 		CreatedAtMs:     1700000000000,
@@ -124,6 +124,11 @@ func TestValidateBundlePayloadInvariants(t *testing.T) {
 			wantErr: ErrInvalidBundlePayload,
 		},
 		{
+			name:    "zero_checkpoint_seq",
+			mutate:  func(p *CheckpointBundlePayload) { p.CheckpointSeq = 0; p.PrevBundleHash = "" },
+			wantErr: ErrNegativeSequence,
+		},
+		{
 			name:    "negative_checkpoint_seq",
 			mutate:  func(p *CheckpointBundlePayload) { p.CheckpointSeq = -1 },
 			wantErr: ErrNegativeSequence,
@@ -134,15 +139,15 @@ func TestValidateBundlePayloadInvariants(t *testing.T) {
 			wantErr: ErrNegativeSequence,
 		},
 		{
-			name: "seq_zero_with_prev_hash",
+			name: "seq_one_with_prev_hash",
 			mutate: func(p *CheckpointBundlePayload) {
-				p.CheckpointSeq = 0
+				p.CheckpointSeq = 1
 				p.PrevBundleHash = strings.Repeat("a", 64)
 			},
 			wantErr: ErrInvalidPrevBundleHash,
 		},
 		{
-			name: "seq_pos_with_empty_prev_hash",
+			name: "seq_gt_one_with_empty_prev_hash",
 			mutate: func(p *CheckpointBundlePayload) {
 				p.CheckpointSeq = 2
 				p.PrevBundleHash = ""
@@ -164,24 +169,24 @@ func TestValidateBundlePayloadInvariants(t *testing.T) {
 			wantErr: ErrInvalidPrevBundleHash,
 		},
 		{
-			name:    "empty_dbid_with_nonzero_checkpoint_seq",
+			name:    "empty_dbid_with_non_genesis_checkpoint_seq",
 			mutate:  func(p *CheckpointBundlePayload) { p.DBID = "" },
 			wantErr: ErrInvalidBundleDBID,
 		},
 		{
-			name: "empty_dbid_at_seq_zero_with_nonempty_audit",
+			name: "empty_dbid_at_genesis_with_nonempty_audit",
 			mutate: func(p *CheckpointBundlePayload) {
 				p.DBID = ""
-				p.CheckpointSeq = 0
+				p.CheckpointSeq = 1
 				p.PrevBundleHash = ""
 			},
 			wantErr: ErrInvalidBundleDBID,
 		},
 		{
-			name: "empty_dbid_at_seq_zero_with_nonempty_ledger",
+			name: "empty_dbid_at_genesis_with_nonempty_ledger",
 			mutate: func(p *CheckpointBundlePayload) {
 				p.DBID = ""
-				p.CheckpointSeq = 0
+				p.CheckpointSeq = 1
 				p.PrevBundleHash = ""
 				p.Scopes = []BundleScopeCommitment{
 					{ScopeID: "net-1", AuditSeq: 0, AuditHash: "", LedgerSeq: 1},
@@ -603,11 +608,11 @@ func TestBundleProgressionTenantDeletionEquivocationAndChainContinuity(t *testin
 		return &qb
 	}
 
-	// Step 0: Genesis empty DB (DBID == "", CheckpointSeq == 0).
+	// Step 1 (Genesis): empty DB (DBID == "", CheckpointSeq == 1, PrevBundleHash == "").
 	p0 := CheckpointBundlePayload{
 		ProtocolVersion: ProtocolVersionV1,
 		DBID:            "",
-		CheckpointSeq:   0,
+		CheckpointSeq:   1,
 		PrevBundleHash:  "",
 		BackupSeq:       0,
 		CreatedAtMs:     1700000000000,
@@ -621,7 +626,7 @@ func TestBundleProgressionTenantDeletionEquivocationAndChainContinuity(t *testin
 	}
 	q0 := signQ(p0)
 
-	// Idempotent check at checkpoint_seq == 0 succeeds.
+	// Idempotent check at genesis checkpoint_seq == 1 succeeds.
 	if err := VerifyBundleProgression(b0, b0, mk); err != nil {
 		t.Fatalf("idempotent genesis progression failed: %v", err)
 	}
@@ -629,11 +634,11 @@ func TestBundleProgressionTenantDeletionEquivocationAndChainContinuity(t *testin
 		t.Fatalf("idempotent quorum genesis progression failed: %v", err)
 	}
 
-	// Step 1: Transition genesis empty DBID -> bound DBID, CheckpointSeq 0 -> 1, add network scope.
+	// Step 2: Transition genesis empty DBID -> bound DBID, CheckpointSeq 1 -> 2, add network scope.
 	p1 := CheckpointBundlePayload{
 		ProtocolVersion: ProtocolVersionV1,
 		DBID:            testDBID(),
-		CheckpointSeq:   1,
+		CheckpointSeq:   2,
 		PrevBundleHash:  ComputeBundleHash(p0),
 		BackupSeq:       1,
 		CreatedAtMs:     1700000010000,
@@ -656,10 +661,10 @@ func TestBundleProgressionTenantDeletionEquivocationAndChainContinuity(t *testin
 	q1 := signQ(p1)
 
 	if err := VerifyBundleProgression(b0, b1, mk); err != nil {
-		t.Fatalf("genesis->step1 progression failed: %v", err)
+		t.Fatalf("genesis->step2 progression failed: %v", err)
 	}
 	if err := VerifyQuorumBundleProgression(q0, q1, quorum); err != nil {
-		t.Fatalf("quorum genesis->step1 failed: %v", err)
+		t.Fatalf("quorum genesis->step2 failed: %v", err)
 	}
 
 	// Custom external CheckpointBundleVerifier fallback path works too.
@@ -669,11 +674,11 @@ func TestBundleProgressionTenantDeletionEquivocationAndChainContinuity(t *testin
 		t.Fatalf("custom verifier progression failed: %v", err)
 	}
 
-	// Step 2: Add second tenant, advance net-10, tolerate minor backward CreatedAtMs skew.
+	// Step 3: Add second tenant, advance net-10, tolerate minor backward CreatedAtMs skew.
 	p2 := CheckpointBundlePayload{
 		ProtocolVersion: ProtocolVersionV1,
 		DBID:            testDBID(),
-		CheckpointSeq:   2,
+		CheckpointSeq:   3,
 		PrevBundleHash:  ComputeBundleHash(p1),
 		BackupSeq:       2,
 		CreatedAtMs:     1700000009500, // slight wall-clock skew backward allowed
@@ -699,12 +704,12 @@ func TestBundleProgressionTenantDeletionEquivocationAndChainContinuity(t *testin
 		t.Fatal(err)
 	}
 	if err := VerifyBundleProgression(b1, b2, mk); err != nil {
-		t.Fatalf("step1->step2 progression failed: %v", err)
+		t.Fatalf("step2->step3 progression failed: %v", err)
 	}
 
-	// Skip-step progression (0 -> 2): PrevBundleHash is hash(p1), not hash(p0), still valid since seq 2 != 0+1.
+	// Skip-step progression (1 -> 3): PrevBundleHash is hash(p1), not hash(p0), still valid since seq 3 != 1+1.
 	if err := VerifyBundleProgression(b0, b2, mk); err != nil {
-		t.Fatalf("skip-step 0->2 progression failed: %v", err)
+		t.Fatalf("skip-step 1->3 progression failed: %v", err)
 	}
 
 	// --- Negative & Adversarial Cases ---
@@ -784,7 +789,7 @@ func TestBundleProgressionTenantDeletionEquivocationAndChainContinuity(t *testin
 		t.Fatalf("dbid mismatch err = %v, want ErrBundleDBIDMismatch", err)
 	}
 
-	// 4. CheckpointSeq rollback (2 -> 1).
+	// 4. CheckpointSeq rollback (3 -> 2).
 	if err := VerifyBundleProgression(b2, b1, mk); !errors.Is(err, ErrCheckpointSeqRollback) {
 		t.Fatalf("checkpoint_seq rollback err = %v, want ErrCheckpointSeqRollback", err)
 	}
@@ -852,7 +857,7 @@ func TestBundleProgressionTenantDeletionEquivocationAndChainContinuity(t *testin
 		t.Fatalf("scope audit_hash equivocation err = %v, want ErrAuditHashEquivocation+ErrBundleEquivocation", err)
 	}
 
-	// 11. Per-scope StateCommitmentHash equivocation at equal (AuditSeq, LedgerSeq).
+	// 11. Per-scope StateCommitmentHash equivocation (both diverging AND stripping to "") at equal (AuditSeq, LedgerSeq).
 	pScopeCommitEquiv := cloneBundlePayload(p2)
 	pScopeCommitEquiv.Scopes[1] = BundleScopeCommitment{
 		ScopeID:             "01950000-0000-7000-8000-000000000010",
@@ -865,6 +870,14 @@ func TestBundleProgressionTenantDeletionEquivocationAndChainContinuity(t *testin
 	err = VerifyBundleProgression(b1, bScopeCommitEquiv, mk)
 	if !errors.Is(err, ErrBundleEquivocation) || !errors.Is(err, ErrCommitmentEquivocation) {
 		t.Fatalf("scope state_commitment_hash equivocation err = %v, want ErrBundleEquivocation+ErrCommitmentEquivocation", err)
+	}
+
+	pScopeCommitStrip := cloneBundlePayload(pScopeCommitEquiv)
+	pScopeCommitStrip.Scopes[1].StateCommitmentHash = ""
+	bScopeCommitStrip, _ := op1.SignBundle(pScopeCommitStrip)
+	err = VerifyBundleProgression(b1, bScopeCommitStrip, mk)
+	if !errors.Is(err, ErrBundleEquivocation) || !errors.Is(err, ErrCommitmentEquivocation) {
+		t.Fatalf("scope state_commitment_hash stripping err = %v, want ErrBundleEquivocation+ErrCommitmentEquivocation", err)
 	}
 }
 
@@ -954,7 +967,7 @@ func TestBundleCrossDomainNonReplayAndSeededTamper(t *testing.T) {
 		p := CheckpointBundlePayload{
 			ProtocolVersion: ProtocolVersionV1,
 			DBID:            randHex(16),
-			CheckpointSeq:   int64(1 + iter),
+			CheckpointSeq:   int64(2 + iter),
 			PrevBundleHash:  randHex(64),
 			BackupSeq:       int64(1 + rng.IntN(1000)),
 			CreatedAtMs:     1700000000000 + int64(rng.IntN(1000000)),

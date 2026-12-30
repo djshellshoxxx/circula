@@ -772,7 +772,7 @@ func TestPR220MultiScopeBundleTamperAndCrossDomainNonReplayProperty(t *testing.T
 		payload := statecommit.CheckpointBundlePayload{
 			ProtocolVersion: statecommit.ProtocolVersionV1,
 			DBID:            curDBID,
-			CheckpointSeq:   round,
+			CheckpointSeq:   round + 1,
 			PrevBundleHash:  prevBundleHash,
 			BackupSeq:       prevBackup,
 			CreatedAtMs:     1765886400000 + round*60_000 + int64(rng.IntN(500)),

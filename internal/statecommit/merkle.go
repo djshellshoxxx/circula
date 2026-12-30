@@ -3,6 +3,8 @@ package statecommit
 import (
 	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/bits"
@@ -353,4 +355,112 @@ func VerifyConsistencyProofAgainst(
 		return fmt.Errorf("%w: proof roots do not match pinned roots", ErrMerkleProofFailed)
 	}
 	return VerifyConsistencyProof(proof)
+}
+
+type inclusionProofJSON struct {
+	LeafIndex int      `json:"leaf_index"`
+	TreeSize  int      `json:"tree_size"`
+	LeafHash  string   `json:"leaf_hash"`
+	AuditPath []string `json:"audit_path"`
+}
+
+// MarshalJSON encodes InclusionProof with strict 64-char lowercase hex digests
+// and a non-null audit_path array matching docs/protocols/state-commitment-v1.schema.json.
+func (p InclusionProof) MarshalJSON() ([]byte, error) {
+	path := make([]string, len(p.AuditPath))
+	for i, h := range p.AuditPath {
+		path[i] = hex.EncodeToString(h[:])
+	}
+	return json.Marshal(inclusionProofJSON{
+		LeafIndex: p.LeafIndex,
+		TreeSize:  p.TreeSize,
+		LeafHash:  hex.EncodeToString(p.LeafHash[:]),
+		AuditPath: path,
+	})
+}
+
+// UnmarshalJSON decodes InclusionProof from strict 64-char lowercase hex JSON.
+func (p *InclusionProof) UnmarshalJSON(data []byte) error {
+	var wire inclusionProofJSON
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	leafRaw, err := DecodeStrictLowerHex(wire.LeafHash, sha256.Size)
+	if err != nil {
+		return fmt.Errorf("%w: leaf_hash: %w", ErrInvalidMerkleProof, err)
+	}
+	var leaf [32]byte
+	copy(leaf[:], leafRaw)
+
+	path := make([][32]byte, len(wire.AuditPath))
+	for i, h := range wire.AuditPath {
+		raw, err := DecodeStrictLowerHex(h, sha256.Size)
+		if err != nil {
+			return fmt.Errorf("%w: audit_path[%d]: %w", ErrInvalidMerkleProof, i, err)
+		}
+		copy(path[i][:], raw)
+	}
+	p.LeafIndex = wire.LeafIndex
+	p.TreeSize = wire.TreeSize
+	p.LeafHash = leaf
+	p.AuditPath = path
+	return nil
+}
+
+type consistencyProofJSON struct {
+	OldSize   int      `json:"old_size"`
+	NewSize   int      `json:"new_size"`
+	OldRoot   string   `json:"old_root"`
+	NewRoot   string   `json:"new_root"`
+	ProofPath []string `json:"proof_path"`
+}
+
+// MarshalJSON encodes ConsistencyProof with strict 64-char lowercase hex digests
+// and a non-null proof_path array matching docs/protocols/state-commitment-v1.schema.json.
+func (p ConsistencyProof) MarshalJSON() ([]byte, error) {
+	path := make([]string, len(p.ProofPath))
+	for i, h := range p.ProofPath {
+		path[i] = hex.EncodeToString(h[:])
+	}
+	return json.Marshal(consistencyProofJSON{
+		OldSize:   p.OldSize,
+		NewSize:   p.NewSize,
+		OldRoot:   hex.EncodeToString(p.OldRoot[:]),
+		NewRoot:   hex.EncodeToString(p.NewRoot[:]),
+		ProofPath: path,
+	})
+}
+
+// UnmarshalJSON decodes ConsistencyProof from strict 64-char lowercase hex JSON.
+func (p *ConsistencyProof) UnmarshalJSON(data []byte) error {
+	var wire consistencyProofJSON
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	oldRaw, err := DecodeStrictLowerHex(wire.OldRoot, sha256.Size)
+	if err != nil {
+		return fmt.Errorf("%w: old_root: %w", ErrInvalidMerkleProof, err)
+	}
+	newRaw, err := DecodeStrictLowerHex(wire.NewRoot, sha256.Size)
+	if err != nil {
+		return fmt.Errorf("%w: new_root: %w", ErrInvalidMerkleProof, err)
+	}
+	var oldRoot, newRoot [32]byte
+	copy(oldRoot[:], oldRaw)
+	copy(newRoot[:], newRaw)
+
+	path := make([][32]byte, len(wire.ProofPath))
+	for i, h := range wire.ProofPath {
+		raw, err := DecodeStrictLowerHex(h, sha256.Size)
+		if err != nil {
+			return fmt.Errorf("%w: proof_path[%d]: %w", ErrInvalidMerkleProof, i, err)
+		}
+		copy(path[i][:], raw)
+	}
+	p.OldSize = wire.OldSize
+	p.NewSize = wire.NewSize
+	p.OldRoot = oldRoot
+	p.NewRoot = newRoot
+	p.ProofPath = path
+	return nil
 }

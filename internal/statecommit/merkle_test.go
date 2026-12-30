@@ -3,7 +3,10 @@ package statecommit
 import (
 	"crypto/sha256"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -326,5 +329,80 @@ func TestMerkleConsistencyProofAdversarialTamperRejection(t *testing.T) {
 	missingPath := &ConsistencyProof{OldSize: 4, NewSize: 7, OldRoot: MerkleRoot(leaves[:4]), NewRoot: MerkleRoot(leaves[:7])}
 	if err := VerifyConsistencyProof(missingPath); !errors.Is(err, ErrInvalidMerkleProof) {
 		t.Fatalf("missing path err = %v, want ErrInvalidMerkleProof", err)
+	}
+}
+
+func TestMerkleProofJSONRoundTripAndStrictHex(t *testing.T) {
+	leaves := makeTestLeaves(5)
+
+	// Single-leaf inclusion proof must encode empty audit_path as [] (not null).
+	incSingle, err := ComputeInclusionProof(leaves[:1], 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawSingle, err := json.Marshal(incSingle)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(rawSingle), `"audit_path":[]`) {
+		t.Fatalf("expected non-null empty audit_path JSON array, got: %s", rawSingle)
+	}
+
+	// Multi-leaf inclusion proof round-trip.
+	inc, err := ComputeInclusionProof(leaves, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawInc, err := json.Marshal(inc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var incRT InclusionProof
+	if err := json.Unmarshal(rawInc, &incRT); err != nil {
+		t.Fatalf("Unmarshal InclusionProof: %v", err)
+	}
+	if incRT.LeafIndex != inc.LeafIndex || incRT.TreeSize != inc.TreeSize || incRT.LeafHash != inc.LeafHash || !slices.Equal(incRT.AuditPath, inc.AuditPath) {
+		t.Fatalf("InclusionProof round-trip mismatch:\ngot:  %+v\nwant: %+v", incRT, inc)
+	}
+
+	// Reject uppercase hex in InclusionProof.
+	var badInc InclusionProof
+	if err := json.Unmarshal([]byte(`{"leaf_index":0,"tree_size":1,"leaf_hash":"`+strings.Repeat("A", 64)+`","audit_path":[]}`), &badInc); !errors.Is(err, ErrInvalidMerkleProof) {
+		t.Fatalf("expected ErrInvalidMerkleProof for uppercase leaf_hash, got %v", err)
+	}
+
+	// ConsistencyProof empty path + non-empty path round-trip.
+	consEq, err := ComputeConsistencyProof(leaves[:3], 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawConsEq, err := json.Marshal(consEq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(rawConsEq), `"proof_path":[]`) {
+		t.Fatalf("expected non-null empty proof_path JSON array, got: %s", rawConsEq)
+	}
+
+	cons, err := ComputeConsistencyProof(leaves, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawCons, err := json.Marshal(cons)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var consRT ConsistencyProof
+	if err := json.Unmarshal(rawCons, &consRT); err != nil {
+		t.Fatalf("Unmarshal ConsistencyProof: %v", err)
+	}
+	if consRT.OldSize != cons.OldSize || consRT.NewSize != cons.NewSize || consRT.OldRoot != cons.OldRoot || consRT.NewRoot != cons.NewRoot || !slices.Equal(consRT.ProofPath, cons.ProofPath) {
+		t.Fatalf("ConsistencyProof round-trip mismatch:\ngot:  %+v\nwant: %+v", consRT, cons)
+	}
+
+	// Reject invalid hex in ConsistencyProof.
+	var badCons ConsistencyProof
+	if err := json.Unmarshal([]byte(`{"old_size":1,"new_size":2,"old_root":"`+strings.Repeat("a", 64)+`","new_root":"not-hex","proof_path":[]}`), &badCons); !errors.Is(err, ErrInvalidMerkleProof) {
+		t.Fatalf("expected ErrInvalidMerkleProof for invalid new_root, got %v", err)
 	}
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://circula.protocol/schemas/protocol-models.v1.schema.json",
-  "title": "Circula Protocol Volume Rule Model Schema (CPS-011, CPS-012, CPS-014, CPS-015)",
+  "title": "Circula Protocol Volume Rule Model Schema (CPS-011, CPS-012, CPS-014, CPS-015, CPS-016, CPS-017)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -42,7 +42,9 @@
         "CPS-011",
         "CPS-012",
         "CPS-014",
-        "CPS-015"
+        "CPS-015",
+        "CPS-016",
+        "CPS-017"
       ]
     },
     "title": {

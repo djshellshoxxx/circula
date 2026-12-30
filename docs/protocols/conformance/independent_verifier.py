@@ -76,6 +76,7 @@ WARN_LOCAL_HASH_CHAIN_ONLY = (
     "for rollback and equivocation resistance"
 )
 
+_HEX16_RE = re.compile(r"^[0-9a-f]{16}$")
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _HEX128_RE = re.compile(r"^[0-9a-f]{128}$")
 
@@ -111,6 +112,10 @@ class ProtocolError(Exception):
         super().__init__(f"{code}: {message}")
         self.code = code
         self.message = message
+
+
+def is_lower_hex_16(value: Any) -> bool:
+    return isinstance(value, str) and bool(_HEX16_RE.match(value))
 
 
 def is_lower_hex_64(value: Any) -> bool:
@@ -820,7 +825,7 @@ def compute_bundle_hash(payload: Mapping[str, Any]) -> str:
 
 def validate_checkpoint_bundle_payload(payload: Mapping[str, Any]) -> str | None:
     """Validate structural invariants of a CheckpointBundlePayload."""
-    if not payload.get("protocol_version") or not payload.get("db_id"):
+    if not payload.get("protocol_version"):
         return "InvalidDomainContext"
     if payload["checkpoint_seq"] < 1 or payload["backup_seq"] < 0:
         return "NegativeSequence"
@@ -832,6 +837,7 @@ def validate_checkpoint_bundle_payload(payload: Mapping[str, Any]) -> str | None
         if not is_lower_hex_64(prev_hash):
             return "InvalidPrevBundleHash"
 
+    all_scopes_empty = True
     prev_scope_bytes: bytes | None = None
     for sc in payload["scopes"]:
         sc_bytes = sc["scope_id"].encode("utf-8")
@@ -841,6 +847,8 @@ def validate_checkpoint_bundle_payload(payload: Mapping[str, Any]) -> str | None
 
         if sc["audit_seq"] < 0 or sc["ledger_seq"] < 0:
             return "NegativeSequence"
+        if sc["scope_id"] == "" and sc["ledger_seq"] != 0:
+            return "InvalidDomainContext"
         if (sc["audit_seq"] == 0) != (sc["audit_hash"] == ""):
             return "InvalidAuditHashState"
         if sc["audit_seq"] > 0 and not is_lower_hex_64(sc["audit_hash"]):
@@ -848,6 +856,15 @@ def validate_checkpoint_bundle_payload(payload: Mapping[str, Any]) -> str | None
         sch = sc["state_commitment_hash"]
         if sch != "" and not is_lower_hex_64(sch):
             return "InvalidStateCommitmentHash"
+        if sc["audit_seq"] != 0 or sc["ledger_seq"] != 0:
+            all_scopes_empty = False
+
+    db_id = payload.get("db_id", "")
+    if db_id == "":
+        if payload["checkpoint_seq"] != 1 or not all_scopes_empty:
+            return "InvalidDomainContext"
+    elif not is_lower_hex_16(db_id):
+        return "InvalidDomainContext"
     return None
 
 
@@ -862,7 +879,7 @@ def verify_bundle_progression(prev: Mapping[str, Any], cand: Mapping[str, Any]) 
 
     if prev["protocol_version"] != cand["protocol_version"]:
         return "ProtocolVersionMismatch"
-    if prev["db_id"] != cand["db_id"]:
+    if prev["db_id"] != "" and not _ct_equal_str(prev["db_id"], cand["db_id"]):
         return "DBIDMismatch"
     if cand["checkpoint_seq"] < prev["checkpoint_seq"]:
         return "CheckpointSeqRollback"
@@ -904,10 +921,7 @@ def verify_signed_bundle_v1(
     trusted_signers: Mapping[str, bytes | str],
     single_expected_signer: str | None = None,
 ) -> None:
-    """Cryptographically verify a single-signer SignedCheckpointBundle strictly."""
-    err = validate_checkpoint_bundle_payload(bundle["payload"])
-    if err is not None:
-        raise ProtocolError(err, f"invalid bundle payload: {err}")
+    """Cryptographically verify a single-signer SignedCheckpointBundle strictly (auth-first)."""
     signer_id = bundle["signer_id"]
     if single_expected_signer is not None and signer_id != single_expected_signer:
         raise ProtocolError("SignerIdMismatch", f"expected {single_expected_signer!r}, got {signer_id!r}")
@@ -915,6 +929,9 @@ def verify_signed_bundle_v1(
         raise ProtocolError("UnknownSigner", f"untrusted signer {signer_id!r}")
     msg = canonical_checkpoint_bundle_v1_bytes(bundle["payload"])
     verify_ed25519_strict(trusted_signers[signer_id], msg, bundle["signature_hex"])
+    err = validate_checkpoint_bundle_payload(bundle["payload"])
+    if err is not None:
+        raise ProtocolError(err, f"invalid bundle payload: {err}")
 
 
 def verify_quorum_bundle_v1(
@@ -922,12 +939,9 @@ def verify_quorum_bundle_v1(
     trusted_signers: Mapping[str, bytes | str],
     threshold: int,
 ) -> list[str]:
-    """Verify an M-of-N QuorumCheckpointBundle strictly."""
+    """Verify an M-of-N QuorumCheckpointBundle strictly (auth-first)."""
     if threshold < 1 or threshold > len(trusted_signers):
         raise ProtocolError("InvalidThreshold", f"threshold {threshold} out of range 1..{len(trusted_signers)}")
-    err = validate_checkpoint_bundle_payload(bundle["payload"])
-    if err is not None:
-        raise ProtocolError(err, f"invalid bundle payload: {err}")
     msg = canonical_checkpoint_bundle_v1_bytes(bundle["payload"])
     seen: set[str] = set()
     verified: list[str] = []
@@ -942,6 +956,9 @@ def verify_quorum_bundle_v1(
         verified.append(sid)
     if len(verified) < threshold:
         raise ProtocolError("InsufficientQuorum", f"verified {len(verified)} < threshold {threshold}")
+    err = validate_checkpoint_bundle_payload(bundle["payload"])
+    if err is not None:
+        raise ProtocolError(err, f"invalid bundle payload: {err}")
     return verified
 
 

@@ -2,16 +2,13 @@ package protocolcheck
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/binary"
+	"crypto/ed25519"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/djshellshoxxx/circula/internal/statecommit"
@@ -65,8 +62,9 @@ func assertStatecommitError(t *testing.T, id string, got error, wantName string)
 	}
 }
 
-// TestRound2Draft202012SchemasAndDocuments compiles and validates all 6 new
-// Round 2 protocol schemas and documents using Draft 2020-12 jsonschema/v6.
+// TestRound2Draft202012SchemasAndDocuments compiles and validates all Round 2
+// protocol schemas and documents using Draft 2020-12 jsonschema/v6, including
+// direct on-disk validation of CPS-016 and CPS-017 against protocol-models.schema.json.
 func TestRound2Draft202012SchemasAndDocuments(t *testing.T) {
 	pairs := []struct {
 		schema string
@@ -103,41 +101,8 @@ func TestRound2Draft202012SchemasAndDocuments(t *testing.T) {
 	}
 
 	// Validate CPS-016-atomicity-model.json and CPS-017-interoperability-model.json
-	// against protocol-models.schema.json (without mutating the pinned file on disk).
-	pmRaw, err := os.ReadFile(filepath.Join(protocolDir(t), "protocol-models.schema.json"))
-	if err != nil {
-		t.Fatalf("read protocol-models.schema.json: %v", err)
-	}
-	var pmMap map[string]any
-	if err := json.Unmarshal(pmRaw, &pmMap); err != nil {
-		t.Fatalf("unmarshal protocol-models.schema.json: %v", err)
-	}
-	props := pmMap["properties"].(map[string]any)
-	volProp := props["volume"].(map[string]any)
-	volEnum := append([]any(nil), volProp["enum"].([]any)...)
-	volProp["enum"] = append(volEnum, "CPS-016", "CPS-017")
-	extBytes, err := json.Marshal(pmMap)
-	if err != nil {
-		t.Fatalf("marshal extended protocol-models schema: %v", err)
-	}
-	extInst, err := jsonschema.UnmarshalJSON(bytes.NewReader(extBytes))
-	if err != nil {
-		t.Fatalf("unmarshal extended schema: %v", err)
-	}
-	c := jsonschema.NewCompiler()
-	c.UseRegexpEngine(func(s string) (jsonschema.Regexp, error) {
-		translated := strings.ReplaceAll(s, `$(?![\s\S])`, `\z`)
-		return regexp.Compile(translated)
-	})
-	const extURI = "https://circula.protocol/schemas/protocol-models.round2-ext.schema.json"
-	if err := c.AddResource(extURI, extInst); err != nil {
-		t.Fatalf("add extended schema resource: %v", err)
-	}
-	extSchema, err := c.Compile(extURI)
-	if err != nil {
-		t.Fatalf("compile extended protocol-models schema: %v", err)
-	}
-	untouchedSchema := compileProtocolSchema(t, "protocol-models.schema.json", "")
+	// directly against the on-disk protocol-models.schema.json.
+	pmSchema := compileProtocolSchema(t, "protocol-models.schema.json", "")
 	repoRoot := filepath.Join(protocolDir(t), "..", "..")
 
 	for _, tc := range []struct {
@@ -156,28 +121,37 @@ func TestRound2Draft202012SchemasAndDocuments(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unmarshal %s: %v", tc.file, err)
 			}
-			if err := extSchema.Validate(inst); err != nil {
-				t.Fatalf("extended protocol-models schema rejected %s: %v", tc.file, err)
+			if err := pmSchema.Validate(inst); err != nil {
+				t.Fatalf("protocol-models.schema.json rejected %s: %v", tc.file, err)
 			}
-			// Prove 100% structural fidelity against untouched pinned schema on disk.
-			var projected map[string]any
-			if err := json.Unmarshal(raw, &projected); err != nil {
-				t.Fatalf("unmarshal projected %s: %v", tc.file, err)
+			var docMap map[string]any
+			if err := json.Unmarshal(raw, &docMap); err != nil {
+				t.Fatalf("unmarshal %s: %v", tc.file, err)
 			}
-			if projected["volume"] != tc.volume {
-				t.Fatalf("%s volume = %v, want %s", tc.file, projected["volume"], tc.volume)
+			if docMap["volume"] != tc.volume {
+				t.Fatalf("%s volume = %v, want %s", tc.file, docMap["volume"], tc.volume)
 			}
-			projected["volume"] = "CPS-011"
-			assertJSONValidates(t, untouchedSchema, tc.file+"/projected", projected)
+
+			// Negative control: unknown volume must be rejected by on-disk schema.
+			badVol := make(map[string]any, len(docMap))
+			for k, v := range docMap {
+				badVol[k] = v
+			}
+			badVol["volume"] = "CPS-999"
+			badBytes, _ := json.Marshal(badVol)
+			badInst, _ := jsonschema.UnmarshalJSON(bytes.NewReader(badBytes))
+			if err := pmSchema.Validate(badInst); err == nil {
+				t.Fatalf("protocol-models.schema.json accepted unknown volume CPS-999")
+			}
 
 			// Verify every referenced source file and related vector file exists.
-			for _, rawRef := range projected["source_refs"].([]any) {
+			for _, rawRef := range docMap["source_refs"].([]any) {
 				refFile := rawRef.(map[string]any)["file"].(string)
 				if _, err := os.Stat(filepath.Join(repoRoot, refFile)); err != nil {
 					t.Fatalf("%s: missing source_ref file %s: %v", tc.file, refFile, err)
 				}
 			}
-			for _, rawVec := range projected["related_vectors"].([]any) {
+			for _, rawVec := range docMap["related_vectors"].([]any) {
 				vecFile := rawVec.(string)
 				if _, err := os.Stat(filepath.Join(protocolDir(t), vecFile)); err != nil {
 					t.Fatalf("%s: missing related_vector %s: %v", tc.file, vecFile, err)
@@ -409,30 +383,6 @@ func TestRound2StateCommitmentVectorsAgainstStatecommit(t *testing.T) {
 	}
 }
 
-type round2BundleScope struct {
-	ScopeID             string `json:"scope_id"`
-	AuditSeq            int64  `json:"audit_seq"`
-	AuditHash           string `json:"audit_hash"`
-	LedgerSeq           int64  `json:"ledger_seq"`
-	StateCommitmentHash string `json:"state_commitment_hash"`
-}
-
-type round2BundlePayload struct {
-	ProtocolVersion string              `json:"protocol_version"`
-	DBID            string              `json:"db_id"`
-	CheckpointSeq   int64               `json:"checkpoint_seq"`
-	PrevBundleHash  string              `json:"prev_bundle_hash"`
-	BackupSeq       int64               `json:"backup_seq"`
-	CreatedAtMs     int64               `json:"created_at_ms"`
-	Scopes          []round2BundleScope `json:"scopes"`
-}
-
-type round2SignedBundle struct {
-	Payload      round2BundlePayload `json:"payload"`
-	SignerID     string              `json:"signer_id"`
-	SignatureHex string              `json:"signature_hex"`
-}
-
 type round2BundleVectorsDoc struct {
 	DomainPrefix    string `json:"domain_prefix"`
 	DomainPrefixHex string `json:"domain_prefix_hex"`
@@ -443,67 +393,91 @@ type round2BundleVectorsDoc struct {
 		PublicHex string `json:"public_hex"`
 	} `json:"signers"`
 	PreimageVectors []struct {
-		ID                   string              `json:"id"`
-		Payload              round2BundlePayload `json:"payload"`
-		CanonicalPreimageHex string              `json:"canonical_preimage_hex"`
-		BundleHash           string              `json:"bundle_hash"`
+		ID                   string                              `json:"id"`
+		Payload              statecommit.CheckpointBundlePayload `json:"payload"`
+		CanonicalPreimageHex string                              `json:"canonical_preimage_hex"`
+		BundleHash           string                              `json:"bundle_hash"`
 	} `json:"preimage_vectors"`
+	PayloadValidationVectors []struct {
+		ID            string                              `json:"id"`
+		Payload       statecommit.CheckpointBundlePayload `json:"payload"`
+		ExpectedValid bool                                `json:"expected_valid"`
+		ExpectedError *string                             `json:"expected_error"`
+	} `json:"payload_validation_vectors"`
 	SingleSignerVectors []struct {
-		ID             string             `json:"id"`
-		TrustedSigners []string           `json:"trusted_signers"`
-		Bundle         round2SignedBundle `json:"bundle"`
-		ExpectedValid  bool               `json:"expected_valid"`
-		ExpectedError  *string            `json:"expected_error"`
+		ID             string                             `json:"id"`
+		TrustedSigners []string                           `json:"trusted_signers"`
+		Bundle         statecommit.SignedCheckpointBundle `json:"bundle"`
+		ExpectedValid  bool                               `json:"expected_valid"`
+		ExpectedError  *string                            `json:"expected_error"`
 	} `json:"single_signer_vectors"`
 	QuorumVectors []struct {
-		ID             string   `json:"id"`
-		TrustedSigners []string `json:"trusted_signers"`
-		Threshold      int      `json:"threshold"`
-		Bundle         struct {
-			Payload      round2BundlePayload `json:"payload"`
-			Attestations []struct {
-				SignerID     string `json:"signer_id"`
-				SignatureHex string `json:"signature_hex"`
-			} `json:"attestations"`
-		} `json:"bundle"`
-		ExpectedValid           bool     `json:"expected_valid"`
-		ExpectedVerifiedSigners []string `json:"expected_verified_signers"`
-		ExpectedError           *string  `json:"expected_error"`
+		ID                      string                             `json:"id"`
+		TrustedSigners          []string                           `json:"trusted_signers"`
+		Threshold               int                                `json:"threshold"`
+		Bundle                  statecommit.QuorumCheckpointBundle `json:"bundle"`
+		ExpectedValid           bool                               `json:"expected_valid"`
+		ExpectedVerifiedSigners []string                           `json:"expected_verified_signers"`
+		ExpectedError           *string                            `json:"expected_error"`
 	} `json:"quorum_vectors"`
 	ProgressionVectors []struct {
-		ID             string             `json:"id"`
-		TrustedSigners []string           `json:"trusted_signers"`
-		Previous       round2SignedBundle `json:"previous"`
-		Candidate      round2SignedBundle `json:"candidate"`
-		ExpectedValid  bool               `json:"expected_valid"`
-		ExpectedError  *string            `json:"expected_error"`
+		ID             string                             `json:"id"`
+		TrustedSigners []string                           `json:"trusted_signers"`
+		Previous       statecommit.SignedCheckpointBundle `json:"previous"`
+		Candidate      statecommit.SignedCheckpointBundle `json:"candidate"`
+		ExpectedValid  bool                               `json:"expected_valid"`
+		ExpectedError  *string                            `json:"expected_error"`
 	} `json:"progression_vectors"`
 }
 
-func encodeRound2BundlePayload(p round2BundlePayload) []byte {
-	var out []byte
-	out = append(out, "circula.checkpoint.bundle.v1\n"...)
-	out = statecommit.AppendString(out, p.ProtocolVersion)
-	out = statecommit.AppendString(out, p.DBID)
-	out = statecommit.AppendInt64(out, p.CheckpointSeq)
-	out = statecommit.AppendString(out, p.PrevBundleHash)
-	out = statecommit.AppendInt64(out, p.BackupSeq)
-	out = statecommit.AppendInt64(out, p.CreatedAtMs)
-	out = binary.BigEndian.AppendUint64(out, uint64(len(p.Scopes)))
-	for _, sc := range p.Scopes {
-		out = statecommit.AppendString(out, sc.ScopeID)
-		out = statecommit.AppendInt64(out, sc.AuditSeq)
-		out = statecommit.AppendString(out, sc.AuditHash)
-		out = statecommit.AppendInt64(out, sc.LedgerSeq)
-		out = statecommit.AppendString(out, sc.StateCommitmentHash)
+func assertBundleVectorError(t *testing.T, id string, got error, wantName string) {
+	t.Helper()
+	if got == nil {
+		t.Fatalf("%s: expected error %q, got nil", id, wantName)
 	}
-	return out
+	wantMap := map[string][]error{
+		"InvalidDomainContext":       {statecommit.ErrInvalidBundlePayload, statecommit.ErrInvalidBundleDBID, statecommit.ErrInvalidPlatformLedgerSeq},
+		"NegativeSequence":           {statecommit.ErrNegativeSequence},
+		"InvalidPrevBundleHash":      {statecommit.ErrInvalidPrevBundleHash},
+		"UnsortedOrDuplicateScope":   {statecommit.ErrUnsortedBundleScopes, statecommit.ErrDuplicateBundleScope},
+		"InvalidAuditHashState":      {statecommit.ErrInvalidAuditHashState},
+		"InvalidStateCommitmentHash": {statecommit.ErrInvalidStateCommitmentHash},
+		"InvalidSignature":           {statecommit.ErrInvalidSignature},
+		"UnknownSigner":              {statecommit.ErrUnknownSigner},
+		"SignerIdMismatch":           {statecommit.ErrSignerIDMismatch},
+		"InvalidSignatureEncoding":   {statecommit.ErrInvalidSignatureEncoding},
+		"DuplicateSigner":            {statecommit.ErrDuplicateSigner},
+		"InsufficientQuorum":         {statecommit.ErrInsufficientQuorum},
+		"ProtocolVersionMismatch":    {statecommit.ErrProtocolVersionMismatch},
+		"DBIDMismatch":               {statecommit.ErrBundleDBIDMismatch},
+		"CheckpointSeqRollback":      {statecommit.ErrCheckpointSeqRollback},
+		"BackupSeqRollback":          {statecommit.ErrBackupSeqRollback},
+		"PrevBundleHashMismatch":     {statecommit.ErrBundleChainBroken},
+		"BundleEquivocation":         {statecommit.ErrBundleEquivocation},
+		"TenantScopeDeleted":         {statecommit.ErrBundleScopeDeleted},
+		"AuditSeqRollback":           {statecommit.ErrAuditSeqRollback},
+		"LedgerSeqRollback":          {statecommit.ErrLedgerSeqRollback},
+		"AuditHashEquivocation":      {statecommit.ErrAuditHashEquivocation},
+		"CommitmentEquivocation":     {statecommit.ErrCommitmentEquivocation},
+	}
+	candidates, ok := wantMap[wantName]
+	if !ok {
+		t.Fatalf("%s: unknown bundle expected_error %q", id, wantName)
+	}
+	for _, wantErr := range candidates {
+		if errors.Is(got, wantErr) {
+			return
+		}
+	}
+	t.Fatalf("%s: got error %v, want one of %v (%s)", id, got, candidates, wantName)
 }
 
-// TestRound2CheckpointBundleVectorsCryptoAndFraming verifies canonical binary
-// framing, ComputeBundleHash, strict Ed25519 signatures, cross-domain rejection,
-// and 2-of-3 quorum rules for docs/protocols/checkpoint-bundle-v1-vectors.json
-// directly against internal/statecommit Ed25519 primitives.
+// TestRound2CheckpointBundleVectorsCryptoAndFraming executes ALL 30 vectors in
+// docs/protocols/checkpoint-bundle-v1-vectors.json (3 preimage + 6 payload
+// validation + 5 single-signer + 4 quorum + 12 progression = 30 vectors)
+// directly against production internal/statecommit (bundle.go), including
+// cross-domain checkpoint.v1 vs checkpoint.bundle.v1 rejection and 2-of-3
+// VerifyQuorumBundleProgression parity.
 func TestRound2CheckpointBundleVectorsCryptoAndFraming(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join(protocolDir(t), "checkpoint-bundle-v1-vectors.json"))
 	if err != nil {
@@ -514,11 +488,20 @@ func TestRound2CheckpointBundleVectorsCryptoAndFraming(t *testing.T) {
 		t.Fatalf("unmarshal checkpoint-bundle-v1-vectors.json: %v", err)
 	}
 
+	totalVectors := len(doc.PreimageVectors) + len(doc.PayloadValidationVectors) +
+		len(doc.SingleSignerVectors) + len(doc.QuorumVectors) + len(doc.ProgressionVectors)
+	if totalVectors != 30 {
+		t.Fatalf("expected 30 vectors in checkpoint-bundle-v1-vectors.json, got %d", totalVectors)
+	}
+	if doc.DomainPrefix != statecommit.DomainCheckpointBundleV1 {
+		t.Fatalf("domain_prefix = %q, want %q", doc.DomainPrefix, statecommit.DomainCheckpointBundleV1)
+	}
 	if gotHex := hex.EncodeToString([]byte(doc.DomainPrefix)); gotHex != doc.DomainPrefixHex {
 		t.Fatalf("domain_prefix_hex mismatch: got %s want %s", gotHex, doc.DomainPrefixHex)
 	}
 
 	pubByID := make(map[string]statecommit.Ed25519PublicKey, len(doc.Signers))
+	rawPrivByID := make(map[string]ed25519.PrivateKey, len(doc.Signers))
 	for _, s := range doc.Signers {
 		pk, err := statecommit.ParseEd25519PublicKeyHex(s.PublicHex)
 		if err != nil {
@@ -534,112 +517,160 @@ func TestRound2CheckpointBundleVectorsCryptoAndFraming(t *testing.T) {
 			t.Fatalf("signer %s derived pubkey %s != fixture %s", s.SignerID, cs.PublicKey().Hex(), s.PublicHex)
 		}
 		pubByID[s.SignerID] = pk
+		rawPrivByID[s.SignerID] = ed25519.NewKeyFromSeed(seedArr[:])
 	}
 
+	// 1. Preimage & ComputeBundleHash vectors (3).
 	for _, v := range doc.PreimageVectors {
 		t.Run("preimage/"+v.ID, func(t *testing.T) {
-			msg := encodeRound2BundlePayload(v.Payload)
-			if gotPre := hex.EncodeToString(msg); gotPre != v.CanonicalPreimageHex {
-				t.Fatalf("preimage mismatch:\ngot:  %s\nwant: %s", gotPre, v.CanonicalPreimageHex)
+			if err := statecommit.ValidateBundlePayload(v.Payload); err != nil {
+				t.Fatalf("ValidateBundlePayload failed: %v", err)
 			}
-			sum := sha256.Sum256(msg)
-			if gotHash := hex.EncodeToString(sum[:]); gotHash != v.BundleHash {
-				t.Fatalf("bundle_hash mismatch: got %s want %s", gotHash, v.BundleHash)
+			msg := statecommit.CanonicalBundleBytes(v.Payload)
+			if gotPre := hex.EncodeToString(msg); gotPre != v.CanonicalPreimageHex {
+				t.Fatalf("CanonicalBundleBytes mismatch:\ngot:  %s\nwant: %s", gotPre, v.CanonicalPreimageHex)
+			}
+			if gotHash := statecommit.ComputeBundleHash(v.Payload); gotHash != v.BundleHash {
+				t.Fatalf("ComputeBundleHash mismatch: got %s want %s", gotHash, v.BundleHash)
 			}
 		})
 	}
 
+	// 2. Payload validation vectors (6).
+	for _, v := range doc.PayloadValidationVectors {
+		t.Run("payload/"+v.ID, func(t *testing.T) {
+			err := statecommit.ValidateBundlePayload(v.Payload)
+			if v.ExpectedValid {
+				if err != nil {
+					t.Fatalf("ValidateBundlePayload unexpected error: %v", err)
+				}
+			} else {
+				assertBundleVectorError(t, v.ID, err, *v.ExpectedError)
+			}
+		})
+	}
+
+	// 3. Single-signer vectors (5), including cross-domain checkpoint.v1 signature rejection.
 	for _, v := range doc.SingleSignerVectors {
 		t.Run("single/"+v.ID, func(t *testing.T) {
-			trusted := make(map[string]statecommit.Ed25519PublicKey, len(v.TrustedSigners))
-			for _, id := range v.TrustedSigners {
-				trusted[id] = pubByID[id]
-			}
-			sigBytes, err := statecommit.DecodeStrictLowerHex(v.Bundle.SignatureHex, 64)
-			if err != nil {
-				t.Fatalf("decode signature_hex: %v", err)
-			}
-			msg := encodeRound2BundlePayload(v.Bundle.Payload)
-			var gotErr string
-			if len(v.TrustedSigners) == 1 && v.Bundle.SignerID != v.TrustedSigners[0] {
-				gotErr = "SignerIdMismatch"
-			} else if pk, ok := trusted[v.Bundle.SignerID]; !ok {
-				gotErr = "UnknownSigner"
-			} else if err := statecommit.VerifyStrict(pk, msg, sigBytes); err != nil {
-				gotErr = "InvalidSignature"
-			}
-			if v.ExpectedValid {
-				if gotErr != "" {
-					t.Fatalf("expected valid single bundle, got %s", gotErr)
+			var verifier statecommit.CheckpointBundleVerifier
+			if len(v.TrustedSigners) == 1 {
+				id := v.TrustedSigners[0]
+				sv, err := statecommit.NewEd25519CheckpointVerifierWithID(pubByID[id], id)
+				if err != nil {
+					t.Fatalf("NewEd25519CheckpointVerifierWithID: %v", err)
 				}
-			} else if gotErr != *v.ExpectedError {
-				t.Fatalf("got error %q, want %q", gotErr, *v.ExpectedError)
+				verifier = sv
+			} else {
+				mv := statecommit.NewMultiKeyCheckpointVerifier()
+				for _, id := range v.TrustedSigners {
+					if err := mv.TryInsert(id, pubByID[id]); err != nil {
+						t.Fatalf("TryInsert(%s): %v", id, err)
+					}
+				}
+				verifier = mv
+			}
+			err := verifier.VerifyBundle(&v.Bundle)
+			if v.ExpectedValid {
+				if err != nil {
+					t.Fatalf("VerifyBundle unexpected error: %v", err)
+				}
+			} else {
+				assertBundleVectorError(t, v.ID, err, *v.ExpectedError)
 			}
 		})
 	}
 
+	// 4. Quorum vectors (4).
 	for _, v := range doc.QuorumVectors {
 		t.Run("quorum/"+v.ID, func(t *testing.T) {
-			trusted := make(map[string]statecommit.Ed25519PublicKey, len(v.TrustedSigners))
-			for _, id := range v.TrustedSigners {
-				trusted[id] = pubByID[id]
+			qSigners := make([]statecommit.QuorumSigner, len(v.TrustedSigners))
+			for i, id := range v.TrustedSigners {
+				qSigners[i] = statecommit.QuorumSigner{SignerID: id, PublicKey: pubByID[id]}
 			}
-			msg := encodeRound2BundlePayload(v.Bundle.Payload)
-			seen := make(map[string]bool)
-			var verified []string
-			var gotErr string
-			for _, att := range v.Bundle.Attestations {
-				if seen[att.SignerID] {
-					gotErr = "DuplicateSigner"
-					break
-				}
-				pk, ok := trusted[att.SignerID]
-				if !ok {
-					gotErr = "UnknownSigner"
-					break
-				}
-				sigBytes, err := statecommit.DecodeStrictLowerHex(att.SignatureHex, 64)
-				if err != nil {
-					gotErr = "InvalidSignatureEncoding"
-					break
-				}
-				if err := statecommit.VerifyStrict(pk, msg, sigBytes); err != nil {
-					gotErr = "InvalidSignature"
-					break
-				}
-				seen[att.SignerID] = true
-				verified = append(verified, att.SignerID)
+			qv, err := statecommit.NewEd25519QuorumVerifier(qSigners, v.Threshold)
+			if err != nil {
+				t.Fatalf("NewEd25519QuorumVerifier: %v", err)
 			}
-			if gotErr == "" && len(verified) < v.Threshold {
-				gotErr = "InsufficientQuorum"
-			}
+			res, err := qv.VerifyQuorumBundle(&v.Bundle)
 			if v.ExpectedValid {
-				if gotErr != "" {
-					t.Fatalf("expected valid quorum bundle, got %s", gotErr)
+				if err != nil {
+					t.Fatalf("VerifyQuorumBundle unexpected error: %v", err)
 				}
-				if !slices.Equal(verified, v.ExpectedVerifiedSigners) {
-					t.Fatalf("verified signers = %v, want %v", verified, v.ExpectedVerifiedSigners)
+				if !slices.Equal(res.VerifiedSigners, v.ExpectedVerifiedSigners) {
+					t.Fatalf("verified signers = %v, want %v", res.VerifiedSigners, v.ExpectedVerifiedSigners)
 				}
-			} else if gotErr != *v.ExpectedError {
-				t.Fatalf("got error %q, want %q", gotErr, *v.ExpectedError)
+			} else {
+				assertBundleVectorError(t, v.ID, err, *v.ExpectedError)
 			}
 		})
+	}
+
+	// 5. Progression vectors (12) — executed against BOTH VerifyBundleProgression AND VerifyQuorumBundleProgression.
+	qAll, err := statecommit.NewEd25519QuorumVerifier([]statecommit.QuorumSigner{
+		{SignerID: "witness-01", PublicKey: pubByID["witness-01"]},
+		{SignerID: "witness-02", PublicKey: pubByID["witness-02"]},
+		{SignerID: "witness-03", PublicKey: pubByID["witness-03"]},
+	}, 2)
+	if err != nil {
+		t.Fatalf("NewEd25519QuorumVerifier: %v", err)
+	}
+	rawSignBundle := func(signerID string, payload statecommit.CheckpointBundlePayload) *statecommit.SignedCheckpointBundle {
+		sig := ed25519.Sign(rawPrivByID[signerID], statecommit.CanonicalBundleBytes(payload))
+		return &statecommit.SignedCheckpointBundle{
+			Payload:      payload,
+			SignerID:     signerID,
+			SignatureHex: hex.EncodeToString(sig),
+		}
 	}
 
 	for _, v := range doc.ProgressionVectors {
-		t.Run("progression_sigs/"+v.ID, func(t *testing.T) {
-			for label, b := range map[string]round2SignedBundle{"previous": v.Previous, "candidate": v.Candidate} {
-				pk, ok := pubByID[b.SignerID]
-				if !ok {
-					t.Fatalf("%s unknown signer %s", label, b.SignerID)
+		t.Run("progression/"+v.ID, func(t *testing.T) {
+			mv := statecommit.NewMultiKeyCheckpointVerifier()
+			for _, id := range v.TrustedSigners {
+				if err := mv.TryInsert(id, pubByID[id]); err != nil {
+					t.Fatalf("TryInsert(%s): %v", id, err)
 				}
-				sigBytes, err := statecommit.DecodeStrictLowerHex(b.SignatureHex, 64)
+			}
+			err := statecommit.VerifyBundleProgression(&v.Previous, &v.Candidate, mv)
+			if v.ExpectedValid {
 				if err != nil {
-					t.Fatalf("%s decode sig: %v", label, err)
+					t.Fatalf("VerifyBundleProgression failed: %v", err)
 				}
-				if err := statecommit.VerifyStrict(pk, encodeRound2BundlePayload(b.Payload), sigBytes); err != nil {
-					t.Fatalf("%s Ed25519 signature invalid: %v", label, err)
+			} else {
+				assertBundleVectorError(t, v.ID, err, *v.ExpectedError)
+			}
+
+			// Wrap previous & candidate into 2-of-3 quorum bundles (adding a 2nd witness
+			// signature directly over CanonicalBundleBytes so even intentionally malformed
+			// payloads test auth-first quorum verification + payload validation).
+			coSigner := "witness-02"
+			if v.Previous.SignerID == coSigner || v.Candidate.SignerID == coSigner {
+				coSigner = "witness-03"
+			}
+			prevQ := statecommit.NewQuorumCheckpointBundle(v.Previous.Payload)
+			if err := prevQ.PushSigned(&v.Previous); err != nil {
+				t.Fatalf("prevQ.PushSigned(1): %v", err)
+			}
+			if err := prevQ.PushSigned(rawSignBundle(coSigner, v.Previous.Payload)); err != nil {
+				t.Fatalf("prevQ.PushSigned(2): %v", err)
+			}
+
+			candQ := statecommit.NewQuorumCheckpointBundle(v.Candidate.Payload)
+			if err := candQ.PushSigned(&v.Candidate); err != nil {
+				t.Fatalf("candQ.PushSigned(1): %v", err)
+			}
+			if err := candQ.PushSigned(rawSignBundle(coSigner, v.Candidate.Payload)); err != nil {
+				t.Fatalf("candQ.PushSigned(2): %v", err)
+			}
+
+			qErr := statecommit.VerifyQuorumBundleProgression(&prevQ, &candQ, qAll)
+			if v.ExpectedValid {
+				if qErr != nil {
+					t.Fatalf("VerifyQuorumBundleProgression failed: %v", qErr)
 				}
+			} else {
+				assertBundleVectorError(t, v.ID+"/quorum", qErr, *v.ExpectedError)
 			}
 		})
 	}

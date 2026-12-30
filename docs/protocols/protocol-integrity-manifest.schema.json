@@ -119,6 +119,7 @@
             "model",
             "schema",
             "vectors",
+            "flow",
             "conformance"
           ]
         },

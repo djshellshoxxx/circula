@@ -31,7 +31,7 @@ var (
 	ErrInvalidBundleDBID = errors.New("statecommit: invalid checkpoint bundle db_id")
 
 	// ErrInvalidPrevBundleHash indicates prev_bundle_hash did not satisfy
-	// (checkpoint_seq == 0) == (prev_bundle_hash == "") or was not 64-char
+	// (checkpoint_seq == 1) == (prev_bundle_hash == "") or was not 64-char
 	// lowercase hex when non-empty.
 	ErrInvalidPrevBundleHash = errors.New("statecommit: invalid prev_bundle_hash")
 
@@ -85,7 +85,7 @@ type BundleScopeCommitment struct {
 	AuditSeq            int64  `json:"audit_seq"`
 	AuditHash           string `json:"audit_hash"`
 	LedgerSeq           int64  `json:"ledger_seq"`
-	StateCommitmentHash string `json:"state_commitment_hash,omitempty"`
+	StateCommitmentHash string `json:"state_commitment_hash"`
 }
 
 // CheckpointBundlePayload is the canonical CPS-013 §6.5 multi-scope witness
@@ -180,10 +180,10 @@ func (q *QuorumCheckpointBundle) PushSigned(signed *SignedCheckpointBundle) erro
 
 // ValidateBundlePayload enforces all CPS-013 §6.5 structural invariants on p:
 //   - non-empty ProtocolVersion;
-//   - CheckpointSeq >= 0 and BackupSeq >= 0;
-//   - (CheckpointSeq == 0) == (PrevBundleHash == ""), with 64-char lowercase hex
+//   - CheckpointSeq >= 1 and BackupSeq >= 0;
+//   - (CheckpointSeq == 1) == (PrevBundleHash == ""), with 64-char lowercase hex
 //     PrevBundleHash whenever non-empty;
-//   - DBID is either "" (ONLY permitted when CheckpointSeq == 0 and all scopes
+//   - DBID is either "" (ONLY permitted when CheckpointSeq == 1 and all scopes
 //     have AuditSeq == 0 && LedgerSeq == 0) or strict 16-char lowercase hex;
 //   - Scopes sorted strictly ascending by ScopeID with zero duplicates;
 //   - per-scope AuditSeq >= 0, LedgerSeq >= 0, platform scope (ScopeID == "")
@@ -194,14 +194,14 @@ func ValidateBundlePayload(p CheckpointBundlePayload) error {
 	if p.ProtocolVersion == "" {
 		return fmt.Errorf("%w: protocol_version must not be empty", ErrInvalidBundlePayload)
 	}
-	if p.CheckpointSeq < 0 {
+	if p.CheckpointSeq < 1 {
 		return fmt.Errorf("%w: checkpoint_seq=%d", ErrNegativeSequence, p.CheckpointSeq)
 	}
 	if p.BackupSeq < 0 {
 		return fmt.Errorf("%w: backup_seq=%d", ErrNegativeSequence, p.BackupSeq)
 	}
-	if (p.CheckpointSeq == 0) != (p.PrevBundleHash == "") {
-		return fmt.Errorf("%w: prev_bundle_hash must be empty iff checkpoint_seq == 0", ErrInvalidPrevBundleHash)
+	if (p.CheckpointSeq == 1) != (p.PrevBundleHash == "") {
+		return fmt.Errorf("%w: prev_bundle_hash must be empty iff checkpoint_seq == 1", ErrInvalidPrevBundleHash)
 	}
 	if p.PrevBundleHash != "" && !IsLowerHex64(p.PrevBundleHash) {
 		return fmt.Errorf("%w: prev_bundle_hash must be 64 lowercase hex chars", ErrInvalidPrevBundleHash)
@@ -242,8 +242,8 @@ func ValidateBundlePayload(p CheckpointBundlePayload) error {
 	}
 
 	if p.DBID == "" {
-		if p.CheckpointSeq != 0 || !allScopesEmpty {
-			return fmt.Errorf("%w: empty db_id is only allowed when checkpoint_seq == 0 and all scopes are empty", ErrInvalidBundleDBID)
+		if p.CheckpointSeq != 1 || !allScopesEmpty {
+			return fmt.Errorf("%w: empty db_id is only allowed when checkpoint_seq == 1 and all scopes are empty", ErrInvalidBundleDBID)
 		}
 	} else if !IsLowerHex16(p.DBID) {
 		return fmt.Errorf("%w: db_id must be 16 lowercase hex chars", ErrInvalidBundleDBID)
@@ -496,7 +496,7 @@ func verifyBundlePayloadProgression(prev, cand CheckpointBundlePayload) error {
 				ErrAuditHashEquivocation, ErrBundleEquivocation, ps.ScopeID, cs.AuditSeq)
 		}
 		if cs.AuditSeq == ps.AuditSeq && cs.LedgerSeq == ps.LedgerSeq &&
-			ps.StateCommitmentHash != "" && cs.StateCommitmentHash != "" &&
+			ps.StateCommitmentHash != "" &&
 			!EqualHexDigestConstantTime(ps.StateCommitmentHash, cs.StateCommitmentHash) {
 			return fmt.Errorf("%w (%w): scope %q state_commitment_hash diverged at audit_seq=%d ledger_seq=%d",
 				ErrBundleEquivocation, ErrCommitmentEquivocation, ps.ScopeID, cs.AuditSeq, cs.LedgerSeq)

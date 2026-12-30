@@ -49,17 +49,29 @@ NEW_JSON_FILES = (
     "canonical-serialization.schema.json",
     "checkpoint-v1.schema.json",
     "checkpoint-v1-vectors.json",
+    "state-commitment-v1.schema.json",
+    "state-commitment-v1-vectors.json",
+    "checkpoint-bundle-v1.schema.json",
+    "checkpoint-bundle-v1-vectors.json",
+    "admin-transitions-v1.schema.json",
+    "admin-transitions-v1-vectors.json",
     "verification-evidence.schema.json",
     "verification-result.schema.json",
+    "verification-flows.schema.json",
+    "verification-flows.json",
     "protocol-models.schema.json",
     "CPS-011-dual-control-model.json",
     "CPS-012-dispute-model.json",
     "CPS-014-export-model.json",
     "CPS-015-network-scope-model.json",
+    "CPS-016-atomicity-model.json",
+    "CPS-017-interoperability-model.json",
     "mutual-credit-extended-vectors.json",
     "mutual-credit-extended-vectors.schema.json",
     "disclosure-bundle.schema.json",
     "disclosure-vectors.json",
+    "witness-gossip-v1.schema.json",
+    "witness-gossip-v1-vectors.json",
     "protocol-integrity-manifest.json",
     "protocol-integrity-manifest.schema.json",
     "machine-readable-coverage.json",
@@ -70,10 +82,16 @@ SCHEMA_PAIRS = (
     ("state-machines.schema.json", "state-machines.json"),
     ("canonical-serialization.schema.json", "canonical-serialization.json"),
     ("checkpoint-v1.schema.json", "checkpoint-v1-vectors.json"),
+    ("state-commitment-v1.schema.json", "state-commitment-v1-vectors.json"),
+    ("checkpoint-bundle-v1.schema.json", "checkpoint-bundle-v1-vectors.json"),
+    ("admin-transitions-v1.schema.json", "admin-transitions-v1-vectors.json"),
+    ("verification-flows.schema.json", "verification-flows.json"),
     ("protocol-models.schema.json", "CPS-011-dual-control-model.json"),
     ("protocol-models.schema.json", "CPS-012-dispute-model.json"),
     ("protocol-models.schema.json", "CPS-014-export-model.json"),
     ("protocol-models.schema.json", "CPS-015-network-scope-model.json"),
+    ("protocol-models.schema.json", "CPS-016-atomicity-model.json"),
+    ("protocol-models.schema.json", "CPS-017-interoperability-model.json"),
     ("mutual-credit-extended-vectors.schema.json", "mutual-credit-extended-vectors.json"),
     ("protocol-integrity-manifest.schema.json", "protocol-integrity-manifest.json"),
     ("machine-readable-coverage.schema.json", "machine-readable-coverage.json"),
@@ -347,11 +365,12 @@ class ProtocolIntegrityTests(unittest.TestCase):
             with self.subTest(schema=schema_rel, doc=doc_rel):
                 validator = make_validator(schema_rel)
                 validator.validate(load_json(doc_rel))
-        # Standalone evidence/result/disclosure schemas must also meta-validate cleanly.
+        # Standalone evidence/result/disclosure/gossip schemas must also meta-validate cleanly.
         for schema_rel in (
             "verification-evidence.schema.json",
             "verification-result.schema.json",
             "disclosure-bundle.schema.json",
+            "witness-gossip-v1.schema.json",
         ):
             with self.subTest(meta_schema=schema_rel):
                 make_validator(schema_rel)
@@ -569,16 +588,34 @@ class ProtocolIntegrityTests(unittest.TestCase):
         )
 
         verified = verify_manifest_pins(manifest, PROTO)
-        self.assertGreaterEqual(verified, 20)
-        self.assertIn("conformance/test_protocol_integrity.py", manifest["pinned_sha256"])
-        self.assertIn("conformance/test_disclosure.py", manifest["pinned_sha256"])
-        self.assertIn("disclosure-bundle.schema.json", manifest["pinned_sha256"])
-        self.assertIn("disclosure-vectors.json", manifest["pinned_sha256"])
+        self.assertEqual(verified, 35)
+        for required_pin in (
+            "conformance/test_protocol_integrity.py",
+            "conformance/test_disclosure.py",
+            "conformance/independent_verifier.py",
+            "conformance/test_independent_verifier.py",
+            "conformance/test_witness_gossip.py",
+            "disclosure-bundle.schema.json",
+            "disclosure-vectors.json",
+            "state-commitment-v1.schema.json",
+            "state-commitment-v1-vectors.json",
+            "checkpoint-bundle-v1.schema.json",
+            "checkpoint-bundle-v1-vectors.json",
+            "admin-transitions-v1.schema.json",
+            "admin-transitions-v1-vectors.json",
+            "witness-gossip-v1.schema.json",
+            "witness-gossip-v1-vectors.json",
+            "CPS-016-atomicity-model.json",
+            "CPS-017-interoperability-model.json",
+            "verification-flows.schema.json",
+            "verification-flows.json",
+        ):
+            self.assertIn(required_pin, manifest["pinned_sha256"])
 
-        # Every JSON model/schema/vector in the manifest must appear in machine-readable-coverage.json.
+        # Every JSON model/schema/vector/flow in the manifest must appear in machine-readable-coverage.json.
         cov_by_vol = {v["id"]: set(v["available"]) for v in coverage["volumes"]}
         for art in manifest["artifacts"]:
-            if art["kind"] in ("model", "schema", "vectors"):
+            if art["kind"] in ("model", "schema", "vectors", "flow"):
                 for vol in art["cps_volumes"]:
                     self.assertIn(
                         art["path"],
@@ -812,6 +849,8 @@ class ProtocolIntegrityTests(unittest.TestCase):
             ("CPS-012", "CPS-012-dispute-model.json"),
             ("CPS-014", "CPS-014-export-model.json"),
             ("CPS-015", "CPS-015-network-scope-model.json"),
+            ("CPS-016", "CPS-016-atomicity-model.json"),
+            ("CPS-017", "CPS-017-interoperability-model.json"),
         )
         for want_vol, rel in models:
             with self.subTest(model=rel):
