@@ -1,0 +1,167 @@
+{{define "content"}}
+<p>This page performs a read-only cryptographic reconciliation of this network's accounts, ledger entries, credit-limit witnesses, and audit chain without modifying stored state.</p>
+
+{{if not .D.Available}}
+<div class="notice" role="status">
+  <p><strong>Status: Unavailable</strong> &mdash; The cryptographic state verification bridge is not configured on this server instance. Read-only state commitments, RFC 6962 inclusion proofs, and offline evidence bundles require the bridge to be enabled by the server composition root.</p>
+</div>
+{{else}}
+
+<section class="card" aria-labelledby="integrity-status-h">
+  <h2 id="integrity-status-h">Reconciliation status</h2>
+  {{if .D.Verified}}
+  <div class="flash" role="status">
+    <p><strong>Status: Verified (0 anomalies)</strong> &mdash; Exact balance reconstruction, zero-sum conservation, credit-limit witness replay, audit chain checks, and deterministic state transitions all passed.</p>
+  </div>
+  {{else}}
+  <div class="errsum" role="alert">
+    <p><strong>Status: Verification failed ({{.D.AnomalyCount}} anomalies detected)</strong> &mdash; Reconciliation detected integrity anomalies. Do not rely on unverified balances; inspect the anomaly list and follow the recovery boundaries below.</p>
+  </div>
+  {{end}}
+  <dl class="kv">
+    <dt>Guarantee level</dt><dd><code>{{.D.GuaranteeLevel}}</code></dd>
+    <dt>Protocol version</dt><dd><code>{{.D.ProtocolVersion}}</code></dd>
+    <dt>Instance identifier</dt><dd><code>{{.D.InstanceID}}</code></dd>
+    <dt>Verified ledger transitions</dt><dd><code>{{.D.TransitionCount}}</code></dd>
+    {{if .D.GenesisCommitment}}<dt>Genesis commitment</dt><dd><code>{{.D.GenesisCommitment}}</code></dd>{{end}}
+  </dl>
+</section>
+
+<section class="card" aria-labelledby="integrity-commitment-h">
+  <h2 id="integrity-commitment-h">Canonical state commitment</h2>
+  {{if .D.HasCommitment}}
+  <dl class="kv">
+    <dt><code>commitment_hash</code></dt><dd><code>{{.D.Commitment.CommitmentHash}}</code></dd>
+    <dt><code>accounts_root</code></dt><dd><code>{{.D.Commitment.AccountsRoot}}</code></dd>
+    <dt><code>entries_root</code></dt><dd><code>{{.D.Commitment.EntriesRoot}}</code></dd>
+    <dt><code>audit_root</code></dt><dd><code>{{.D.Commitment.AuditRoot}}</code></dd>
+    <dt><code>ledger_seq</code></dt><dd><code>{{.D.Commitment.LedgerSeq}}</code></dd>
+    <dt><code>audit_seq</code></dt><dd><code>{{.D.Commitment.AuditSeq}}</code></dd>
+    <dt><code>account_count</code></dt><dd><code>{{.D.Commitment.AccountCount}}</code></dd>
+    <dt><code>entry_count</code></dt><dd><code>{{.D.Commitment.EntryCount}}</code></dd>
+  </dl>
+  {{else}}
+  <p><strong>Status: Unavailable</strong> &mdash; No canonical state commitment could be computed while ledger anomalies remain unresolved.</p>
+  {{end}}
+</section>
+
+<section class="card" aria-labelledby="integrity-anomalies-h">
+  <h2 id="integrity-anomalies-h">Reconciliation anomalies</h2>
+  {{if eq .D.AnomalyCount 0}}
+  <p><strong>Anomaly count: 0</strong> &mdash; No structural, conservation, witness, or audit anomalies were detected.</p>
+  {{else}}
+  <p><strong>Anomaly count: {{.D.AnomalyCount}}</strong> &mdash; Review each finding below before trusting or restoring network records.</p>
+  <div class="scroll">
+    <table class="stack">
+      <caption>Detected reconciliation anomalies</caption>
+      <thead>
+        <tr>
+          <th scope="col">Severity</th>
+          <th scope="col">Code</th>
+          <th scope="col">Invariant</th>
+          <th scope="col">Entity</th>
+          <th scope="col">Message</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .D.Anomalies}}
+        <tr>
+          <td data-label="Severity"><span class="tag">{{.Severity}}</span></td>
+          <td data-label="Code"><code>{{.Code}}</code></td>
+          <td data-label="Invariant"><code>{{.Invariant}}</code></td>
+          <td data-label="Entity"><code>{{.EntityType}}/{{.EntityID}}</code></td>
+          <td data-label="Message">{{.Message}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{end}}
+</section>
+
+<section class="card" aria-labelledby="integrity-proof-h">
+  <h2 id="integrity-proof-h">RFC 6962 inclusion proof lookup</h2>
+  <p>Look up a ledger entry identifier or posted transaction identifier to compute its RFC 6962 Merkle inclusion proof against the committed <code>entries_root</code>. This query is strictly read-only.</p>
+  <form method="get" action="/n/{{.Slug}}/integrity">
+    <div class="field">
+      <label for="f-entry">Entry or transaction identifier</label>
+      <p class="hint" id="h-entry">Provide an exact ledger entry ID or a posted transaction ID to inspect its Merkle leaf hash and audit path.</p>
+      <input id="f-entry" name="entry" type="text" value="{{.Val "entry"}}" aria-describedby="h-entry">
+    </div>
+    <div class="actions">
+      <button type="submit">Compute inclusion proof</button>
+    </div>
+  </form>
+
+  {{if .D.ProofError}}
+  <div class="notice" role="status">
+    <p><strong>Inclusion proof status: Not found</strong> &mdash; {{.D.ProofError}}</p>
+  </div>
+  {{end}}
+
+  {{with .D.Proof}}
+  {{if .RootVerified}}
+  <div class="flash" role="status">
+    <p><strong>Inclusion proof status: Verified</strong> &mdash; {{.StatusText}}</p>
+  </div>
+  {{else}}
+  <div class="errsum" role="alert">
+    <p><strong>Inclusion proof status: Failed</strong> &mdash; {{.StatusText}}</p>
+  </div>
+  {{end}}
+  <dl class="kv">
+    <dt>Lookup identifier</dt><dd><code>{{.Query}}</code></dd>
+    <dt>Merkle leaf index</dt><dd><code>{{.LeafIndex}}</code></dd>
+    <dt>Merkle tree size</dt><dd><code>{{.TreeSize}}</code></dd>
+    <dt>Leaf hash</dt><dd><code>{{.LeafHashHex}}</code></dd>
+    <dt>Committed <code>entries_root</code></dt><dd><code>{{.EntriesRoot}}</code></dd>
+    <dt>Root verification</dt><dd>{{if .RootVerified}}<strong>Verified (computed root matches committed entries_root)</strong>{{else}}<strong>Failed (root mismatch)</strong>{{end}}</dd>
+  </dl>
+  <h3>Audit path hashes ({{len .AuditPathHex}})</h3>
+  {{if eq (len .AuditPathHex) 0}}
+  <p>Empty audit path (single-leaf tree where leaf hash equals <code>entries_root</code>).</p>
+  {{else}}
+  <ol class="steps">
+    {{range .AuditPathHex}}<li><code>{{.}}</code></li>{{end}}
+  </ol>
+  {{end}}
+  {{end}}
+</section>
+
+<section class="card" aria-labelledby="integrity-export-h">
+  <h2 id="integrity-export-h">Offline verification and evidence bundle</h2>
+  <p>Download the self-contained authenticated state evidence bundle and verify it offline with zero database access using <code>circula state-verify-offline</code>, <code>circula-verify-proto</code>, or the Rust <code>circula-verify</code> verifier.</p>
+  <p class="actions">
+    <a class="btn" href="{{.D.EvidenceHref}}">Download evidence bundle (circula-evidence.json)</a>
+  </p>
+  <p>Offline verification command:</p>
+  <pre><code>{{.D.CLIVerifyCmd}}</code></pre>
+</section>
+
+{{end}}
+
+<section class="card" aria-labelledby="integrity-guarantees-h">
+  <h2 id="integrity-guarantees-h">Guarantee boundaries</h2>
+  <div class="context-note" role="note">
+    <p><strong>Operator trust boundary:</strong> Operator-controlled signatures and local hash chains provide tamper, rollback, and equivocation <strong>detection</strong> when anchored externally; they do <strong>NOT</strong> provide <strong>prevention</strong> against a malicious operator acting alone on the live database host.</p>
+    <p>{{.D.OperatorWarning}}</p>
+  </div>
+
+  <h3>Prevention</h3>
+  <ul>
+    {{range .D.Prevention}}<li>{{.}}</li>{{end}}
+  </ul>
+
+  <h3>Detection</h3>
+  <ul>
+    {{range .D.Detection}}<li>{{.}}</li>{{end}}
+  </ul>
+
+  <h3>Recovery</h3>
+  <ul>
+    {{range .D.Recovery}}<li>{{.}}</li>{{end}}
+  </ul>
+</section>
+
+<p><a href="/n/{{.Slug}}">Back to network home</a></p>
+{{end}}
