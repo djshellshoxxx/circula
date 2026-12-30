@@ -1,86 +1,69 @@
 # SDK swarm handoff
 
-Updated by SDK swarm Round 2 consolidation, 2026-12-24 (stacked on PR #207). Machine-readable twin: `ownership.json`. Open owner decisions: `OWNER-DECISIONS.md`.
-This file changes no protocol text and touches no file held by the other Claude Code instance.
+Updated by SDK swarm Round 3 consolidation, 2026-12-30 (retargeted onto `main@2eca58e`). Machine-readable twin: `ownership.json`. Open owner decisions: `OWNER-DECISIONS.md`.
+This file changes no protocol text and touches no file held by other Claude Code instances.
 
-Current `main`: `7b3b9438e09aa181e4ca8b2dab512c6200fa756d` (PRs `#191–#195`, `#197–#201` merged). Integrated trial-merge `cargo test --locked --workspace`: **477 passed, 0 failed** (up from 236 baseline at `45a55ab6`).
+Current `main`: `2eca58ed9909488b7e67b04e70c5207dba95ca86` (all 12 Round 1 SDK PRs `#194–#205`, `#206`, `#207`, and Round 2 PRs `#220`, `#222`, `#223` merged). Integrated 9-PR trial-merge `cargo test --locked --workspace`: **554 passed, 0 failed** (up from 236 baseline at `45a55ab6`), **`portability-matrix.sh --msrv`: 17 pass, 0 fail, 0 skip** (including real Rust `1.81.0` and `1.85.0` MSRV checks).
 
 ## Scope and isolation
 
-- Swarm scope: the Rust SDK under `sdk/rust` (core, econ, crypto, wasm, conformance, sdk facade), its crate docs, examples, fixtures, coordination docs and SDK build scripts.
-- Held by the other instance (treated as occupied, never edited here): `sdk/rust/crates/circula-client/**`, `sdk/rust/crates/circula-verify/**`, `sdk/rust/README.md`, `docs/**`, `internal/**`, `cmd/**`, `site/**`, `e2e/**`, `scripts/**`, `.github/**`. PRs `#191–#193` have merged; active non-SDK PRs `#206` and `#208–#215` touch zero `sdk/` files.
-- Round 2 work sits on `sdk/*` draft PR branches (`#219–#226`). Stacked follow-ups (`#222–#226`) target their parent draft PR branches so in-flight CI on `#196`, `#202`, `#203`, `#204`, `#205`, and `#207` is not cancelled. Nothing was merged without explicit owner authorization.
-- Consolidation check: zero other remote branches hold unmerged Rust SDK work. `docs/protocol-specification-formalization` (PR `#167`) remains superseded.
+- Swarm scope: the Rust SDK crates `circula-core` (excluding `src/lib.rs` & `tests/reexports.rs` held by `#237`), `circula-econ`, `circula-crypto` (excluding `src/replay.rs` & `tests/replay_payloads.rs` held by `#237`), `circula-wasm`, `circula-conformance`, `circula-sdk`, `sdk/rust/scripts/**`, `sdk/coordination/**`, and `sdk/rust/Cargo.toml`.
+- Held by other instances (treated as occupied, never edited here):
+  - `#237` (`sdk/verify-client-crypto-completion`): `circula-client/**`, `circula-verify/**`, `sdk/rust/README.md`, `sdk/rust/Cargo.lock`, `circula-core/{src/lib.rs,tests/reexports.rs}`, `circula-crypto/{src/replay.rs,tests/replay_payloads.rs}`.
+  - `#238` (`sdk/site-verifier-and-ci-gates`): `site/**`, `.github/**`, `scripts/**`.
+  - `#232` (`proto/protocol-integrity-consolidation`): `docs/protocols/**`, `internal/statecommit/**`, `internal/verifyevidence/**`, `internal/disclosure/**`, `cmd/circula-verify-proto/**` (0 `sdk/` files).
+  - App PRs `#208–#218`, `#228–#230`, `#233–#236`, `#239–#241`: Go app, web, ops, docs (0 `sdk/` files).
+- Integration fix caught in Round 3: `#226` (`sdk/wasm-expanded-ops`) originally had an exhaustive `match &mut service_payload` in `circula-wasm/src/eval.rs:1981`, which would have broken `main` with `E0004` once `#237` added 16 variants to `ServicePayload`. Fixed in `#226` (`b035961`) so `#226` and `#237` compile cleanly in either merge order with zero warnings.
+- Nothing was merged without explicit owner authorization (D10).
 
 ## SDK PR Status
 
-### Merged into `main` (`7b3b9438`)
+### Merged into `main` (`2eca58e`)
 
 | PR | Branch | Merge SHA | What |
 |---|---|---|---|
-| `#199` | `claude-web/sdk/dedupe-core-crypto` | `8cd0c44` | canonical JSON, ct compare, length-prefix framing consolidated in `circula-crypto` |
-| `#200` | `claude-web/sdk/error-surface` | `32480d1` | `Display` and `core::error::Error` for core and econ error types |
-| `#197` | `claude-web/sdk/wasm-coverage` | `c6956c0` | wasm `export_preflight` (CPS-014) and `network_access_preflight` (CPS-015) |
-| `#195` | `claude-web/sdk/sdk-facade` | `fa29103` | `circula-sdk` facade crate and initial 3 examples |
-| `#198` | `claude-web/sdk/go-json-differential` | `845e0cd` | Rust vs Go canonical JSON differential (`known_defect_*` pins D1) |
-| `#201` | `claude-web/sdk/cps013-pins` | `3ad8ff2` | CPS-013 worked examples pinned as tests |
-| `#194` | `claude-web/sdk/kat-crypto` | `7b3b943` | RFC 8032, 4231, 5869, 9106 and AES-GCM known-answer tests |
+| `#194–#205` | `claude-web/sdk/*` | `8cd0c44`..`92e00eb` | All 12 Round 1 SDK PRs |
+| `#206` | `claude/backup-status-unsigned` | `010fbdf` | App backup-status unsigned flag |
+| `#207` | `nodata/wizardly-mendel-ucp0kv` | `ec82266` | Round 1 SDK coordination manifest |
+| `#220` | `sdk/crypto-sa13-crosschecks-ct` | `42e7a10` | SA-13, CT hex/MAC hardening, anchor/checkpoint cross-checks, Ed25519 torsion tests |
+| `#222` | `sdk/repair-203-snapshot-nostd` | `91d44d7` | Unconditional `core::error::Error` for `SnapshotError` + snapshot proptests |
+| `#223` | `sdk/repair-202-backup-hardening` | `e652671` | Fail-fast backup header check, CT base64, zeroize hardening, Argon2 container tests |
 
-### Open Draft PRs (Round 1 + Round 2)
+### Open Draft SDK PRs (Round 2 + Round 3 + External `#237`)
 
-All draft, zero pairwise conflicts, zero merges without authorization (D10).
+All draft, zero pairwise conflicts, verified together on `main@2eca58e`.
 
-| PR | Branch | Base | What | Decisions |
+| PR | Branch | Base | What | Status / Notes |
 |---|---|---|---|---|
-| `#196` | `claude-web/sdk/portability-matrix` | `main` | initial `sdk/rust/scripts/portability-matrix.sh` | — |
-| `#225` | `sdk/repair-196-portability-matrix` | `#196` | upgrade script: `circula-sdk`, `argon2`, ARM64/Windows/macOS, MSRV 1.85, reproducible WASM SHA-256, Node smoke | — |
-| `#205` | `claude-web/sdk/ledger-spec-gaps` | `main` | ledger kernel spec gaps SA-01, 02, 03, 08, 10, 11 | D7 |
-| `#224` | `sdk/repair-205-ledger-hardening` | `#205` | `CreditProjectionOverflow` mapping, exact `i128` reservation projection, 500-char bounds, `pending_incoming`, `balance_at_time`, proptests | D7 |
-| `#203` | `claude-web/sdk/snapshot-verifier` | `main` | offline `verify_snapshot` (CPS-002 §9.1 checks 1–5) | D12 |
-| `#222` | `sdk/repair-203-snapshot-nostd` | `#203` | fix E4 regression (`core::error::Error` without `std`) + permutation and `LedgerKernel` differential proptests | D12 |
-| `#204` | `claude-web/sdk/wasm-hardening` | `main` | wasm error hygiene and canonical integer strings (retargeted to `main` after `#197`) | D13, D7 |
-| `#226` | `sdk/wasm-expanded-ops` | `#204` | redact `verify_anchor_v2` JSON error + expose 7 spec-backed WASM operations (8 op tags) | D13 |
-| `#202` | `claude-web/sdk/secrets-hygiene` | `main` | scrub backup plaintext, AES key schedule, Argon2 working memory | D11 |
-| `#223` | `sdk/repair-202-backup-hardening` | `#202` | fail-fast header validation before alloc, 32-bit `u32::try_from`, single-parse `encrypt_backup`, `ZeroizeOnDrop`, CT base64, `decrypt_backup_zeroizing`, full Argon2 container tests | D11 |
-| `#219` | `sdk/core-wire-codes-conformance` | `main` | CPS-017 wire minor-unit codec, spec `.code()` helpers, `pending_incoming_sql`, econ hardening, 8 remaining conformance suites (19 suites / 852 vectors) | — |
-| `#220` | `sdk/crypto-sa13-crosschecks-ct` | `main` | SA-13 `LegacyAuditWithoutHead`, CT hex & zeroized MAC checks (verified in `-O2`/`-Oz` asm), anchor & checkpoint cross-artifact verification, Ed25519 torsion tests | — |
-| `#221` | `sdk/portability-dx-examples-lints` | `main` | packaging readiness, per-crate lints (0 warnings on rustc 1.100), `[profile.wasm-release]` (-36.7%), 4 new offline examples, `argon2` facade test, 25-check Node WASM smoke | — |
-| `#207` | `nodata/wizardly-mendel-ucp0kv` | `main` | initial SDK coordination manifest, handoff, and owner decision queue | D1–D13 |
+| `#219` | `sdk/core-wire-codes-conformance` | `main` | CPS-017 wire minor-unit codec, spec `.code()` helpers, `pending_incoming_sql`, econ hardening, 8 remaining conformance suites (19 suites / 852 vectors) | 8/8 CI green, review fixes (`d3b3cad`) |
+| `#221` | `sdk/portability-dx-examples-lints` | `main` | packaging readiness, per-crate lints (0 warnings on rustc 1.100), `[profile.wasm-release]`, 4 offline examples, `argon2` facade test, 25-check Node WASM smoke | 8/8 CI green, review fixes (`c2fd583`) |
+| `#224` | `sdk/repair-205-ledger-hardening` | `main` | `CreditProjectionOverflow` mapping, exact `i128` reservations, 500-char bounds, `pending_incoming`, `balance_at_time` (`u64` high-water), proptests | 8/8 CI green, review fixes (`c54d054`); D7 |
+| `#225` | `sdk/repair-196-portability-matrix` | `main` | upgraded `portability-matrix.sh`: `circula-sdk`, `argon2`, ARM64/Windows/macOS, MSRV 1.81/1.85, reproducible WASM SHA-256, Node smoke | 8/8 CI green, review fixes (`ada6feb`); 17/17 pass |
+| `#226` | `sdk/wasm-expanded-ops` | `main` | redact `verify_anchor_v2` error + 7 spec-backed WASM ops (8 op tags) + `#237` `ServicePayload` forward-compat fix (`b035961`) | Review fixes (`3e465c8`, `b035961`); D13 |
+| `#237` | `sdk/verify-client-crypto-completion` | `main` | *(external track)* `circula-verify` offline commands, `circula-client` zeroization/headers/filters, `replay.rs` parity, `core/lib.rs` re-exports, `sdk/rust/README.md` | 8/8 CI green, verified compatible with all SDK PRs |
+| `#242` | `sdk/crypto-statecommit-merkle` | `main` | `circula-crypto::{merkle, commitment}`: RFC 6962 SHA-256 Merkle proofs, canonical `StateCommitment`, `LedgerTransition` chain, Ed25519 state checkpoints with Go `internal/statecommit` parity + 28 `checkpoint-v1` vectors | 159 crypto tests, Go `go1.26.12` bit-for-bit parity, MSRV 1.85.0; D3 |
+| `#243` | `sdk/offline-verification-bundle` | `#221` | `circula-sdk::offline`: `no_std` unified CPS-002 §9.1 + LED-6 + CPS-013 §4.1/§6.4(4) bundle + `snapshot_audit_bundle` example | 31/31 `--all-features`, 26/26 `--no-default-features`, MSRV 1.85.0; D2/D3/D12 |
+| `#244` | `sdk/wasm-offline-verifiers` | `#226` | `circula-wasm`: `verify_snapshot`, SA-13 `verify_audit_chain`, `verify_anchor_against_chains`, `verify_checkpoint_quorum`, `verify_*_against_audit_chain`, `verify_checkpoint_progression` | 57/57 wasm tests, MSRV 1.85.0, Node WASM runtime; D2/D3/D12/D13 |
+| `#227` | `sdk/coordination-round2-refresh` | `main` | this refreshed coordination manifest, handoff, and owner decision queue | retargeted to `main`, zero conflicts |
 
 ## Suggested merge order (needs owner authorization, D10)
 
-1. **Zero-decision base-`main` PRs (can merge in any order):** `#196` → `#225`, `#219`, `#220`, `#221`.
-2. **Core & WASM stacks (after D7/D12/D13 review):**
-   - `#205` → `#224`
-   - `#203` → `#222` (merge `#222` immediately after `#203` so `SnapshotError` keeps unconditional `core::error::Error`)
-   - `#204` → `#226`
-3. **Secrets / lockfile stack (after D11 review):** `#202` → `#223` (clean 3-way merge over `Cargo.lock`, zero conflicts).
-4. **Coordination docs last:** `#207` → this refresh PR.
+1. **Zero-decision base-`main` PRs (any order):** `#219`, `#225`, `#221` → `#243`, `#237`.
+2. **Ledger, Crypto & WASM PRs (per D3/D7/D12/D13):** `#224`, `#242`, `#226` → `#244` (note `#226` includes `b035961` so `#226` and `#237` merge cleanly in either order).
+3. **Site/CI PR (`#238`)** after its lint job is green on that instance's branch.
+4. **Coordination docs (`#227`)** last.
 
-Integrated trial merge of all remaining open PRs (`#196`, `#202–#205`, `#219–#226`) onto `main` (`3ad8ff2` + `#194` = `7b3b9438`) had **zero conflicts** and passed `cargo fmt`, `cargo clippy --all-targets -D warnings`, `cargo test --locked --workspace` (**477 passed, 0 failed**), `RUSTDOCFLAGS="-D warnings" cargo doc`, `cargo package`, `circula-conformance` (**19 suites / 852 vectors**), `portability-matrix.sh` (**15 pass / 0 fail**, 7 cross targets, reproducible WASM SHA-256), `wasm_node_smoke.mjs` (**25/25**), `rust-licenses.py`, `check-hygiene.sh`, `gitleaks` (0 leaks), `TestRustClientLive` (**95/95**), `TestRustSignedBackupLive` (**8/8**), `TestRustServiceFingerprints`, and `TestRustRollbackParity`.
+Integrated trial merge of all 9 open SDK code PRs (`#219`, `#221`, `#224`, `#225`, `#226`, `#237`, `#242`, `#243`, `#244`) onto `main@2eca58e` had **zero conflicts** and passed `cargo fmt`, `cargo clippy --all-targets -D warnings`, `cargo test --locked --workspace` (**554 passed, 0 failed**), `RUSTDOCFLAGS="-D warnings" cargo doc` (**0 warnings**), `circula-conformance` (**19 suites / 852 vectors**), `portability-matrix.sh --msrv` (**17 pass / 0 fail / 0 skip**, incl. real Rust `1.81.0` & `1.85.0` MSRV, 7 cross targets, reproducible WASM `sha256=c72b5055280b6ad66c456421cdb66f2cbdcdc16f572c74dfc52c1da2d1f933aa`), `wasm-release` (`948,597 B`) + `wasm_node_smoke.mjs` (**25/25**), `rust-licenses.py` (`86` crates), `check-hygiene.sh --qa043-only`, `gitleaks` (`0` leaks), `TestRustClientLive` (**95/95**), `TestRustSignedBackupLive` (**8/8**), `TestRustServiceFingerprints`, and `TestRustRollbackParity`.
 
-## Handoffs to the other Claude Code instance (files they hold)
+## Handoffs to other instances / protocol owners
 
-1. `sdk/rust/README.md`: add a `circula-sdk` row, mention `circula-core::snapshot` (once `#203` merges), `circula-core::money` wire codec (`#219`), SA-13 & cross-artifact crypto checks (`#220`), expanded WASM operations (`#197`/`#226`), and remove the stale CPS-002 claim the kernel now implements.
-2. `site/app.js` lines 598 to 610: the "Anchor Verified" label on a missing MAC (D2). Also check `format_amount` demo behaviour against `#204` (canonical money strings only).
-3. `circula-client`: `BearerToken` (`types.rs:450–479`) already derives `Zeroize, ZeroizeOnDrop` and redacts `Debug`; remaining SEC-07..10 work is auditing request/transport header copies.
-4. `circula-verify`: `lib.rs:35` already uses `circula_crypto::secret::ct_eq_slices`; remaining items are scrubbing the key-file read buffer in `cli.rs:531–542` (SEC-11) and deduplicating `validate_checkpoint_payload` (`lib.rs:48`) against `circula_crypto::checkpoint::validate_payload_invariants`.
-5. CI wiring (`.github`, `scripts`): add `-p circula-sdk` to the `no_std` check in `.github/workflows/ci.yml:327`, add `cargo test --locked -p circula-crypto --features argon2`, and optionally run `sdk/rust/scripts/portability-matrix.sh --install-targets --msrv` on a schedule.
-
-## Handoffs to protocol owners (spec text, read-only for this swarm)
-
-- Shared vectors are missing for: CPS-002 §5.3 proposal gates, `tx.decline` and `tx.cancel` replay, and witness tampering on snapshots.
-- CPS-002 administrator cancellation is specified (`CPS-003-transition-recovery.md:10`, `docs/specs/03-domain-model.md:196`) and implemented in Go; kernel lacks an administrator role input.
-- Dispute reversal needs a dispute object the kernel does not model.
-- Snapshot verifier unspecified parts: see D12.
-- Post-merge cleanup once `#203` and `#205` both land on `main`: re-export `#205`'s `ProposalGuards`, `ExitTransferRequest`, `DEFAULT_MAX_OPEN_*` and `#203`'s `snapshot::*` from `circula-core/src/lib.rs`, remove dead `#[cfg(feature = "std")] extern crate std;` in `circula-core/src/lib.rs`, and wire an offline CPS-002 §9.1 (checks 1–6) + LED-6 + anchor/checkpoint bundle helper in `circula-sdk`.
-
-## Unapproved or not implemented, on purpose
-
-Reputation, Economic Trust Score, Sponsorship Credit, governance engine, hybrid recovery, any SQL, blockchain or consensus choice, the CPS-017 capability-negotiation operation (D4), the `circula.idem.v1` helper (D5), checkpoint payload enforcement (D3), anchor fail-closed (D2).
+- **External `#237` (`sdk/verify-client-crypto-completion`):** Already covers `sdk/rust/README.md`, `circula-client` header/body zeroization, `circula-verify` checkpoint deduplication + offline snapshot/rollback/chain commands, `circula-crypto::replay` full Go parity, and `circula-core/src/lib.rs` re-exports.
+- **External `#238` (`sdk/site-verifier-and-ci-gates`):** Covers `site/app.js` MAC status (D2), browser quorum verifier, and CI wiring (`circula-sdk --no-default-features`, `circula-crypto --features argon2`). Its `vet, gofmt, golangci-lint, govulncheck` job currently fails and belongs to that instance.
+- **Protocol owners (`#232`):** Once `#232` merges, `circula-conformance` can promote the 20 additive SHA-256 pins and execute `checkpoint-v1-vectors.json` (already pinned inline in `#242`), `mutual-credit-extended-vectors.json`, and `disclosure-vectors.json` directly from `docs/protocols/`. Note: `DISC-13` (`terms_accepted` before `payer_blocked`) was verified already aligned in `circula-core::ledger::propose_transfer_guarded`.
+- **Optional next-round privacy module:** `circula-crypto::disclosure` (`circula.disclosure.v1` / `circula.witness.anchor.v1`, salted field commitments + selective Merkle disclosure + audience-scoped pseudonyms + blinded witnesses) can follow once `#242` (`circula-crypto::merkle`) lands.
 
 ## Qualification status
 
-- Test policy followed: targeted functional tests, compile and cross-target checks, property tests, regression tests, known-answer tests, conformance suites, live Go-Rust interop, and reproducible WASM build check. No fuzzing, stress, or broad audit was run.
-- Not verified: Rust 1.81 / 1.85 MSRV toolchains, scrubbing off x86-64, snapshot verifier against a real database, wasm in a real browser (Node.js smoke only), native linking/tests on macOS and Windows runners.
+- Verified on live toolchains: `rustc 1.100.0`, **MSRV `1.81.0` (`circula-core`, `circula-econ`)**, **MSRV `1.85.0` (full 8-crate workspace + `no_std`)**, 7 compilation targets, reproducible WASM SHA-256, Go `go1.26.12` bit-for-bit `statecommit` parity, live Go-Rust client & backup interop, and `-O2`/`-Oz` x86-64 asm constant-time inspection.
+- Remaining deferred qualification: fuzzing, stress and soak, broad external security audit, scrubbing off x86-64, snapshot verifier against a live SQLite database, WASM in a real browser, and native linking/tests on macOS and Windows runners.
 - Nothing here is production-ready until deferred qualification and open owner decisions (D1–D13) are completed.

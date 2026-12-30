@@ -1,36 +1,40 @@
 {
   "schema": "circula-sdk-ownership/1",
-  "generated_by": "SDK swarm Round 2 consolidation (stacked on PR #207)",
+  "generated_by": "SDK swarm Round 3 consolidation (retargeted onto main@2eca58e)",
   "session": "https://claude.ai/code/session_01KtKj8mzxRYxtn8PtzRRht6",
   "repo": "djshellshoxxx/circula",
   "base_branch": "main",
-  "base_sha": "7b3b9438e09aa181e4ca8b2dab512c6200fa756d",
+  "base_sha": "2eca58ed9909488b7e67b04e70c5207dba95ca86",
   "round1_base_sha": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
   "round2_start_sha": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
   "scope": {
     "owned": [
-      "sdk/rust/crates/circula-core/**",
+      "sdk/rust/crates/circula-core/** (except src/lib.rs & tests/reexports.rs currently held by #237)",
       "sdk/rust/crates/circula-econ/**",
-      "sdk/rust/crates/circula-crypto/**",
+      "sdk/rust/crates/circula-crypto/** (except src/replay.rs & tests/replay_payloads.rs currently held by #237)",
       "sdk/rust/crates/circula-wasm/**",
       "sdk/rust/crates/circula-conformance/**",
       "sdk/rust/crates/circula-sdk/**",
       "sdk/rust/scripts/**",
       "sdk/coordination/**",
-      "sdk/rust/Cargo.toml (workspace metadata/deps/profiles for owned crates only)",
-      "sdk/rust/Cargo.lock (SDK dependency edges only)"
+      "sdk/rust/Cargo.toml (workspace metadata/deps/profiles for owned crates only)"
     ],
-    "occupied_by_other_instance": [
-      "sdk/rust/crates/circula-client/**",
-      "sdk/rust/crates/circula-verify/**",
-      "sdk/rust/README.md",
-      "docs/**",
-      "internal/**",
-      "cmd/**",
-      "site/**",
-      "e2e/**",
-      "scripts/**",
-      ".github/**"
+    "occupied_by_other_instances": [
+      "sdk/rust/crates/circula-client/** (#237)",
+      "sdk/rust/crates/circula-verify/** (#237)",
+      "sdk/rust/README.md (#237)",
+      "sdk/rust/Cargo.lock (#237)",
+      "sdk/rust/crates/circula-core/src/lib.rs (#237)",
+      "sdk/rust/crates/circula-core/tests/reexports.rs (#237)",
+      "sdk/rust/crates/circula-crypto/src/replay.rs (#237)",
+      "sdk/rust/crates/circula-crypto/tests/replay_payloads.rs (#237)",
+      "site/** (#238)",
+      ".github/** (#238)",
+      "scripts/** (#238)",
+      "docs/** (#232, #239, #240)",
+      "internal/** (#232, #208-#215, #228-#230, #234, #236, #239-#241)",
+      "cmd/** (#216-#218, #232, #240)",
+      "e2e/** (#239, #240)"
     ],
     "occupied_prs": [
       {
@@ -58,19 +62,31 @@
         "pr": 206,
         "branch": "claude/backup-status-unsigned",
         "base": "main",
+        "state": "merged",
+        "merge_sha": "010fbdf"
+      },
+      {
+        "pr": 237,
+        "branch": "sdk/verify-client-crypto-completion",
+        "base": "main",
+        "head_sha": "8307dcf756f3d9f0f59d643c204e14ba88cc909e",
         "state": "draft",
-        "note": "Go app and docs only (0 sdk/ files)"
+        "note": "External SDK track: circula-verify, circula-client, replay.rs, core/lib.rs re-exports, sdk/rust/README.md, Cargo.lock. Zero file overlap with #219, #221, #224-#226, #242-#244."
+      },
+      {
+        "pr": 238,
+        "branch": "sdk/site-verifier-and-ci-gates",
+        "base": "main",
+        "state": "draft",
+        "note": "External site & CI track: site/**, .github/**, scripts/**."
+      },
+      {
+        "pr": 232,
+        "branch": "proto/protocol-integrity-consolidation",
+        "base": "main",
+        "state": "draft",
+        "note": "Protocol integrity track: docs/protocols/**, internal/statecommit/**, internal/verifyevidence/**, internal/disclosure/**, cmd/circula-verify-proto/** (0 sdk/ files)."
       }
-    ],
-    "other_active_non_sdk_prs": [
-      208,
-      209,
-      210,
-      211,
-      212,
-      213,
-      214,
-      215
     ],
     "excluded_by_brief": [
       "app, UI, server, database migrations, deployment, admin apps",
@@ -87,7 +103,7 @@
   ],
   "consolidation": {
     "eligible_refs": 0,
-    "note": "PRs #191-#193, #194, #195, #197, #198, #199, #200, and #201 are merged on main (7b3b9438). No other remote branch contains unmerged Rust SDK changes. Open PRs #206 and #208-#215 touch 0 sdk/ files. Branch docs/protocol-specification-formalization (PR #167) remains superseded."
+    "note": "All 12 Round 1 SDK PRs (#194-#205), #206, #207, and Round 2 PRs #220, #222, #223 are merged on main (2eca58e). Fixed #226 vs #237 ServicePayload exhaustive-match build break in #226 (b035961). All 9 open SDK branches (#219, #221, #224-#226, #237, #242-#244) merge onto main@2eca58e with zero conflicts."
   },
   "tasks": [
     {
@@ -96,17 +112,10 @@
       "branch": "claude-web/sdk/kat-crypto",
       "head_sha": "0c81b1c9e173f1248de419761369441e8591448f",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
       "state": "merged",
       "merged": true,
-      "merge_sha": "7b3b9438e09aa181e4ca8b2dab512c6200fa756d",
+      "merge_sha": "7b3b943",
       "summary": "RFC and NIST known-answer tests for circula-crypto",
-      "owned_files": [
-        "sdk/rust/crates/circula-crypto/tests/known_answer.rs"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [],
-      "review": "approved",
       "classification": "merged"
     },
     {
@@ -115,27 +124,10 @@
       "branch": "claude-web/sdk/sdk-facade",
       "head_sha": "841fcb260aa8ef759471618e5f54f098cef4043c",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
       "state": "merged",
       "merged": true,
-      "merge_sha": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
-      "summary": "circula-sdk facade crate and examples",
-      "owned_files": [
-        "sdk/rust/Cargo.lock",
-        "sdk/rust/Cargo.toml",
-        "sdk/rust/crates/circula-sdk/Cargo.toml",
-        "sdk/rust/crates/circula-sdk/README.md",
-        "sdk/rust/crates/circula-sdk/examples/audit_chain_verify.rs",
-        "sdk/rust/crates/circula-sdk/examples/ledger_transfer.rs",
-        "sdk/rust/crates/circula-sdk/examples/money_roundtrip.rs",
-        "sdk/rust/crates/circula-sdk/src/lib.rs",
-        "sdk/rust/crates/circula-sdk/tests/facade_surface.rs"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [
-        "D7"
-      ],
-      "review": "approved after body fix",
+      "merge_sha": "fa29103",
+      "summary": "circula-sdk facade crate and initial 3 examples",
       "classification": "merged"
     },
     {
@@ -144,17 +136,11 @@
       "branch": "claude-web/sdk/portability-matrix",
       "head_sha": "5a1fbf93b85c825466a395b4d7914427bb66e7b3",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
-      "summary": "portability matrix script (upgraded in stacked PR #225)",
-      "owned_files": [
-        "sdk/rust/scripts/portability-matrix.sh"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [],
-      "review": "approved after script fix",
-      "classification": "implemented"
+      "state": "merged",
+      "merged": true,
+      "merge_sha": "92e00eb",
+      "summary": "initial portability matrix script (upgraded in #225)",
+      "classification": "merged"
     },
     {
       "id": "wasm-coverage",
@@ -162,22 +148,10 @@
       "branch": "claude-web/sdk/wasm-coverage",
       "head_sha": "830363f65a3311aac04a403015d6af339b5c4744",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
       "state": "merged",
       "merged": true,
       "merge_sha": "c6956c0",
-      "summary": "wasm CPS-014 export and CPS-015 network access preflight",
-      "owned_files": [
-        "sdk/rust/crates/circula-wasm/README.md",
-        "sdk/rust/crates/circula-wasm/src/eval.rs",
-        "sdk/rust/crates/circula-wasm/src/eval/preflight.rs",
-        "sdk/rust/crates/circula-wasm/tests/wasm_node_smoke.mjs"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [
-        "D4"
-      ],
-      "review": "approved",
+      "summary": "wasm CPS-014 export and CPS-015 network access preflights",
       "classification": "merged"
     },
     {
@@ -186,21 +160,10 @@
       "branch": "claude-web/sdk/go-json-differential",
       "head_sha": "53626a658d650faf1b06f72b1978bb48a1b0a2de",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
       "state": "merged",
       "merged": true,
       "merge_sha": "845e0cd",
       "summary": "Rust vs Go canonical JSON differential",
-      "owned_files": [
-        "sdk/rust/crates/circula-conformance/tests/fixtures/go_json_vectors.json",
-        "sdk/rust/crates/circula-conformance/tests/go_json_differential.rs",
-        "sdk/rust/crates/circula-conformance/tools/gen_go_json_vectors.go"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [
-        "D1"
-      ],
-      "review": "approved",
       "classification": "merged"
     },
     {
@@ -209,28 +172,10 @@
       "branch": "claude-web/sdk/dedupe-core-crypto",
       "head_sha": "bd2287421d4a0460c5936dea5c83c8c5cc203a8a",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
       "state": "merged",
       "merged": true,
       "merge_sha": "8cd0c44",
       "summary": "consolidate framing, ct compare, canonical JSON in circula-crypto",
-      "owned_files": [
-        "sdk/rust/crates/circula-crypto/src/anchor.rs",
-        "sdk/rust/crates/circula-crypto/src/checkpoint.rs",
-        "sdk/rust/crates/circula-crypto/src/framing.rs",
-        "sdk/rust/crates/circula-crypto/src/go_json.rs",
-        "sdk/rust/crates/circula-crypto/src/lib.rs",
-        "sdk/rust/crates/circula-crypto/src/manifest.rs",
-        "sdk/rust/crates/circula-crypto/src/replay.rs",
-        "sdk/rust/crates/circula-crypto/src/rollback.rs"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [
-        "D1",
-        "D2",
-        "D3"
-      ],
-      "review": "approved after body fix",
       "classification": "merged"
     },
     {
@@ -239,31 +184,10 @@
       "branch": "claude-web/sdk/error-surface",
       "head_sha": "38649bf6ed8029c85a9d1ac0173a96112f30bd8e",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
       "state": "merged",
       "merged": true,
       "merge_sha": "32480d1",
       "summary": "Display and core::error::Error for core and econ errors",
-      "owned_files": [
-        "sdk/rust/crates/circula-core/src/capacity.rs",
-        "sdk/rust/crates/circula-core/src/dispute.rs",
-        "sdk/rust/crates/circula-core/src/dual_control.rs",
-        "sdk/rust/crates/circula-core/src/export.rs",
-        "sdk/rust/crates/circula-core/src/money.rs",
-        "sdk/rust/crates/circula-core/src/network_access.rs",
-        "sdk/rust/crates/circula-core/src/state.rs",
-        "sdk/rust/crates/circula-core/src/version.rs",
-        "sdk/rust/crates/circula-econ/src/activity.rs",
-        "sdk/rust/crates/circula-econ/src/budget.rs",
-        "sdk/rust/crates/circula-econ/src/controller.rs",
-        "sdk/rust/crates/circula-econ/src/reward.rs",
-        "sdk/rust/crates/circula-econ/src/signal.rs"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [
-        "D7"
-      ],
-      "review": "approved",
       "classification": "merged"
     },
     {
@@ -272,19 +196,10 @@
       "branch": "claude-web/sdk/cps013-pins",
       "head_sha": "ed9fe98335b64c00f63a7b91ed418019a2e74d72",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
       "state": "merged",
       "merged": true,
-      "merge_sha": "3ad8ff2db73f197b8e7e474d9a00635d1dd10e34",
+      "merge_sha": "3ad8ff2",
       "summary": "CPS-013 worked examples as tests",
-      "owned_files": [
-        "sdk/rust/crates/circula-crypto/tests/cps013_worked_examples.rs"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [
-        "D6"
-      ],
-      "review": "approved",
       "classification": "merged"
     },
     {
@@ -293,22 +208,11 @@
       "branch": "claude-web/sdk/secrets-hygiene",
       "head_sha": "8596727269d91e728bfac36ce2d1ffc9e374e584",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
-      "summary": "scrub backup plaintext, AES key schedule, Argon2 memory (hardened in stacked PR #223)",
-      "owned_files": [
-        "sdk/rust/Cargo.lock",
-        "sdk/rust/crates/circula-crypto/Cargo.toml",
-        "sdk/rust/crates/circula-crypto/src/backup.rs",
-        "sdk/rust/crates/circula-crypto/tests/backup_scrub.rs"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [
-        "D11"
-      ],
-      "review": "changes requested, addressed; follow-up hardening in #223",
-      "classification": "implemented"
+      "state": "merged",
+      "merged": true,
+      "merge_sha": "8f6cfcf",
+      "summary": "scrub backup plaintext, AES key schedule, Argon2 memory",
+      "classification": "merged"
     },
     {
       "id": "snapshot-verifier",
@@ -316,21 +220,11 @@
       "branch": "claude-web/sdk/snapshot-verifier",
       "head_sha": "a8de9f2cbd3f1d1543c1aa009e8f26a81a167b03",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
-      "summary": "offline verify_snapshot (CPS-002 9.1 checks 1-5; E4 no_std fix + proptests in stacked PR #222)",
-      "owned_files": [
-        "sdk/rust/crates/circula-core/src/lib.rs",
-        "sdk/rust/crates/circula-core/src/snapshot.rs",
-        "sdk/rust/crates/circula-core/tests/snapshot_verify.rs"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [
-        "D12"
-      ],
-      "review": "follow-up E4 core::error::Error fix queued in #222",
-      "classification": "implemented"
+      "state": "merged",
+      "merged": true,
+      "merge_sha": "84d78ed",
+      "summary": "offline verify_snapshot (CPS-002 9.1 checks 1-5)",
+      "classification": "merged"
     },
     {
       "id": "wasm-hardening",
@@ -338,25 +232,11 @@
       "branch": "claude-web/sdk/wasm-hardening",
       "head_sha": "471b6775675592239c2e4b50d58540b238c7b3e6",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
-      "summary": "wasm error hygiene and canonical integer strings (retargeted to main after #197 merged; extended in stacked PR #226)",
-      "owned_files": [
-        "sdk/rust/crates/circula-wasm/README.md",
-        "sdk/rust/crates/circula-wasm/src/eval.rs",
-        "sdk/rust/crates/circula-wasm/src/eval/preflight.rs",
-        "sdk/rust/crates/circula-wasm/src/ffi.rs",
-        "sdk/rust/crates/circula-wasm/tests/canonical_integers.rs",
-        "sdk/rust/crates/circula-wasm/tests/error_hygiene.rs"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [
-        "D13",
-        "D7"
-      ],
-      "review": "approved on re-review; minor hygiene fix + 7 new ops in #226",
-      "classification": "implemented"
+      "state": "merged",
+      "merged": true,
+      "merge_sha": "012a3fd",
+      "summary": "wasm error hygiene and canonical integer strings",
+      "classification": "merged"
     },
     {
       "id": "ledger-spec-gaps",
@@ -364,32 +244,65 @@
       "branch": "claude-web/sdk/ledger-spec-gaps",
       "head_sha": "db80d9b6c6c553c0ef585bc52b92fdc1706027ea",
       "base_branch": "main",
-      "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
-      "summary": "ledger kernel spec gaps SA-01,02,03,08,10,11 (follow-up overflow/bounds/queries in stacked PR #224)",
-      "owned_files": [
-        "sdk/rust/crates/circula-conformance/src/acceptance.rs",
-        "sdk/rust/crates/circula-core/src/ledger.rs",
-        "sdk/rust/crates/circula-core/tests/ledger_error_codes.rs",
-        "sdk/rust/crates/circula-core/tests/ledger_exit.rs",
-        "sdk/rust/crates/circula-core/tests/ledger_proposal_gates.rs",
-        "sdk/rust/crates/circula-core/tests/ledger_proposals.rs"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [
-        "D7"
-      ],
-      "review": "changes requested, addressed; follow-up hardening in #224",
-      "classification": "implemented"
+      "state": "merged",
+      "merged": true,
+      "merge_sha": "ca263f1",
+      "summary": "ledger kernel spec gaps SA-01,02,03,08,10,11",
+      "classification": "merged"
+    },
+    {
+      "id": "coordination-round1",
+      "pr": 207,
+      "branch": "nodata/wizardly-mendel-ucp0kv",
+      "base_branch": "main",
+      "state": "merged",
+      "merged": true,
+      "merge_sha": "ec82266",
+      "summary": "Round 1 SDK ownership manifest, handoff, and owner decisions",
+      "classification": "merged"
+    },
+    {
+      "id": "crypto-sa13-crosschecks-ct",
+      "pr": 220,
+      "branch": "sdk/crypto-sa13-crosschecks-ct",
+      "head_sha": "ec4aae13da8ff375c08846915d19acd6fdedc9cf",
+      "base_branch": "main",
+      "state": "merged",
+      "merged": true,
+      "merge_sha": "42e7a10",
+      "summary": "SA-13 LegacyAuditWithoutHead, CT hex & zeroized MAC checks, anchor/checkpoint cross-artifact verification, Ed25519 torsion tests",
+      "classification": "merged"
+    },
+    {
+      "id": "repair-203-snapshot-nostd",
+      "pr": 222,
+      "branch": "sdk/repair-203-snapshot-nostd",
+      "head_sha": "3e3e2d5041b0a4ac6c8619c8db37cf47f45957a4",
+      "base_branch": "main",
+      "state": "merged",
+      "merged": true,
+      "merge_sha": "91d44d7",
+      "summary": "unconditional core::error::Error for SnapshotError + permutation/LedgerKernel proptests",
+      "classification": "merged"
+    },
+    {
+      "id": "repair-202-backup-hardening",
+      "pr": 223,
+      "branch": "sdk/repair-202-backup-hardening",
+      "head_sha": "ea868e15114d5425db13c1f7a05beff303aac443",
+      "base_branch": "main",
+      "state": "merged",
+      "merged": true,
+      "merge_sha": "e652671",
+      "summary": "fail-fast header check before alloc, 32-bit u32::try_from, single-parse encrypt_backup, ZeroizeOnDrop, CT base64, decrypt_backup_zeroizing, Argon2 container tests",
+      "classification": "merged"
     },
     {
       "id": "core-wire-codes-conformance",
       "pr": 219,
       "branch": "sdk/core-wire-codes-conformance",
-      "head_sha": "c4a35cdfc7e2a38db31fba94b8f0df90b054569e",
+      "head_sha": "d3b3cadeed5ddf130fee5a0f1329e0f137fd1ddb",
       "base_branch": "main",
-      "base_sha_when_started": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
       "state": "draft",
       "merged": false,
       "summary": "CPS-017 wire minor-unit codec, spec error codes, pending_incoming_sql, econ hardening, and 8 remaining conformance suites (852 vectors)",
@@ -412,47 +325,18 @@
       ],
       "depends_on_prs": [],
       "owner_decisions": [],
-      "review": "verified locally and in full integrated build",
-      "classification": "implemented"
-    },
-    {
-      "id": "crypto-sa13-crosschecks-ct",
-      "pr": 220,
-      "branch": "sdk/crypto-sa13-crosschecks-ct",
-      "head_sha": "ec4aae13da8ff375c08846915d19acd6fdedc9cf",
-      "base_branch": "main",
-      "base_sha_when_started": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
-      "state": "draft",
-      "merged": false,
-      "summary": "SA-13 LegacyAuditWithoutHead, branchless CT hex & zeroized raw MAC checks, anchor/checkpoint cross-artifact verification, Ed25519 torsion tests",
-      "owned_files": [
-        "sdk/rust/crates/circula-crypto/src/audit.rs",
-        "sdk/rust/crates/circula-crypto/src/anchor.rs",
-        "sdk/rust/crates/circula-crypto/src/checkpoint.rs",
-        "sdk/rust/crates/circula-crypto/src/manifest.rs",
-        "sdk/rust/crates/circula-crypto/src/secret.rs",
-        "sdk/rust/crates/circula-crypto/src/replay.rs",
-        "sdk/rust/crates/circula-crypto/src/rollback.rs",
-        "sdk/rust/crates/circula-crypto/src/lib.rs",
-        "sdk/rust/crates/circula-crypto/README.md",
-        "sdk/rust/crates/circula-crypto/tests/cross_artifact_verify.rs",
-        "sdk/rust/crates/circula-crypto/tests/ed25519_strict_edge_cases.rs"
-      ],
-      "depends_on_prs": [],
-      "owner_decisions": [],
-      "review": "verified locally (incl. -O2/-Oz asm CT inspection) and in full integrated build",
+      "review": "8/8 CI green, review findings addressed (d3b3cad)",
       "classification": "implemented"
     },
     {
       "id": "portability-dx-examples-lints",
       "pr": 221,
       "branch": "sdk/portability-dx-examples-lints",
-      "head_sha": "b6bcf1a68f10bc9ec5e6f3fd68da98a3f03c8c68",
+      "head_sha": "c2fd58384b036985458f958eff175f7823eb0310",
       "base_branch": "main",
-      "base_sha_when_started": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
       "state": "draft",
       "merged": false,
-      "summary": "packaging readiness, per-crate lints (0 warnings on rustc 1.100), wasm-release profile (-36.7%), 4 new offline examples, argon2 facade test, hardened 25-check Node WASM smoke",
+      "summary": "packaging readiness, per-crate lints (0 warnings on rustc 1.100), wasm-release profile, 4 new offline examples, argon2 facade test, hardened 25-check Node WASM smoke",
       "owned_files": [
         "sdk/rust/Cargo.toml",
         "sdk/rust/crates/circula-core/Cargo.toml",
@@ -473,166 +357,188 @@
       ],
       "depends_on_prs": [],
       "owner_decisions": [],
-      "review": "verified locally and in full integrated build",
-      "classification": "implemented"
-    },
-    {
-      "id": "repair-203-snapshot-nostd",
-      "pr": 222,
-      "branch": "sdk/repair-203-snapshot-nostd",
-      "head_sha": "3e3e2d5041b0a4ac6c8619c8db37cf47f45957a4",
-      "base_branch": "claude-web/sdk/snapshot-verifier",
-      "base_sha_when_started": "a8de9f2cbd3f1d1543c1aa009e8f26a81a167b03",
-      "state": "draft",
-      "merged": false,
-      "summary": "unconditional core::error::Error for SnapshotError + permutation/LedgerKernel proptests",
-      "owned_files": [
-        "sdk/rust/crates/circula-core/src/snapshot.rs",
-        "sdk/rust/crates/circula-core/tests/snapshot_verify.rs"
-      ],
-      "depends_on_prs": [
-        203
-      ],
-      "owner_decisions": [
-        "D12"
-      ],
-      "review": "verified locally and in full integrated build",
-      "classification": "implemented"
-    },
-    {
-      "id": "repair-202-backup-hardening",
-      "pr": 223,
-      "branch": "sdk/repair-202-backup-hardening",
-      "head_sha": "ea868e15114d5425db13c1f7a05beff303aac443",
-      "base_branch": "claude-web/sdk/secrets-hygiene",
-      "base_sha_when_started": "8596727269d91e728bfac36ce2d1ffc9e374e584",
-      "state": "draft",
-      "merged": false,
-      "summary": "fail-fast header check before alloc, 32-bit u32::try_from, single-parse encrypt_backup, ZeroizeOnDrop BackupSecretKind, CT base64, decrypt_backup_zeroizing, full Argon2 container tests",
-      "owned_files": [
-        "sdk/rust/crates/circula-crypto/src/backup.rs",
-        "sdk/rust/crates/circula-crypto/tests/backup_scrub.rs"
-      ],
-      "depends_on_prs": [
-        202
-      ],
-      "owner_decisions": [
-        "D11"
-      ],
-      "review": "verified locally and in full integrated build",
+      "review": "8/8 CI green, review findings addressed (c2fd583)",
       "classification": "implemented"
     },
     {
       "id": "repair-205-ledger-hardening",
       "pr": 224,
       "branch": "sdk/repair-205-ledger-hardening",
-      "head_sha": "564c6b0c9997d4313289c8ec49dbe0452cd0b904",
-      "base_branch": "claude-web/sdk/ledger-spec-gaps",
-      "base_sha_when_started": "db80d9b6c6c553c0ef585bc52b92fdc1706027ea",
+      "head_sha": "c54d054eb1eaddd21f829f4322ef3a251604c24b",
+      "base_branch": "main",
       "state": "draft",
       "merged": false,
-      "summary": "CreditProjectionOverflow mapping, exact i128 reservation projection, 500-char bounds, pending_incoming, balance_at_time, expanded ledger proptests",
+      "summary": "CreditProjectionOverflow mapping, exact i128 reservation projection, 500-char bounds, pending_incoming, balance_at_time (u64 high-water ledger_seq), expanded proptests",
       "owned_files": [
         "sdk/rust/crates/circula-core/src/ledger.rs",
         "sdk/rust/crates/circula-core/tests/ledger_error_codes.rs",
         "sdk/rust/crates/circula-core/tests/ledger_exit.rs",
         "sdk/rust/crates/circula-core/tests/ledger_proposals.rs"
       ],
-      "depends_on_prs": [
-        205
-      ],
+      "depends_on_prs": [],
       "owner_decisions": [
         "D7"
       ],
-      "review": "verified locally and in full integrated build",
+      "review": "8/8 CI green, review findings addressed (c54d054)",
       "classification": "implemented"
     },
     {
       "id": "repair-196-portability-matrix",
       "pr": 225,
       "branch": "sdk/repair-196-portability-matrix",
-      "head_sha": "370cadf45ebdb1a11268532d4e290a5092979268",
-      "base_branch": "claude-web/sdk/portability-matrix",
-      "base_sha_when_started": "5a1fbf93b85c825466a395b4d7914427bb66e7b3",
+      "head_sha": "ada6febc521818921ddd7dd1422c68ec1fdb5a79",
+      "base_branch": "main",
       "state": "draft",
       "merged": false,
-      "summary": "portability-matrix upgrade: circula-sdk + argon2, ARM64/Windows/macOS cross targets, MSRV 1.85, reproducible WASM SHA-256, Node smoke",
+      "summary": "portability-matrix upgrade: circula-sdk + argon2, ARM64/Windows/macOS cross targets, MSRV 1.81/1.85, reproducible WASM SHA-256, Node smoke",
       "owned_files": [
         "sdk/rust/scripts/portability-matrix.sh"
       ],
-      "depends_on_prs": [
-        196
-      ],
+      "depends_on_prs": [],
       "owner_decisions": [],
-      "review": "verified locally (15 pass, 0 fail, 2 opt-in msrv skips)",
+      "review": "8/8 CI green, review findings addressed (ada6feb); 17/17 pass incl. --msrv",
       "classification": "implemented"
     },
     {
       "id": "wasm-expanded-ops",
       "pr": 226,
       "branch": "sdk/wasm-expanded-ops",
-      "head_sha": "2e61aeda5659250b401ba56eb21d7a4021e0a44a",
-      "base_branch": "claude-web/sdk/wasm-hardening",
-      "base_sha_when_started": "471b6775675592239c2e4b50d58540b238c7b3e6",
+      "head_sha": "b0359612287ad2cfa7d021e0755ae5a59c6ad0ed",
+      "base_branch": "main",
       "state": "draft",
       "merged": false,
-      "summary": "redact verify_anchor_v2 JSON error + expose 7 spec-backed WASM operations (8 op tags) with vector and redaction tests",
+      "summary": "redact verify_anchor_v2 JSON error + expose 7 spec-backed WASM operations (8 op tags) + forward-compat fix for #237 ServicePayload variants",
       "owned_files": [
         "sdk/rust/crates/circula-wasm/README.md",
         "sdk/rust/crates/circula-wasm/src/eval.rs",
         "sdk/rust/crates/circula-wasm/src/eval/preflight.rs",
+        "sdk/rust/crates/circula-wasm/tests/error_hygiene.rs",
         "sdk/rust/crates/circula-wasm/tests/expanded_ops.rs"
       ],
-      "depends_on_prs": [
-        204
-      ],
+      "depends_on_prs": [],
       "owner_decisions": [
         "D13"
       ],
-      "review": "verified locally and in full integrated build",
+      "review": "review findings addressed (3e465c8) + #237 ServicePayload forward-compat fix (b035961)",
+      "classification": "implemented"
+    },
+    {
+      "id": "crypto-statecommit-merkle",
+      "pr": 242,
+      "branch": "sdk/crypto-statecommit-merkle",
+      "head_sha": "2070db8fdf64024df9e1a715f27083ed3e80f977",
+      "base_branch": "main",
+      "state": "draft",
+      "merged": false,
+      "summary": "RFC 6962 SHA-256 Merkle inclusion/consistency proofs, canonical StateCommitment, LedgerTransition chain, and Ed25519 state checkpoints with bit-for-bit Go internal/statecommit parity + 28 checkpoint-v1 vectors",
+      "owned_files": [
+        "sdk/rust/crates/circula-crypto/src/merkle.rs",
+        "sdk/rust/crates/circula-crypto/src/commitment.rs",
+        "sdk/rust/crates/circula-crypto/src/lib.rs",
+        "sdk/rust/crates/circula-crypto/README.md",
+        "sdk/rust/crates/circula-crypto/tests/statecommit_parity.rs"
+      ],
+      "depends_on_prs": [],
+      "owner_decisions": [
+        "D3"
+      ],
+      "review": "verified locally (159 crypto tests, Go go1.26.12 bit-for-bit parity, MSRV 1.85.0) and in 9-PR integrated build",
+      "classification": "implemented"
+    },
+    {
+      "id": "offline-verification-bundle",
+      "pr": 243,
+      "branch": "sdk/offline-verification-bundle",
+      "head_sha": "94776d2aa92a49326b1c4a88d14db077e42e3950",
+      "base_branch": "sdk/portability-dx-examples-lints",
+      "state": "draft",
+      "merged": false,
+      "summary": "no_std unified offline ledger snapshot + audit chain + LED-6 + anchor + checkpoint verification bundle (circula-sdk::offline) and snapshot_audit_bundle example",
+      "owned_files": [
+        "sdk/rust/crates/circula-sdk/src/offline.rs",
+        "sdk/rust/crates/circula-sdk/src/lib.rs",
+        "sdk/rust/crates/circula-sdk/Cargo.toml",
+        "sdk/rust/crates/circula-sdk/README.md",
+        "sdk/rust/crates/circula-sdk/tests/offline_bundle.rs",
+        "sdk/rust/crates/circula-sdk/examples/snapshot_audit_bundle.rs"
+      ],
+      "depends_on_prs": [
+        221
+      ],
+      "owner_decisions": [
+        "D2",
+        "D3",
+        "D12"
+      ],
+      "review": "verified locally (31/31 --all-features, 26/26 --no-default-features, MSRV 1.85.0) and in 9-PR integrated build",
+      "classification": "implemented"
+    },
+    {
+      "id": "wasm-offline-verifiers",
+      "pr": 244,
+      "branch": "sdk/wasm-offline-verifiers",
+      "head_sha": "45e3824840f730d3771dbd82b8e14eb0cbea2743",
+      "base_branch": "sdk/wasm-expanded-ops",
+      "state": "draft",
+      "merged": false,
+      "summary": "expose verify_snapshot, SA-13 verify_audit_chain legacy_without_head, verify_anchor_against_chains, verify_checkpoint_quorum, verify_checkpoint_against_audit_chain, verify_quorum_checkpoint_against_audit_chain, and verify_checkpoint_progression in circula-wasm",
+      "owned_files": [
+        "sdk/rust/crates/circula-wasm/src/eval.rs",
+        "sdk/rust/crates/circula-wasm/src/eval/offline.rs",
+        "sdk/rust/crates/circula-wasm/README.md",
+        "sdk/rust/crates/circula-wasm/tests/error_hygiene.rs",
+        "sdk/rust/crates/circula-wasm/tests/offline_verifiers.rs"
+      ],
+      "depends_on_prs": [
+        226
+      ],
+      "owner_decisions": [
+        "D2",
+        "D3",
+        "D12",
+        "D13"
+      ],
+      "review": "verified locally (57/57 wasm tests, MSRV 1.85.0, Node WASM runtime) and in 9-PR integrated build",
       "classification": "implemented"
     }
   ],
   "trial_merge": {
     "merged_in_order": [
-      "kat-crypto (#194, now merged on main)",
-      "portability-matrix (#196) + repair-196-portability-matrix (#225)",
-      "ledger-spec-gaps (#205) + repair-205-ledger-hardening (#224)",
-      "snapshot-verifier (#203) + repair-203-snapshot-nostd (#222)",
-      "wasm-hardening (#204) + wasm-expanded-ops (#226)",
-      "secrets-hygiene (#202) + repair-202-backup-hardening (#223)",
       "core-wire-codes-conformance (#219)",
-      "crypto-sa13-crosschecks-ct (#220)",
-      "portability-dx-examples-lints (#221)"
+      "portability-dx-examples-lints (#221)",
+      "repair-205-ledger-hardening (#224)",
+      "repair-196-portability-matrix (#225)",
+      "wasm-expanded-ops (#226 @ b035961)",
+      "verify-client-crypto-completion (#237)",
+      "offline-verification-bundle (#243)",
+      "crypto-statecommit-merkle (#242)",
+      "wasm-offline-verifiers (#244)"
     ],
     "conflicts": [],
-    "base_sha": "3ad8ff2db73f197b8e7e474d9a00635d1dd10e34",
-    "latest_main_sha": "7b3b9438e09aa181e4ca8b2dab512c6200fa756d",
+    "base_sha": "2eca58ed9909488b7e67b04e70c5207dba95ca86",
     "checks_passed": [
       "cargo fmt --all -- --check",
       "cargo clippy --locked --workspace --all-targets -- -D warnings (0 warnings)",
       "cargo clippy --locked -p circula-crypto --all-targets --features argon2 -- -D warnings (0 warnings)",
-      "cargo test --locked --workspace (477 passed, 0 failed)",
+      "cargo test --locked --workspace (554 passed, 0 failed)",
       "cargo test --locked -p circula-crypto --features argon2",
-      "cargo test --locked -p circula-sdk --all-features and --no-default-features",
+      "cargo test --locked -p circula-sdk --all-features (31/31) and --no-default-features (26/26)",
       "RUSTDOCFLAGS=-D warnings cargo doc --locked --no-deps (all 6 owned crates, 0 warnings)",
-      "cargo package --locked --no-verify --allow-dirty --workspace + verified core/econ tarballs",
       "cargo run --locked -p circula-conformance (19 suites, 852 vectors passed)",
-      "portability-matrix.sh (15 pass, 0 fail; 7 targets incl. wasm32, aarch64, i686, s390x, windows-gnu, aarch64-apple-darwin; reproducible wasm sha256=ccab018da62028a12615cb8e52f80ec7527b9576d52924c2c1ceb347e95232b4)",
-      "wasm-release build (733,563 bytes) + wasm_node_smoke.mjs (25/25 ABI & memory-zeroize checks)",
+      "portability-matrix.sh --msrv (17 pass, 0 fail, 0 skip: host, argon2, wasm32, reproducible wasm sha256=c72b5055280b6ad66c456421cdb66f2cbdcdc16f572c74dfc52c1da2d1f933aa, Node smoke, i686, s390x, aarch64-linux, x86_64-windows-gnu, aarch64-apple-darwin, Rust MSRV 1.81.0 core/econ, Rust MSRV 1.85.0 full 8-crate workspace)",
+      "wasm-release build (948,597 bytes) + wasm_node_smoke.mjs (25/25 ABI & memory-zeroize checks)",
       "scripts/rust-licenses.py --check (86 crates ok)",
       "scripts/check-hygiene.sh --qa043-only",
       "gitleaks dir sdk/rust/crates and sdk/rust/scripts (0 leaks)",
       "go test internal/protocolcheck, TestRustClientLive (95/95), TestRustSignedBackupLive (8/8), TestRustServiceFingerprints, TestRustRollbackParity"
     ],
-    "note": "Trial merge verified on 3ad8ff2 (#198/#201 merged) plus #194 (which subsequently merged as 7b3b9438 with zero code changes). Zero conflicts."
+    "note": "Trial merge verified on main@2eca58e across all 9 open SDK PR branches including external PR #237. Zero conflicts, zero warnings, 17/17 portability-matrix --msrv checks."
   },
   "merge_authorized": false,
   "deferred_qualification": [
     "fuzzing",
     "stress and soak",
     "broad audits",
-    "Rust 1.81 / 1.85 MSRV toolchain runs",
     "scrub measurement off x86-64",
     "snapshot verifier against a real database",
     "wasm in a real browser",

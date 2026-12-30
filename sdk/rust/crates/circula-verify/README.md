@@ -1,10 +1,10 @@
 # circula-verify
 
-Offline verifier library and CLI for Circula artifacts: backup manifests, encrypted `CIRCBK1` backups, audit anchors, Ed25519 checkpoints (single and M-of-N quorum) and hash-chained audit logs. Reports are deterministic JSON.
+Offline verifier library and CLI for Circula artifacts: backup manifests, encrypted `CIRCBK1` backups, audit anchors, Ed25519 checkpoints (single and M-of-N quorum), hash-chained audit logs and unpacked export packages. Reports are deterministic JSON.
 
 ## Protocol coverage
 
-Implements CPS-013, OPS-017, SEC-028 and checkpoint verification.
+Implements CPS-013, OPS-017, SEC-028, checkpoint verification and export package schema 1.
 
 ## CLI commands
 
@@ -13,6 +13,7 @@ Implements CPS-013, OPS-017, SEC-028 and checkpoint verification.
 - `verify-anchor`
 - `verify-checkpoint` (single signer, M-of-N quorum, rollback and equivocation)
 - `verify-audit-chain`
+- `verify-export` (unpacked directory; file digests, row counts, reconciliation and audit links)
 
 ```bash
 cargo run --locked -p circula-verify -- verify-backup --file snapshot.db.enc \
@@ -39,7 +40,8 @@ None. The crate uses `std`.
 - Secret material is held in `SecretBytes` and is never printed.
 - Digest comparisons use constant-time equality.
 - Rolling back both a backup pair and its anchor together defeats the rollback check. Keep the latest anchor separate.
-- The CLI limits encrypted inputs to 512 MiB.
+- The CLI limits encrypted inputs to 512 MiB and export directories to 64 files and 256 MiB.
+- Export manifests are unsigned. A passing export is self-consistent, not authenticated. Audit event content hashes are not recomputed.
 
 ## Minimum Rust version
 

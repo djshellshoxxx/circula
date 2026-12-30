@@ -118,8 +118,7 @@ impl fmt::Display for RewardError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for RewardError {}
+impl core::error::Error for RewardError {}
 
 /// Computes `floor(base * weight_bp * privacy_bp * quality_bp / 10000^3)` in exact `i128`
 /// arithmetic, verifies the uncapped value fits `i64` BEFORE applying caps, and reduces
@@ -169,7 +168,17 @@ pub fn compute_reward(input: RewardInput) -> Result<RewardResult, RewardError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::ToString;
     use proptest::prelude::*;
+
+    #[test]
+    fn reward_error_is_core_error() {
+        for e in [RewardError::Input, RewardError::Overflow] {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert!(!dyn_err.to_string().is_empty());
+            assert!(dyn_err.source().is_none());
+        }
+    }
 
     #[test]
     fn reward_worked_and_boundary_examples() {

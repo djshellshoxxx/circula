@@ -36,6 +36,8 @@ type page struct {
 	Flash   string
 	ReqID   string
 	Notice  string // persistent notice (suspended, departed)
+	// Suspended keeps the viewer's own suspension notice beside the frozen banner (UX-031).
+	Suspended bool
 	// NoticeHref links the administrator-required notice to the recovery page (GOV-021).
 	NoticeHref string
 	Summary    string // error summary lead text
@@ -241,6 +243,7 @@ func (s *server) render(w http.ResponseWriter, r *http.Request, c *rc, name stri
 		p.Dec, p.Unit = c.Net.Policy.Decimals, c.Net.Policy.CurrencyName
 		p.Nav = c.nav(r.URL.Path)
 		p.Notice = c.notice()
+		p.Suspended = c.Me != nil && c.Me.Status == domain.MemberSuspended
 		if p.Notice != "" && p.Notice == messages.Text("notice.admin_required") {
 			p.NoticeHref = c.base() + "/admin-recovery"
 		}

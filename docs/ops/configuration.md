@@ -10,6 +10,8 @@ Every setting has one name. You can set it three ways, in this precedence order 
 Empty environment variables and empty file values count as unset. Unknown keys in the file are an error, so a typo cannot
 silently fall back to a default. `circula serve -check-config` prints the effective value and the source of every setting
 without opening the database.
+It also loads the TLS certificate and key and checks the audit mirror path, so a broken file is reported before the
+database is opened or migrated.
 
 Validation runs before the database is opened or a port is bound. A failure names each invalid setting.
 

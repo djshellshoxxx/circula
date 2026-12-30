@@ -5,6 +5,8 @@
 //! length-prefixed canonical fields) with strict Ed25519 verification
 //! (`verify_strict`) to reject malleable and small-order signatures.
 
+use crate::audit::{verify_audit_chain, AuditChainReport, AuditEventRecord, AuditFinding};
+use crate::framing::push_len_prefixed;
 use crate::secret::{ct_eq_slices, SecretKey32};
 use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::String;
@@ -595,11 +597,6 @@ impl CheckpointVerifier for MultiKeyCheckpointVerifier {
     }
 }
 
-fn push_len_prefixed(buf: &mut Vec<u8>, bytes: &[u8]) {
-    buf.extend_from_slice(&(bytes.len() as u64).to_be_bytes());
-    buf.extend_from_slice(bytes);
-}
-
 /// Encodes `payload` into its domain-separated, length-prefixed canonical signing bytes:
 ///
 /// `"circula.checkpoint.v1\n"` || `len_be64(network_id)` || `network_id` ||
@@ -715,12 +712,16 @@ pub fn verify_monotonic_progression(
 }
 
 /// Verifies an M-of-N threshold quorum checkpoint against a map of trusted verifiers,
-/// rejecting duplicate signers, unknown signers, invalid signatures, and insufficient quorum.
+/// rejecting empty signer IDs, duplicate signers, unknown signers, invalid signatures, and
+/// insufficient quorum.
 pub fn verify_quorum_checkpoint<V: CheckpointVerifier>(
     checkpoint: &QuorumCheckpoint,
     trusted_verifiers: &BTreeMap<String, V>,
     threshold: usize,
 ) -> Result<QuorumVerification, QuorumError> {
+    if trusted_verifiers.contains_key("") {
+        return Err(QuorumError::EmptySignerId);
+    }
     let total_trusted = trusted_verifiers.len();
     if threshold == 0 || threshold > total_trusted {
         return Err(QuorumError::InvalidThreshold {
@@ -733,6 +734,9 @@ pub fn verify_quorum_checkpoint<V: CheckpointVerifier>(
     let mut verified_signers = Vec::with_capacity(checkpoint.attestations.len());
 
     for att in &checkpoint.attestations {
+        if att.signer_id.is_empty() {
+            return Err(QuorumError::EmptySignerId);
+        }
         if !seen.insert(att.signer_id.as_str()) {
             return Err(QuorumError::DuplicateSigner(att.signer_id.clone()));
         }
@@ -832,6 +836,194 @@ impl Ed25519QuorumVerifier {
     }
 }
 
+/// Errors produced when cross-checking a checkpoint against a live audit chain
+/// and live ledger sequence (CPS-013 §6.4(4)).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CheckpointChainError {
+    /// Single-signer checkpoint Ed25519 signature failed verification.
+    InvalidSignature(CheckpointError),
+    /// M-of-N threshold quorum failed verification.
+    InvalidQuorum(QuorumError),
+    /// Checkpoint payload violated structural invariants (`validate_payload_invariants`).
+    InvalidPayload(RollbackError),
+    /// An event in `events` belonged to a different `network_id` scope than the checkpoint.
+    ScopeMismatch {
+        /// Expected scope (`payload.network_id`).
+        expected: String,
+        /// Actual `event.network_id` encountered.
+        actual: String,
+        /// Sequence number of the mismatched event.
+        seq: i64,
+    },
+    /// The supplied audit chain failed [`verify_audit_chain`] integrity checks.
+    AuditChainInvalid(Vec<AuditFinding>),
+    /// Caller supplied a negative `live_ledger_seq`.
+    NegativeLiveLedgerSeq(i64),
+    /// Live ledger sequence regressed behind the checkpoint's attested `ledger_seq`.
+    LedgerSeqBehind {
+        /// Ledger sequence attested in the checkpoint.
+        checkpoint: i64,
+        /// Live ledger sequence supplied by the caller.
+        live: i64,
+    },
+    /// Checkpoint's `audit_seq` is absent from the live audit chain (truncation or rollback).
+    AuditSeqMissing {
+        /// Audit sequence attested in the checkpoint.
+        checkpoint_seq: i64,
+        /// Highest sequence observed in the live audit chain (`0` if empty).
+        live_last_seq: i64,
+    },
+    /// Live audit event at `payload.audit_seq` has a different hash than `payload.audit_hash`.
+    AuditHashMismatch {
+        /// Audit sequence where the hash differed.
+        seq: i64,
+    },
+}
+
+impl fmt::Display for CheckpointChainError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidSignature(e) => write!(f, "checkpoint signature invalid: {e}"),
+            Self::InvalidQuorum(e) => write!(f, "checkpoint quorum invalid: {e}"),
+            Self::InvalidPayload(e) => write!(f, "checkpoint payload invalid: {e}"),
+            Self::ScopeMismatch {
+                expected,
+                actual,
+                seq,
+            } => write!(
+                f,
+                "audit event {seq} scope {actual:?} does not match checkpoint scope {expected:?}"
+            ),
+            Self::AuditChainInvalid(findings) => write!(
+                f,
+                "live audit chain failed verification with {} finding(s)",
+                findings.len()
+            ),
+            Self::NegativeLiveLedgerSeq(seq) => {
+                write!(f, "live ledger_seq must be non-negative, got {seq}")
+            }
+            Self::LedgerSeqBehind { checkpoint, live } => write!(
+                f,
+                "live ledger_seq {live} is behind checkpoint ledger_seq {checkpoint}"
+            ),
+            Self::AuditSeqMissing {
+                checkpoint_seq,
+                live_last_seq,
+            } => write!(
+                f,
+                "checkpoint audit_seq {checkpoint_seq} is missing from live audit chain (ends at {live_last_seq})"
+            ),
+            Self::AuditHashMismatch { seq } => write!(
+                f,
+                "live audit event {seq} hash does not match checkpoint audit_hash"
+            ),
+        }
+    }
+}
+
+impl core::error::Error for CheckpointChainError {}
+
+/// Cross-checks an already-authenticated [`CheckpointPayload`] against a live
+/// audit chain and live `ledger_seq` per CPS-013 §6.4(4).
+///
+/// Prefer [`verify_checkpoint_against_audit_chain`] or
+/// [`verify_quorum_checkpoint_against_audit_chain`] so cryptographic
+/// authentication is enforced before payload or chain checks.
+pub fn verify_payload_against_audit_chain(
+    payload: &CheckpointPayload,
+    events: &[AuditEventRecord],
+    expected_head: Option<(i64, &str)>,
+    live_ledger_seq: i64,
+) -> Result<AuditChainReport, CheckpointChainError> {
+    validate_payload_invariants(payload).map_err(CheckpointChainError::InvalidPayload)?;
+
+    if live_ledger_seq < 0 {
+        return Err(CheckpointChainError::NegativeLiveLedgerSeq(live_ledger_seq));
+    }
+
+    for ev in events {
+        if ev.network_id != payload.network_id {
+            return Err(CheckpointChainError::ScopeMismatch {
+                expected: payload.network_id.clone(),
+                actual: ev.network_id.clone(),
+                seq: ev.seq,
+            });
+        }
+    }
+
+    let report = verify_audit_chain(events, expected_head);
+    if !report.is_valid() {
+        return Err(CheckpointChainError::AuditChainInvalid(report.findings));
+    }
+
+    if live_ledger_seq < payload.ledger_seq {
+        return Err(CheckpointChainError::LedgerSeqBehind {
+            checkpoint: payload.ledger_seq,
+            live: live_ledger_seq,
+        });
+    }
+
+    if payload.audit_seq > 0 {
+        if report.last_seq < payload.audit_seq {
+            return Err(CheckpointChainError::AuditSeqMissing {
+                checkpoint_seq: payload.audit_seq,
+                live_last_seq: report.last_seq,
+            });
+        }
+        let target = events.iter().find(|ev| ev.seq == payload.audit_seq).ok_or(
+            CheckpointChainError::AuditSeqMissing {
+                checkpoint_seq: payload.audit_seq,
+                live_last_seq: report.last_seq,
+            },
+        )?;
+        if !ct_eq_slices(target.hash.as_bytes(), payload.audit_hash.as_bytes()) {
+            return Err(CheckpointChainError::AuditHashMismatch {
+                seq: payload.audit_seq,
+            });
+        }
+    }
+
+    Ok(report)
+}
+
+/// Verifies a single-signer [`SignedCheckpoint`] cryptographically FIRST (per
+/// CPS-013 §6.4(1)) and then cross-checks its payload against the live audit
+/// chain and `live_ledger_seq` (CPS-013 §6.4(4)).
+pub fn verify_checkpoint_against_audit_chain(
+    checkpoint: &SignedCheckpoint,
+    verifier: &impl CheckpointVerifier,
+    events: &[AuditEventRecord],
+    expected_head: Option<(i64, &str)>,
+    live_ledger_seq: i64,
+) -> Result<AuditChainReport, CheckpointChainError> {
+    verifier
+        .verify_checkpoint(checkpoint)
+        .map_err(CheckpointChainError::InvalidSignature)?;
+    verify_payload_against_audit_chain(&checkpoint.payload, events, expected_head, live_ledger_seq)
+}
+
+/// Verifies an M-of-N [`QuorumCheckpoint`] cryptographically FIRST (per
+/// CPS-013 §6.4(1)) and then cross-checks its payload against the live audit
+/// chain and `live_ledger_seq` (CPS-013 §6.4(4)).
+pub fn verify_quorum_checkpoint_against_audit_chain(
+    checkpoint: &QuorumCheckpoint,
+    quorum: &Ed25519QuorumVerifier,
+    events: &[AuditEventRecord],
+    expected_head: Option<(i64, &str)>,
+    live_ledger_seq: i64,
+) -> Result<(QuorumVerification, AuditChainReport), CheckpointChainError> {
+    let quorum_verification = quorum
+        .verify(checkpoint)
+        .map_err(CheckpointChainError::InvalidQuorum)?;
+    let report = verify_payload_against_audit_chain(
+        &checkpoint.payload,
+        events,
+        expected_head,
+        live_ledger_seq,
+    )?;
+    Ok((quorum_verification, report))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -886,6 +1078,32 @@ mod tests {
         let b2 = canonical_checkpoint_bytes(&p2);
         assert!(b1.starts_with(CHECKPOINT_DOMAIN_V1));
         assert_ne!(b1, b2);
+    }
+
+    #[test]
+    fn canonical_checkpoint_bytes_matches_cps013_layout_exactly() {
+        // CPS-013 section 6.2: domain || U64_BE(len) || network_id || I64_BE(audit_seq)
+        // || U64_BE(len) || audit_hash || I64_BE(ledger_seq) || I64_BE(backup_seq)
+        // || I64_BE(created_at_ms).
+        let payload = CheckpointPayload {
+            network_id: "net-1".to_string(),
+            audit_seq: 5,
+            audit_hash: "abc".to_string(),
+            ledger_seq: 6,
+            backup_seq: 7,
+            created_at_ms: -8,
+        };
+        let mut want = Vec::new();
+        want.extend_from_slice(b"circula.checkpoint.v1\n");
+        want.extend_from_slice(&5u64.to_be_bytes());
+        want.extend_from_slice(b"net-1");
+        want.extend_from_slice(&5i64.to_be_bytes());
+        want.extend_from_slice(&3u64.to_be_bytes());
+        want.extend_from_slice(b"abc");
+        want.extend_from_slice(&6i64.to_be_bytes());
+        want.extend_from_slice(&7i64.to_be_bytes());
+        want.extend_from_slice(&(-8i64).to_be_bytes());
+        assert_eq!(canonical_checkpoint_bytes(&payload), want);
     }
 
     #[test]
@@ -1414,5 +1632,123 @@ mod tests {
             .unwrap_err(),
             QuorumError::DuplicateTrustedPublicKey
         );
+    }
+
+    #[test]
+    fn verify_quorum_checkpoint_rejects_empty_signer_id_in_trusted_map_and_attestations() {
+        let s1 = signer(0xA1, "op-1");
+        let payload = base_payload();
+        let sig1 = s1.sign_checkpoint(&payload).unwrap();
+
+        // Empty key inside trusted_verifiers map MUST return EmptySignerId.
+        let mut trusted_with_empty = BTreeMap::new();
+        trusted_with_empty.insert(
+            String::new(),
+            Ed25519CheckpointVerifier::any_signer_id(s1.public_key()),
+        );
+        trusted_with_empty.insert("op-1".to_string(), s1.verifier());
+        let mut q = QuorumCheckpoint::new(payload.clone());
+        q.push_signed(&sig1).unwrap();
+        assert_eq!(
+            verify_quorum_checkpoint(&q, &trusted_with_empty, 1),
+            Err(QuorumError::EmptySignerId)
+        );
+
+        // Empty signer_id in attestation MUST return EmptySignerId (not UnknownSigner).
+        let mut trusted = BTreeMap::new();
+        trusted.insert("op-1".to_string(), s1.verifier());
+        let mut q_empty_att = QuorumCheckpoint::new(payload);
+        q_empty_att.attestations.push(CheckpointAttestation {
+            signer_id: String::new(),
+            signature_hex: sig1.signature_hex,
+        });
+        assert_eq!(
+            verify_quorum_checkpoint(&q_empty_att, &trusted, 1),
+            Err(QuorumError::EmptySignerId)
+        );
+    }
+
+    #[test]
+    fn verify_checkpoint_and_quorum_against_audit_chain_enforce_sig_first_and_invariants() {
+        let mut chain = Vec::new();
+        let mut prev = String::new();
+        for seq in 1..=4i64 {
+            let mut ev = crate::audit::AuditEventRecord {
+                prev_hash: prev.clone(),
+                id: format!("ev-{seq}"),
+                network_id: "net-alpha".to_string(),
+                seq,
+                occurred_at_ms: 1_700_000_000_000 + seq * 1_000,
+                actor_type: "member".to_string(),
+                action: "transaction.completed".to_string(),
+                ..Default::default()
+            };
+            let h = crate::audit::audit_hash(&ev);
+            ev.hash = h.clone();
+            prev = h;
+            chain.push(ev);
+        }
+        let head = (4i64, chain[3].hash.as_str());
+
+        let op1 = signer(0xB1, "op-1");
+        let op2 = signer(0xB2, "op-2");
+        let quorum = Ed25519QuorumVerifier::new(
+            vec![
+                ("op-1".to_string(), op1.public_key()),
+                ("op-2".to_string(), op2.public_key()),
+            ],
+            2,
+        )
+        .unwrap();
+
+        let payload = CheckpointPayload {
+            network_id: "net-alpha".to_string(),
+            audit_seq: 2,
+            audit_hash: chain[1].hash.clone(),
+            ledger_seq: 10,
+            backup_seq: 1,
+            created_at_ms: 1_700_000_005_000,
+        };
+        let signed = op1.sign_checkpoint(&payload).unwrap();
+        let mut q_cp = QuorumCheckpoint::new(payload.clone());
+        q_cp.push_signed(&signed).unwrap();
+        q_cp.push_signed(&op2.sign_checkpoint(&payload).unwrap())
+            .unwrap();
+
+        // Valid post-checkpoint growth (audit 2 -> 4, ledger 10 -> 15).
+        let rep =
+            verify_checkpoint_against_audit_chain(&signed, &op1.verifier(), &chain, Some(head), 15)
+                .expect("single checkpoint cross-check");
+        assert!(rep.is_valid());
+        assert_eq!(rep.last_seq, 4);
+
+        let (qv, qrep) =
+            verify_quorum_checkpoint_against_audit_chain(&q_cp, &quorum, &chain, Some(head), 15)
+                .expect("quorum cross-check");
+        assert_eq!(qv.verified_signers, vec!["op-1", "op-2"]);
+        assert_eq!(qrep.last_seq, 4);
+
+        // Forged signature MUST fail BEFORE negative live_ledger_seq or broken chain!
+        let mut forged = signed.clone();
+        forged.signature_hex = "00".repeat(64);
+        assert!(matches!(
+            verify_checkpoint_against_audit_chain(&forged, &op1.verifier(), &[], None, -1),
+            Err(CheckpointChainError::InvalidSignature(
+                CheckpointError::InvalidSignature
+            ))
+        ));
+
+        // Insufficient quorum MUST fail BEFORE chain/ledger checks!
+        let mut short_q = QuorumCheckpoint::new(payload);
+        short_q.push_signed(&signed).unwrap();
+        assert!(matches!(
+            verify_quorum_checkpoint_against_audit_chain(&short_q, &quorum, &[], None, -1),
+            Err(CheckpointChainError::InvalidQuorum(
+                QuorumError::InsufficientQuorum {
+                    verified: 1,
+                    required: 2
+                }
+            ))
+        ));
     }
 }

@@ -93,8 +93,7 @@ impl fmt::Display for ActivityPolicyError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for ActivityPolicyError {}
+impl core::error::Error for ActivityPolicyError {}
 
 impl ActivityPolicy {
     /// Validates every ordinal constraint and overflow bound in exact Go order.
@@ -220,8 +219,7 @@ impl fmt::Display for ActivityError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for ActivityError {}
+impl core::error::Error for ActivityError {}
 
 #[derive(Debug, Clone, Copy)]
 struct CpState {
@@ -369,9 +367,31 @@ fn repeat_points(
 mod tests {
     use super::*;
     use alloc::format;
+    use alloc::string::ToString;
     use alloc::vec;
     use alloc::vec::Vec;
     use proptest::prelude::*;
+
+    #[test]
+    fn activity_errors_are_core_errors() {
+        let policy_err = ActivityPolicyError {
+            field: "Version",
+            reason: "required",
+        };
+        let errors: [&dyn core::error::Error; 4] = [
+            &policy_err,
+            &ActivityError::InvalidPolicy(policy_err),
+            &ActivityError::InvalidEvent {
+                index: Some(0),
+                reason: "malformed",
+            },
+            &ActivityError::Overflow,
+        ];
+        for dyn_err in errors {
+            assert!(!dyn_err.to_string().is_empty());
+            assert!(dyn_err.source().is_none());
+        }
+    }
 
     fn fixture_policy() -> ActivityPolicy {
         ActivityPolicy {

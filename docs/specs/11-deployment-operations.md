@@ -113,6 +113,7 @@ Summary: built 19, deferred 1, not built 0, partial 15.
 
 **OPS-007** · P0 · Validation at start-up
 - Requirement: The application MUST validate all configuration before opening the database or listening on a network address. Invalid or missing required values MUST cause a non-zero exit with a message that names the setting, and MUST NOT print secret values. The product MUST provide a configuration check mode that validates without starting the service and reports the effective configuration with secrets redacted.
+- File-backed settings (E01, 2026-12-24): the native TLS certificate and key and the audit mirror path MUST be validated by the configuration check and before the database is opened or migrated (`TestCheckConfigRefusesUnloadableTLS`).
 - Rationale: Fail-fast prevents partially configured production instances (T-11).
 - Acceptance criteria:
   - An invalid value for each required setting causes exit with a non-zero code and a message naming the setting (test).
@@ -216,6 +217,7 @@ Summary: built 19, deferred 1, not built 0, partial 15.
 
 **OPS-018** · P0 · Backup schedule and retention
 - Requirement: Backups MUST run on a schedule (default daily, configurable) and MUST also be taken before every upgrade or migration (OPS-024). Retention MUST be configurable. Recommended defaults: keep 30 daily backups and 12 monthly backups. Expired backups MUST be deleted and the deletion MUST be logged without personal data.
+- Backup health (E05, 2026-12-24): an operator command (`circula backup-status`) reports the age of the newest backup and whether it passes the checks a restore runs first (checksum, manifest signature, rollback anchor, encryption policy), with the integrity and ledger results recorded when it was taken. It is read-only. Backup state is deployment-wide, so it is not exposed to network administrators in the web interface or API (`TestBackupStatus`).
 - Rationale: Retention limits both recovery loss and personal-data exposure (SEC-018, SEC-028).
 - Acceptance criteria:
   - The scheduled backup runs and produces a manifest (test with injected clock).
@@ -257,6 +259,7 @@ Summary: built 19, deferred 1, not built 0, partial 15.
 
 **OPS-023** · P0 · Migration safety
 - Requirement: Each migration MUST run in a transaction where the storage engine allows it. A failed migration MUST leave the database at the previous version. Before and after a migration that touches balances, entries or transaction records, the verification operation (OPS-016) MUST run, and the after-migration result MUST NOT show any invariant failure that was absent before the migration. Migration runs MUST be logged and produce a metric (OPS-014).
+- Migration preflight (E17, 2026-12-24): the operator MUST be able to learn whether pending migrations would succeed without changing the database (`circula migrate -preflight`). The preflight reads the database read-only, runs the migration and verification on a private copy that it removes, and reports blocking problems (`TestMigratePreflight`).
 - Rationale: Migrations are a common source of silent data corruption.
 - Acceptance criteria:
   - A migration with an injected failure midway leaves the database unchanged (test).
