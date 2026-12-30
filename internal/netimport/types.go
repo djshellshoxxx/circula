@@ -43,6 +43,9 @@ var (
 	ErrPostVerifyFailed  = errors.New("post-import ledger verification failed")
 )
 
+// ErrUnsupportedNetworkState signals that import cannot preserve an active lifecycle restriction.
+var ErrUnsupportedNetworkState = errors.New("unsupported exported network state")
+
 // ValidationError is a structured, typed verification or import failure.
 type ValidationError struct {
 	Kind    error

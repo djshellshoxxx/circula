@@ -33,6 +33,13 @@ const minTargetSchemaVersion = 27
 // credentials explicitly (SEC-017, GOV-022).
 const importedPasswordMarker = "!imported-credential-not-exported" //nolint:gosec // G101: unusable hash marker, never a real credential
 
+// Closure schedule audit actions mirrored from internal/service without
+// introducing a dependency on internal/service.
+const (
+	actClosureScheduled = "network.closure_scheduled"
+	actClosureCancelled = "network.closure_cancelled"
+)
+
 // ImportArchive verifies the full JSON export package at archivePath and
 // atomically imports it into an empty target network inside db.
 func ImportArchive(ctx context.Context, db *sql.DB, archivePath string, opts ImportOptions) (*ImportResult, error) {
@@ -94,6 +101,10 @@ func ImportVerified(ctx context.Context, db *sql.DB, v *VerifiedArchive, opts Im
 	case domain.NetworkSetup, domain.NetworkActive, domain.NetworkClosed:
 	default:
 		return nil, fail(ErrInvalidManifest, "invalid_status", "derived network status %q is invalid", status)
+	}
+
+	if err := CheckImportLifecycle(v); err != nil {
+		return nil, err
 	}
 
 	parsedPolicies, err := decodePolicyIndex(v.Policies)
@@ -194,6 +205,50 @@ func ImportVerified(ctx context.Context, db *sql.DB, v *VerifiedArchive, opts Im
 		Operator:      op,
 		Summary:       v.Summary,
 	}, nil
+}
+
+// CheckImportLifecycle reports whether this importer can preserve the lifecycle
+// restrictions of an already verified archive, without consulting a target DB.
+// The verified audit events are in chain sequence order, not wall-clock order.
+func CheckImportLifecycle(v *VerifiedArchive) error {
+	if v == nil {
+		return fail(ErrInvalidManifest, "nil_archive", "verified archive is required")
+	}
+	var adminSuspended, platformSuspended, closureScheduled bool
+	for _, ev := range v.AuditEvents {
+		switch ev.Action {
+		case domain.ActNetworkSuspended:
+			adminSuspended = true
+		case domain.ActNetworkResumed:
+			adminSuspended = false
+		case domain.ActNetworkPlatformSuspended:
+			platformSuspended = true
+		case domain.ActNetworkPlatformResumed:
+			platformSuspended = false
+		case actClosureScheduled:
+			closureScheduled = true
+		case actClosureCancelled:
+			closureScheduled = false
+		case domain.ActNetworkClosed:
+			closureScheduled = false
+			// A legitimately closed network imports as closed: trading remains
+			// disabled and earlier suspension events are historical restrictions.
+			if v.DerivedStatus == string(domain.NetworkClosed) {
+				adminSuspended, platformSuspended = false, false
+			}
+		default:
+			continue
+		}
+		if ev.TargetType != "network" || ev.TargetID != v.Manifest.NetworkID {
+			return fail(ErrUnsupportedNetworkState, "unexpected_lifecycle_target",
+				"archive lifecycle event has an unexpected network target; import refused")
+		}
+	}
+	if adminSuspended || platformSuspended || closureScheduled {
+		return fail(ErrUnsupportedNetworkState, "active_lifecycle_restriction",
+			"archive contains an active suspension or scheduled closure that this importer cannot preserve; import refused before any target write")
+	}
+	return nil
 }
 
 func rollbackOrDiscard(conn *sql.Conn) {

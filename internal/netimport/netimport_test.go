@@ -630,6 +630,148 @@ func TestVerifyArchiveRejectsTamperingAndUnsafeArchives(t *testing.T) {
 	})
 }
 
+func TestImportRefusesActiveLifecycleRestrictions(t *testing.T) {
+	for _, kind := range []string{"suspension", "closure", "platform", "overlap"} {
+		t.Run(kind, func(t *testing.T) {
+			e := tu.NewEnv(t)
+			admin := e.Person("admin@example.org")
+			net, _ := e.Network(admin, "lifecycle-export", nil)
+			e.Member(admin, net, "member@example.org")
+			switch kind {
+			case "suspension":
+				tu.Must(0, e.Svc.SuspendNetwork(e.Ctx, admin, net.ID, "maintenance"))
+			case "closure":
+				tu.Must(e.Svc.ScheduleClosure(e.Ctx, admin, net.ID, service.ClosureInput{Reason: "scheduled closure"}))
+			case "platform", "overlap":
+				tu.Must(0, e.Svc.PlatformSuspendNetwork(e.Ctx, domain.SystemActor("test-operator"), service.PlatformSuspendInput{
+					Network: net.ID, Operator: "test-operator", Category: domain.SuspendLegalOrder, Reason: "test order",
+				}))
+				if kind == "overlap" {
+					tu.Must(0, e.Svc.SuspendNetwork(e.Ctx, admin, net.ID, "also pause"))
+				}
+			}
+			export := func() *netimport.VerifiedArchive {
+				var buf bytes.Buffer
+				zs := service.NewZipSink(&buf)
+				tu.Must(e.Svc.Export(e.Ctx, domain.SystemActor("test-export"), net.ID, service.ExportFull, service.FormatJSON, zs))
+				if err := zs.Close(); err != nil {
+					t.Fatal(err)
+				}
+				return tu.Must(netimport.VerifyZipBytes(buf.Bytes(), netimport.VerifyOptions{}))
+			}
+			target, _, clk := openFreshTarget(t)
+			before := tu.Snapshot(t, target.DB())
+			opts := netimport.ImportOptions{NetworkSlug: "restored-lifecycle", Now: clk.Now}
+			assertRefused := func() {
+				t.Helper()
+				if _, err := netimport.ImportVerified(e.Ctx, target.DB(), export(), opts); !errors.Is(err, netimport.ErrUnsupportedNetworkState) {
+					t.Fatalf("want unsupported active state, got %v", err)
+				}
+				if after := tu.Snapshot(t, target.DB()); !reflect.DeepEqual(after, before) {
+					t.Fatal("refused lifecycle import mutated target")
+				}
+			}
+			assertRefused()
+			// Historical restrictions do not block import once legitimately lifted.
+			switch kind {
+			case "suspension":
+				tu.Must(0, e.Svc.ResumeNetwork(e.Ctx, admin, net.ID, "maintenance complete"))
+			case "closure":
+				tu.Must(0, e.Svc.CancelClosure(e.Ctx, admin, net.ID, "closure cancelled"))
+			case "platform", "overlap":
+				tu.Must(0, e.Svc.PlatformResumeNetwork(e.Ctx, domain.SystemActor("test-operator"), net.ID, "test-operator", "order lifted"))
+				if kind == "overlap" {
+					// Lifting the platform restriction does not lift the administrator restriction.
+					assertRefused()
+					tu.Must(0, e.Svc.ResumeNetwork(e.Ctx, admin, net.ID, "maintenance complete"))
+				}
+			}
+			if _, err := netimport.ImportVerified(e.Ctx, target.DB(), export(), opts); err != nil {
+				t.Fatalf("import after resolved restriction: %v", err)
+			}
+		})
+	}
+}
+
+func TestImportAllowsClosedSuspendedNetwork(t *testing.T) {
+	for _, kind := range []string{"admin", "platform"} {
+		t.Run(kind, func(t *testing.T) {
+			e := tu.NewEnv(t)
+			admin := e.Person("admin@example.org")
+			net, _ := e.Network(admin, "closed-lifecycle-export", nil)
+			e.Member(admin, net, "member@example.org")
+			tu.Must(e.Svc.ScheduleClosure(e.Ctx, admin, net.ID, service.ClosureInput{Reason: "scheduled closure"}))
+			if kind == "admin" {
+				tu.Must(0, e.Svc.SuspendNetwork(e.Ctx, admin, net.ID, "maintenance"))
+			} else {
+				tu.Must(0, e.Svc.PlatformSuspendNetwork(e.Ctx, domain.SystemActor("test-operator"), service.PlatformSuspendInput{
+					Network: net.ID, Operator: "test-operator", Category: domain.SuspendLegalOrder, Reason: "test order",
+				}))
+			}
+			e.Clock.Advance(31 * 24 * time.Hour)
+			if closed := tu.Must(e.Svc.FinaliseClosures(e.Ctx, domain.SystemActor("test-closure"))); closed != 1 {
+				t.Fatalf("want one closed network, got %d", closed)
+			}
+			verified := tu.Must(netimport.VerifyZipBytes(exportNetworkZip(t, e, net.ID), netimport.VerifyOptions{}))
+			if verified.DerivedStatus != string(domain.NetworkClosed) {
+				t.Fatalf("want closed export, got %q", verified.DerivedStatus)
+			}
+			target, _, clk := openFreshTarget(t)
+			result := tu.Must(netimport.ImportVerified(e.Ctx, target.DB(), verified, netimport.ImportOptions{
+				NetworkSlug: "restored-closed-lifecycle", Now: clk.Now,
+			}))
+			var status string
+			if err := target.DB().QueryRow("SELECT status FROM networks WHERE id = ?", result.NetworkID).Scan(&status); err != nil {
+				t.Fatal(err)
+			}
+			if result.NetworkStatus != string(domain.NetworkClosed) || status != string(domain.NetworkClosed) {
+				t.Fatalf("closed network imported as %q (stored %q)", result.NetworkStatus, status)
+			}
+		})
+	}
+}
+
+func TestCheckImportLifecycleNilArchive(t *testing.T) {
+	err := netimport.CheckImportLifecycle(nil)
+	if !errors.Is(err, netimport.ErrInvalidManifest) {
+		t.Fatalf("CheckImportLifecycle(nil): want ErrInvalidManifest, got %v", err)
+	}
+	var ve *netimport.ValidationError
+	if !errors.As(err, &ve) || ve.Code != "nil_archive" {
+		t.Fatalf("CheckImportLifecycle(nil): want ValidationError code nil_archive, got %v", err)
+	}
+}
+
+func TestCheckImportLifecycleRejectsUnexpectedTarget(t *testing.T) {
+	actions := []string{
+		domain.ActNetworkSuspended,
+		domain.ActNetworkResumed,
+		domain.ActNetworkPlatformSuspended,
+		domain.ActNetworkPlatformResumed,
+		service.ActClosureScheduled,
+		service.ActClosureCancelled,
+		domain.ActNetworkClosed,
+	}
+	for _, action := range actions {
+		t.Run(action, func(t *testing.T) {
+			v := &netimport.VerifiedArchive{
+				Manifest: netimport.Manifest{NetworkID: "net-expected"},
+				AuditEvents: []netimport.AuditRecord{
+					{Action: action, TargetType: "network", TargetID: "net-other"},
+				},
+			}
+			err := netimport.CheckImportLifecycle(v)
+			if !errors.Is(err, netimport.ErrUnsupportedNetworkState) {
+				t.Fatalf("action %q: want ErrUnsupportedNetworkState, got %v", action, err)
+			}
+			var ve *netimport.ValidationError
+			if !errors.As(err, &ve) || ve.Code != "unexpected_lifecycle_target" {
+				t.Fatalf("action %q: want ValidationError code unexpected_lifecycle_target, got %v", action, err)
+			}
+		})
+	}
+}
+
 func TestImportRefusesNonEmptyTargetAndLeavesDBUnchanged(t *testing.T) {
 	fx := buildRichExportFixture(t)
 	ctx := context.Background()
