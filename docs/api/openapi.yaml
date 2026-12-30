@@ -620,7 +620,7 @@ paths:
       operationId: listListings
       tags: [Listings]
       summary: Browse listings (API-046)
-      description: Filters kind, free-text q (max 200 characters) and member_id. Unknown query parameters are 400 invalid-query.
+      description: Filters kind, free-text q (max 200 characters), member_id, and inclusive price bounds min_price_minor / max_price_minor (canonical minor-unit integer strings; setting either bound excludes unpriced listings). Unknown query parameters, malformed bounds, or min_price_minor > max_price_minor are 400 invalid-query.
       security: *secSafe
       parameters:
         - $ref: '#/components/parameters/XNetwork'
@@ -638,6 +638,16 @@ paths:
           in: query
           required: false
           schema: {type: string}
+        - name: min_price_minor
+          in: query
+          required: false
+          description: Inclusive minimum price in minor units (API-004). Excludes listings without a price.
+          schema: {$ref: '#/components/schemas/Money'}
+        - name: max_price_minor
+          in: query
+          required: false
+          description: Inclusive maximum price in minor units (API-004). Must not be below min_price_minor. Excludes listings without a price.
+          schema: {$ref: '#/components/schemas/Money'}
       responses:
         '200':
           description: One page of listings. No ETag is emitted on list items.

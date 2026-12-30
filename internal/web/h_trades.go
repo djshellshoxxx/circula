@@ -28,6 +28,7 @@ type tradesData struct {
 }
 
 func (s *server) trades(w http.ResponseWriter, r *http.Request, c *rc) {
+	const pageSize = 50
 	f := r.URL.Query().Get("status")
 	var st []domain.TxStatus
 	for _, x := range domain.AllTxStatuses {
@@ -35,31 +36,53 @@ func (s *server) trades(w http.ResponseWriter, r *http.Request, c *rc) {
 			st = []domain.TxStatus{x}
 		}
 	}
-	txs, err := s.svc.ListTransactions(r.Context(), c.actor, c.netID(), st, service.Page{AfterID: r.URL.Query().Get("after"), Limit: 50})
+	pending, err := c.allPending()
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	txs, err := s.svc.ListTransactions(r.Context(), c.actor, c.netID(), st, service.Page{AfterID: r.URL.Query().Get("after"), Limit: pageSize + 1})
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
 	n := c.memberNames()
 	d := &tradesData{Filter: f}
+	for _, t := range pending {
+		if t.Kind != domain.KindTrade {
+			continue
+		}
+		row := c.row(t, n)
+		if row.Needs {
+			d.Needs = append(d.Needs, row)
+		} else {
+			d.Waiting = append(d.Waiting, row)
+		}
+	}
+	if len(txs) > pageSize {
+		d.Next = txs[pageSize-1].ID
+		txs = txs[:pageSize]
+	}
 	for _, t := range txs {
 		if t.Kind != domain.KindTrade {
 			continue
 		}
 		row := c.row(t, n)
-		switch {
-		case row.Needs:
-			d.Needs = append(d.Needs, row)
-		case row.Pending:
-			d.Waiting = append(d.Waiting, row)
-		default:
-			d.Past = append(d.Past, row)
+		if row.Pending {
+			continue
 		}
-	}
-	if len(txs) == 50 {
-		d.Next = txs[49].ID
+		d.Past = append(d.Past, row)
 	}
 	s.render(w, r, c, "trades", 200, &page{Title: messages.Text("trade.title"), D: d, V: map[string]string{"status": f}})
+}
+
+type listingContext struct {
+	ID    string
+	Title string
+	Type  domain.ListingType
+	Price string
+	Unit  string
+	Owner string
 }
 
 type proposeData struct {
@@ -69,6 +92,8 @@ type proposeData struct {
 	// (UX-028).
 	NoCounterparty bool
 	Review         *review
+	Card           *balanceCard
+	Listing        *listingContext
 }
 
 type review struct {
@@ -83,6 +108,29 @@ type review struct {
 	Reserve    bool
 	Expires    int
 	TooMuch    bool
+	Listing    *listingContext
+}
+
+// resolveListingContext loads an active listing owned by another active member.
+// Unknown, paused, archived, own, or cross-network IDs return nil so nothing leaks.
+func (c *rc) resolveListingContext(id string) (*domain.Listing, *listingContext) {
+	if id == "" {
+		return nil, nil
+	}
+	l, err := c.s.svc.GetListing(c.ctx, c.actor, c.netID(), id)
+	if err != nil || l.Status != domain.ListingActive || l.MemberID == c.Me.ID {
+		return nil, nil
+	}
+	owner, ok := c.activeOther(l.MemberID)
+	if !ok {
+		return nil, nil
+	}
+	lc := &listingContext{ID: l.ID, Title: l.Title, Type: l.Type, Owner: owner}
+	if l.Price != nil {
+		lc.Price = domain.FormatAmount(*l.Price, c.Net.Policy.Decimals)
+		lc.Unit = unitFor(c.Net.Policy.CurrencyName, *l.Price, c.Net.Policy.Decimals)
+	}
+	return l, lc
 }
 
 func (c *rc) counterpartyOptions() []option {
@@ -115,16 +163,49 @@ func (s *server) proposeForm(w http.ResponseWriter, r *http.Request, c *rc) {
 		return
 	}
 	q := r.URL.Query()
-	v := map[string]string{"counterparty_id": q.Get("to"), "direction": "pay", "listing_id": q.Get("listing")}
-	if q.Get("direction") == "request" {
-		v["direction"] = "request"
+	v := map[string]string{
+		"counterparty_id": q.Get("to"),
+		"direction":       "",
+		"listing_id":      q.Get("listing"),
+		"amount":          q.Get("amount"),
+	}
+	if dir := q.Get("direction"); dir == "pay" || dir == "request" {
+		v["direction"] = dir
+	}
+	if l, _ := c.resolveListingContext(v["listing_id"]); l != nil {
+		if v["counterparty_id"] == "" {
+			v["counterparty_id"] = l.MemberID
+		}
+		if v["direction"] == "" {
+			if l.Type == domain.ListingRequest {
+				v["direction"] = "request"
+			} else {
+				v["direction"] = "pay"
+			}
+		}
+		if v["amount"] == "" && l.Price != nil {
+			v["amount"] = domain.FormatAmount(*l.Price, c.Net.Policy.Decimals)
+		}
+	}
+	if v["direction"] == "" {
+		v["direction"] = "pay"
 	}
 	s.renderPropose(w, r, c, 200, &page{Title: messages.Text("trade.propose.title"), V: v})
 }
 
 func (s *server) renderPropose(w http.ResponseWriter, r *http.Request, c *rc, st int, p *page) {
 	opts := c.counterpartyOptions()
-	p.D = &proposeData{Members: append([]option{{"", messages.Text("trade.propose.choose_member")}}, opts...), NoCounterparty: len(opts) == 0}
+	var card *balanceCard
+	if b, err := s.svc.GetBalance(r.Context(), c.actor, c.netID()); err == nil {
+		card = makeCard(b, c.Net.Policy.CurrencyName)
+	}
+	_, lc := c.resolveListingContext(p.V["listing_id"])
+	p.D = &proposeData{
+		Members:        append([]option{{"", messages.Text("trade.propose.choose_member")}}, opts...),
+		NoCounterparty: len(opts) == 0,
+		Card:           card,
+		Listing:        lc,
+	}
 	p.Warn = c.limitNotice()
 	s.render(w, r, c, "propose", st, p)
 }
@@ -174,7 +255,7 @@ func (s *server) proposePost(w http.ResponseWriter, r *http.Request, c *rc) {
 		return
 	}
 	if step != "confirm" {
-		rv, err := c.buildReview(cp, dir, amount)
+		rv, err := c.buildReview(cp, dir, amount, v["listing_id"])
 		if err != nil {
 			if sum, fields, ok := c.refuse(err); ok {
 				p.Summary, p.Errors = sum, fields
@@ -198,7 +279,7 @@ func (s *server) proposePost(w http.ResponseWriter, r *http.Request, c *rc) {
 				s.renderPropose(w, r, c, 422, p)
 				return
 			}
-			rv, reviewErr := c.buildReview(cp, dir, amount)
+			rv, reviewErr := c.buildReview(cp, dir, amount, v["listing_id"])
 			if reviewErr != nil {
 				if summary, fields, ok := c.refuse(reviewErr); ok {
 					p.Summary, p.Errors = summary, fields
@@ -219,7 +300,7 @@ func (s *server) proposePost(w http.ResponseWriter, r *http.Request, c *rc) {
 	http.Redirect(w, r, c.base()+"/trades/"+t.ID, http.StatusSeeOther)
 }
 
-func (c *rc) buildReview(cp string, dir service.Direction, amount int64) (*review, error) {
+func (c *rc) buildReview(cp string, dir service.Direction, amount int64, listingID string) (*review, error) {
 	b, err := c.s.svc.GetBalance(c.ctx, c.actor, c.netID())
 	if err != nil {
 		return nil, err
@@ -236,9 +317,10 @@ func (c *rc) buildReview(cp string, dir service.Direction, amount int64) (*revie
 	}
 	u := unitFor(pol.CurrencyName, amount, pol.Decimals)
 	a := domain.FormatAmount(amount, pol.Decimals)
+	_, lc := c.resolveListingContext(listingID)
 	rv := &review{Counter: cp, Amount: a, Unit: u, Before: makeBalance(b.Balance, b.Decimals, pol.CurrencyName),
 		After: makeBalance(after, b.Decimals, pol.CurrencyName), AvailNow: minus(plainAmt(b.Available, b.Decimals)),
-		AvailAfter: minus(plainAmt(available, b.Decimals)), Expires: pol.ProposalExpiryDays}
+		AvailAfter: minus(plainAmt(available, b.Decimals)), Expires: pol.ProposalExpiryDays, Listing: lc}
 	if dir == service.ProposerPays {
 		rv.Sentence = messages.Text("trade.sentence.pay", cp, a, u)
 		rv.Reserve = true
@@ -250,23 +332,26 @@ func (c *rc) buildReview(cp string, dir service.Direction, amount int64) (*revie
 }
 
 type tradeDetail struct {
-	Tx        *domain.Transaction
-	Row       txRow
-	Payer     string
-	Payee     string
-	Explain   string
-	History   []histRow
-	Accept    bool
-	Decline   bool
-	Cancel    bool
-	Dispute   bool
-	Report    bool
-	DisputeID string
-	WhyNot    string
-	Party     bool
-	Reverse   bool // an administrator who is not a party may reverse it (FR-066)
+	Tx           *domain.Transaction
+	Row          txRow
+	Payer        string
+	Payee        string
+	Explain      string
+	History      []histRow
+	Accept       bool
+	Decline      bool
+	Cancel       bool
+	Dispute      bool
+	Report       bool
+	DisputeID    string
+	WhyNot       string
+	Party        bool
+	Reverse      bool // an administrator who is not a party may reverse it (FR-066)
+	ListingID    string
+	ListingTitle string
+	ListingType  domain.ListingType
 	// Times in the viewer's display zone.
-	Proposed, Expires, Posted template.HTML
+	Proposed, Expires, Posted, DisputeDeadline template.HTML
 }
 
 type histRow struct {
@@ -285,6 +370,11 @@ func (s *server) tradeDetail(w http.ResponseWriter, r *http.Request, c *rc) {
 	d := &tradeDetail{Tx: t, Payer: n.of(t.PayerMemberID), Payee: n.of(t.PayeeMemberID), Explain: statusExplain(t.Status),
 		Party: t.IsParty(c.Me.ID)}
 	d.Report = c.isActive() && d.Party && t.PayerMemberID != "" && t.PayeeMemberID != "" && t.PayerMemberID != t.PayeeMemberID
+	if t.ListingID != "" {
+		if l, err := s.svc.GetListing(r.Context(), c.actor, c.netID(), t.ListingID); err == nil {
+			d.ListingID, d.ListingTitle, d.ListingType = l.ID, l.Title, l.Type
+		}
+	}
 	if d.Party {
 		d.Row = c.row(t, n)
 	} else {
@@ -308,10 +398,12 @@ func (s *server) tradeDetail(w http.ResponseWriter, r *http.Request, c *rc) {
 		}
 	}
 	if t.Status == domain.TxCompleted && t.Kind == domain.KindTrade && d.Party {
-		if c.isActive() {
-			d.Dispute = true
-		} else {
+		if !c.isActive() {
 			d.WhyNot = messages.Text("trade.detail.inactive_dispute")
+		} else if t.DisputeDeadlineAt != nil && s.opts.Clock.Now().After(*t.DisputeDeadlineAt) {
+			d.WhyNot = messages.Text("trade.detail.dispute_window_closed")
+		} else {
+			d.Dispute = true
 		}
 	}
 	d.Proposed = c.when(t.ProposedAt)
@@ -320,6 +412,9 @@ func (s *server) tradeDetail(w http.ResponseWriter, r *http.Request, c *rc) {
 	}
 	if t.CompletedAt != nil {
 		d.Posted = c.when(*t.CompletedAt)
+	}
+	if t.DisputeDeadlineAt != nil && t.Kind == domain.KindTrade {
+		d.DisputeDeadline = c.when(*t.DisputeDeadlineAt)
 	}
 	d.Reverse = c.isAdmin() && !d.Party && t.Kind != domain.KindReversal && t.Status == domain.TxCompleted && t.ReversedTotal < t.Amount
 	if t.Status == domain.TxDisputed && (d.Party || c.isAdmin() || c.isReviewer()) {

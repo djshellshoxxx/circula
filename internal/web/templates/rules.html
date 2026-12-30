@@ -1,6 +1,24 @@
 {{define "content"}}
 <p>{{msg "rules.intro"}}</p>
 <p>{{with .D.Terms}}<a href="/n/{{$.Slug}}/terms">{{msg "rules.terms_link" (printf "%d" .Version)}}</a>{{else}}{{msg "rules.no_terms"}}{{end}}</p>
+{{with .D.Summary}}
+<section class="card" aria-labelledby="rules-current-h">
+  <h2 id="rules-current-h">{{msg "rules.current.heading"}}</h2>
+  <p>{{msg "rules.current.intro"}}</p>
+  <dl class="kv">
+    <dt>{{msg "about.rules.currency"}}</dt><dd>{{.Currency}}</dd>
+    <dt>{{msg "about.rules.decimals"}}</dt><dd>{{.Precision}}</dd>
+    <dt>{{msg "about.rules.default_limit"}}</dt><dd>{{.DefaultLimit}}{{if .DefaultLimitZero}} ({{msg "about.rules.default_limit_zero"}}){{end}}<p class="hint">{{msg "about.rules.default_limit_note"}}</p></dd>
+    <dt>{{msg "about.rules.max_tx"}}</dt><dd>{{.MaxTx}}</dd>
+    <dt>{{msg "about.rules.proposal_expiry"}}</dt><dd>{{.ProposalExpiry}}</dd>
+    <dt>{{msg "about.rules.dispute_window"}}</dt><dd>{{.DisputeWindow}}</dd>
+    <dt>{{msg "about.rules.response_period"}}</dt><dd>{{.ResponsePeriod}}</dd>
+    <dt>{{msg "about.rules.join_mode"}}</dt><dd>{{.JoinMode}}</dd>
+    <dt>{{msg "about.rules.departure_rule"}}</dt><dd>{{.DepartureRule}}</dd>
+    <dt>{{msg "about.rules.signup_grant"}}</dt><dd>{{.SignupGrant}}</dd>
+  </dl>
+</section>
+{{end}}
 <h2>{{msg "rules.log_title"}}</h2>
 <ul class="rows">
 {{range .D.Rows}}<li>

@@ -1,9 +1,10 @@
 {{define "content"}}
 {{with .D}}
 <p class="big">{{.Sentence}}</p>
-{{if .TooMuch}}<div class="notice" role="note">{{msg "trade.review.too_much" .AvailNow}}</div>{{end}}
+{{if .TooMuch}}<div class="notice" role="note"><p>{{msg "trade.review.too_much" .AvailNow}}</p><p>{{msg "trade.review.too_much_options"}} <a href="/n/{{$.Slug}}/trades">{{msg "trade.review.too_much_trades_link"}}</a>.</p></div>{{end}}
 <dl class="kv">
   <dt>{{msg "trade.review.with"}}</dt><dd>{{$ref := $.MemberRef ($.Val "counterparty_id")}}{{if $ref}}{{msg "trade.member_with_reference" .Counter $ref}}{{else}}{{.Counter}}{{end}}</dd>
+  {{with .Listing}}<dt>{{msg "trade.detail.listing"}}</dt><dd><strong>{{if eq (printf "%s" .Type) "offer"}}{{msg "listing.offer_prefix"}}{{else}}{{msg "listing.request_prefix"}}{{end}}</strong> <a href="/n/{{$.Slug}}/listings/{{.ID}}">{{.Title}}</a></dd>{{end}}
   <dt>{{msg "trade.amount"}}</dt><dd>{{msg "trade.amount_value" .Amount .Unit}}</dd>
   <dt>{{msg "trade.balance.now"}}</dt><dd>{{template "balance" .Before}}</dd>
   <dt>{{msg "trade.balance.if_accepted"}}</dt><dd>{{template "balance" .After}}</dd>

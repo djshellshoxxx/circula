@@ -1,4 +1,22 @@
 {{define "content"}}
 <p>{{msg "footer.credits"}}</p>
+{{with .D}}{{with .Rules}}
+<section class="card" aria-labelledby="about-rules-h">
+  <h2 id="about-rules-h">{{msg "about.rules.heading"}}</h2>
+  <p>{{msg "about.rules.intro"}}</p>
+  <dl class="kv">
+    <dt>{{msg "about.rules.currency"}}</dt><dd>{{.Currency}}</dd>
+    <dt>{{msg "about.rules.decimals"}}</dt><dd>{{.Precision}}</dd>
+    <dt>{{msg "about.rules.default_limit"}}</dt><dd>{{.DefaultLimit}}{{if .DefaultLimitZero}} ({{msg "about.rules.default_limit_zero"}}){{end}}<p class="hint">{{msg "about.rules.default_limit_note"}}</p></dd>
+    <dt>{{msg "about.rules.max_tx"}}</dt><dd>{{.MaxTx}}</dd>
+    <dt>{{msg "about.rules.proposal_expiry"}}</dt><dd>{{.ProposalExpiry}}</dd>
+    <dt>{{msg "about.rules.dispute_window"}}</dt><dd>{{.DisputeWindow}}</dd>
+    <dt>{{msg "about.rules.response_period"}}</dt><dd>{{.ResponsePeriod}}</dd>
+    <dt>{{msg "about.rules.join_mode"}}</dt><dd>{{.JoinMode}}</dd>
+    <dt>{{msg "about.rules.departure_rule"}}</dt><dd>{{.DepartureRule}}</dd>
+    <dt>{{msg "about.rules.signup_grant"}}</dt><dd>{{.SignupGrant}}</dd>
+  </dl>
+</section>
+{{end}}{{end}}
 <p><a href="/n/{{.Slug}}/policy">{{msg "navigation.rules"}}</a></p>
 {{end}}

@@ -8,8 +8,23 @@ import (
 	"github.com/djshellshoxxx/circula/internal/service"
 )
 
+func parsePriceQuery(c *reqCtx, name string) (*int64, string, error) {
+	vals, ok := c.query[name]
+	if !ok {
+		return nil, "", nil
+	}
+	if len(vals) > 1 {
+		return nil, "", invalidQuery(name + " must not be repeated")
+	}
+	v, err := parseMinor(name, vals[0], true)
+	if err != nil {
+		return nil, "", invalidQuery(name + " must be a canonical non-negative integer string of minor units")
+	}
+	return &v, minor(v), nil
+}
+
 func (s *server) listListings(c *reqCtx) error { // API-046
-	if err := c.only("limit", "cursor", "kind", "q", "member_id"); err != nil {
+	if err := c.only("limit", "cursor", "kind", "q", "member_id", "min_price_minor", "max_price_minor"); err != nil {
 		return err
 	}
 	kind := domain.ListingType(c.query.Get("kind"))
@@ -20,13 +35,24 @@ func (s *server) listListings(c *reqCtx) error { // API-046
 	if len(q) > 200 {
 		return invalidQuery("q is too long")
 	}
-	p, err := c.page(string(kind) + "|" + q + "|" + mid)
+	minPrice, minKey, err := parsePriceQuery(c, "min_price_minor")
+	if err != nil {
+		return err
+	}
+	maxPrice, maxKey, err := parsePriceQuery(c, "max_price_minor")
+	if err != nil {
+		return err
+	}
+	if minPrice != nil && maxPrice != nil && *minPrice > *maxPrice {
+		return invalidQuery("max_price_minor must not be below min_price_minor")
+	}
+	p, err := c.page(string(kind) + "|" + q + "|" + mid + "|" + minKey + "|" + maxKey)
 	if err != nil {
 		return err
 	}
 	rows, next, err := collect(c, p, func(pg service.Page) ([]*domain.Listing, error) {
 		return s.svc.ListListings(c.r.Context(), c.actor, c.netID,
-			service.ListingQuery{Type: kind, Query: q, MemberID: mid, Page: pg})
+			service.ListingQuery{Type: kind, Query: q, MemberID: mid, MinPrice: minPrice, MaxPrice: maxPrice, Page: pg})
 	}, func(l *domain.Listing) string { return l.ID }, nil)
 	if err != nil {
 		return err

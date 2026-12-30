@@ -97,6 +97,7 @@ var sec004Reviewed = map[string]sec004Route{
 	"GET /n/{slug}/members/{id}":                      {Why: "detail", ID: "member"},
 	"GET /n/{slug}/listings":                          {Why: "list", Query: []string{"mine=1"}},
 	"GET /n/{slug}/listings/new":                      {Why: "form"},
+	"GET /n/{slug}/listings/{id}":                     {Why: "detail", ID: "listing"},
 	"GET /n/{slug}/listings/{id}/edit":                {Why: "form", ID: "listing"},
 	"GET /n/{slug}/trades":                            {Why: "list"},
 	"GET /n/{slug}/trades/new":                        {Why: "form", Query: []string{"to=" + "{member}"}},
