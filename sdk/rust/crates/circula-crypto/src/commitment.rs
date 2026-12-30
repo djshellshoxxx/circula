@@ -6,14 +6,14 @@
 //! - Domain prefixes end with `'\n'` and are prefixed directly onto binary
 //!   preimages (never length-prefixed).
 //! - Variable-length fields use 64-bit big-endian length prefixes
-//!   (`U64_BE(len) || bytes`) via [`crate::framing::push_len_prefixed`].
+//!   (`U64_BE(len) || bytes`) via `crate::framing::push_len_prefixed`.
 //! - All accounting conservation and balance checks use exact `i128` arithmetic
 //!   (equivalent to Go's `math/big.Int` over bounded `±2^62` balances, preventing
 //!   64-bit signed accumulator overflow) with zero floating-point operations.
 //! - All digest, root, and hash comparisons use constant-time equality
 //!   ([`crate::secret::ct_eq_slices`]), and lowercase 64-hex digest validation
 //!   uses branchless constant-time decoding
-//!   ([`crate::secret::ct_decode_hex_lower_slice`]).
+//!   (`crate::secret::ct_decode_hex_lower_slice`).
 //! - State checkpoint signatures reuse [`crate::checkpoint::Ed25519PublicKey`]
 //!   and strict RFC 8032 Ed25519 verification (`verify_strict`), rejecting
 //!   malleable scalars (`S >= L`), small-order torsion points, and non-canonical
