@@ -1,0 +1,219 @@
+{
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "schema_version": "circula.protocol-model.v1",
+  "volume": "CPS-016",
+  "title": "Settlement Atomicity, Write-Gate Serialization, Witness Coupling, and Schema-23 Migration Compatibility",
+  "baseline": "376b22732da713570beb39fd866b2621a9b4dfec",
+  "authority_citations": [
+    {
+      "id": "LED-1..7",
+      "source": "docs/protocols/CPS-002-mutual-credit.md",
+      "status": "implemented-as-built",
+      "summary": "Balanced double-entry posting, cached balance derivability, atomic settlement unit (LED-4), serialized hard credit-limit enforcement (LED-5), atomic audit chain coupling (LED-6), and exact integer minor-unit arithmetic (LED-7)"
+    },
+    {
+      "id": "DEC-001",
+      "source": "docs/DECISIONS.md",
+      "status": "approved-in-decisions",
+      "summary": "Embedded pure-Go SQLite default store in WAL mode with foreign_keys(1), process-wide write gate, and BEGIN IMMEDIATE write serialization"
+    },
+    {
+      "id": "DAT-010-SVC-02",
+      "source": "internal/store/sqlite.go",
+      "status": "implemented-as-built",
+      "summary": "PRAGMA recursive_triggers(1), trusted_schema(0), secure_delete(1), and PRAGMA query_only=ON for read-only View snapshots prevent append-only trigger bypass and accidental writes outside the write gate"
+    },
+    {
+      "id": "DEC-048-API-068",
+      "source": "internal/store/sqlite.go",
+      "status": "implemented-as-built",
+      "summary": "Transient SQLITE_BUSY/SQLITE_LOCKED surfaces as retryable unavailable with zero state written; post-commit AuditSink fires strictly after durable COMMIT"
+    }
+  ],
+  "source_refs": [
+    {
+      "file": "internal/service/posting.go",
+      "symbols": [
+        "checkCapacity",
+        "postTx",
+        "newInternalTx"
+      ]
+    },
+    {
+      "file": "internal/service/idempotency.go",
+      "symbols": [
+        "requireKey",
+        "fingerprint",
+        "keyRef",
+        "idempotent"
+      ]
+    },
+    {
+      "file": "internal/store/sqlite.go",
+      "symbols": [
+        "Open",
+        "OpenWith",
+        "OpenAtVersion",
+        "Update",
+        "View",
+        "SetAuditSink",
+        "rollbackOrDiscard"
+      ]
+    },
+    {
+      "file": "internal/store/sqlite_credit_limits.go",
+      "symbols": [
+        "InsertPostingCreditCheck"
+      ]
+    },
+    {
+      "file": "internal/store/sqlite_audit.go",
+      "symbols": [
+        "InsertAudit",
+        "AuditHead",
+        "GetIdem",
+        "PutIdem"
+      ]
+    }
+  ],
+  "related_vectors": [
+    "atomicity-vectors.json",
+    "settlement-compatibility-vectors.json"
+  ],
+  "constants": {
+    "default_busy_timeout_ms": 5000,
+    "default_synchronous": "NORMAL",
+    "supported_synchronous_levels": [
+      "NORMAL",
+      "FULL"
+    ],
+    "max_open_conns": 8,
+    "write_gate_capacity": 1,
+    "legacy_credit_witness_source_schema": 23,
+    "credit_witness_migration_schema": 24,
+    "retry_lifetime_ms": 604800000,
+    "atomicity_failure_points": [
+      "ledger-sequence",
+      "debit-entry",
+      "credit-evidence",
+      "payer-balance",
+      "credit-entry",
+      "payee-balance",
+      "transaction-completion",
+      "status-event",
+      "acceptance-notification",
+      "audit-event",
+      "first-audit-subject",
+      "second-audit-subject",
+      "audit-head",
+      "retry-record"
+    ],
+    "required_connection_pragmas": [
+      "trusted_schema(0)",
+      "journal_mode(WAL)",
+      "foreign_keys(1)",
+      "recursive_triggers(1)",
+      "secure_delete(1)"
+    ]
+  },
+  "decision_precedence": [
+    {
+      "step": 1,
+      "id": "acquire-write-gate-and-begin-immediate",
+      "condition": "mutating command enters Store.Update(ctx, fn)",
+      "outcome": "serialize",
+      "error_code": "unavailable",
+      "notes": "Acquire process-wide channel gate (capacity 1, honouring ctx.Done) then execute BEGIN IMMEDIATE; SQLITE_BUSY/SQLITE_LOCKED maps to retryable unavailable with zero state mutated."
+    },
+    {
+      "step": 2,
+      "id": "idempotency-dedup-inside-unit",
+      "condition": "existing idem_keys record found for (network_id, actor_id, op, key) within retry lifetime",
+      "outcome": "replay|refuse",
+      "error_code": "idempotency-key-reused",
+      "notes": "Matching SHA-256 payload fingerprint replays stored response without writing new entries or audit rows; mismatched fingerprint aborts with idempotency-key-reused."
+    },
+    {
+      "step": 3,
+      "id": "validate-bounds-capacity-and-transition",
+      "condition": "freshly read payer/payee accounts inside serialized write unit fail ±2^62 bound, LED-5 checkCapacity, or domain.NextTxStatus(proposed, accept)",
+      "outcome": "rollback",
+      "error_code": "validation-failed|insufficient-available-credit|invalid-transaction-state",
+      "notes": "Re-evaluated against live balances inside BEGIN IMMEDIATE so concurrent postings cannot interleave (ARC-006, DOM-014)."
+    },
+    {
+      "step": 4,
+      "id": "atomic-posting-witness-audit-and-retry-writes",
+      "condition": "all 14 logical effects execute inside single SQLite transaction (ledger_seq, debit entry, posting_credit_checks witness, payer balance, credit entry, payee balance, tx completion, status_event, notification, audit_events, audit_subjects, audit_heads, idem_keys)",
+      "outcome": "commit|rollback",
+      "error_code": "internal-error|unavailable",
+      "notes": "Any error or panic before COMMIT triggers rollbackOrDiscard; on rollback zero durable state changes and zero ledger_seq or retry key is consumed."
+    },
+    {
+      "step": 5,
+      "id": "commit-before-ack-and-post-commit-sink",
+      "condition": "COMMIT succeeds durably",
+      "outcome": "acknowledge",
+      "notes": "Only after COMMIT returns nil does Store.run invoke AuditSink for queued audit events and return success to the caller (API-068, RB-012)."
+    }
+  ],
+  "rules": [
+    {
+      "id": "ATOM-01",
+      "title": "Single Atomic Settlement Unit (LED-4)",
+      "predicate": "any fault occurs after any of the 14 logical write effects or at COMMIT itself",
+      "effect": "ROLLBACK leaves proposal, reservation, balances, ledger_seq, posting_credit_checks, audit_events, audit_heads, and idem_keys completely unchanged and publishes zero AuditSink events."
+    },
+    {
+      "id": "ATOM-02",
+      "title": "Immutable Debit Credit-Limit Witness Coupling",
+      "predicate": "posting a debit entry (e.Amount < 0) in postTx",
+      "effect": "Insert posting_credit_checks witness (checked_at, policy_version, balance_before, is_system, limit_override, limit_override_until, effective_limit) atomically alongside InsertEntry and AddBalance."
+    },
+    {
+      "id": "ATOM-03",
+      "title": "Atomic Audit Chain and Monotonic Head Coupling (LED-6)",
+      "predicate": "InsertAudit executes inside a write unit",
+      "effect": "Insert audit_events row, audit_subjects links, and advance audit_heads(network_id, seq, hash) in the same SQLite transaction; recursive_triggers(1) enforces append-only triggers against INSERT OR REPLACE."
+    },
+    {
+      "id": "ATOM-04",
+      "title": "Read-Only View Isolation (SVC-02)",
+      "predicate": "Store.View opens a deferred WAL read snapshot",
+      "effect": "Execute PRAGMA query_only=ON for the duration of View and restore PRAGMA query_only=OFF before returning the connection to the pool; if restore fails, discard the connection via driver.ErrBadConn."
+    },
+    {
+      "id": "ATOM-05",
+      "title": "Schema-23 to Schema-24+ Migration Compatibility",
+      "predicate": "opening a database created at schema 23 with existing posted debits and live open proposals",
+      "effect": "Migration 0024 backfills pre-existing debit entries with legacy_unverified=1 markers (zero invented decision inputs), preserves reservations and balances, and attaches full immutable credit witnesses to all post-migration forward debits."
+    },
+    {
+      "id": "ATOM-06",
+      "title": "Durable Reopen Retry and Idempotent Replay",
+      "predicate": "reopening durable storage after a rolled-back fault and retrying with the same Idempotency-Key",
+      "effect": "First fault-free retry commits exactly one completion at ledger_seq=1; subsequent reopen + replay within 7-day retry lifetime returns the identical completed transaction with zero additional entries or audit events."
+    }
+  ],
+  "invariants": [
+    "LED-1..7 hold atomically before and after every committed or rolled-back settlement unit",
+    "Every forward debit entry has an immutable posting_credit_checks witness written in the exact same BEGIN IMMEDIATE transaction as the entry and cached balance update",
+    "audit_events, audit_subjects, and audit_heads advance together atomically inside the write unit, and AuditSink never publishes an uncommitted or rolled-back event",
+    "In-process write-gate serialization plus BEGIN IMMEDIATE prevents concurrent posting interleaving between checkCapacity and AddBalance",
+    "Store.View connections enforce PRAGMA query_only=ON and are discarded rather than leaked if cleanup fails",
+    "Migrating a schema-23 database preserves legacy debit entries as legacy_unverified without fabricating historical limits while enforcing full witnesses on all subsequent debits"
+  ],
+  "open_owner_decisions": [
+    {
+      "id": "D8",
+      "status": "owner-decision-pending",
+      "summary": "Owner sign-off classifying CPS-016 as an owner-approved normative specification volume remains pending"
+    },
+    {
+      "id": "SA2-20-SYNC-DEFAULT",
+      "status": "owner-decision-pending",
+      "summary": "Default SQLite synchronous=NORMAL (fast WAL with potential last-transaction loss on sudden OS power loss) vs synchronous=FULL production default remains an operational durability decision"
+    }
+  ]
+}

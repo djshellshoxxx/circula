@@ -1,0 +1,652 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circula.protocol/schemas/admin-transitions-v1.schema.json",
+  "title": "Circula Administrative Governance Transitions v1 Schema and Conformance Vectors",
+  "description": "Draft 2020-12 schema for offline administrative governance verification vectors matching internal/verifyevidence.VerifyAdminTransitions across dual control (CPS-011/SEC-011), break-glass scope (SEC-013/DEC-014/A3-F02), dispute independence & recovery cooldown (CPS-012/AUD4-F02), and policy continuity/bounds (DOM-030/DOM-031/DEC-050).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "version",
+    "status",
+    "baseline",
+    "schema_version",
+    "governance_domains",
+    "vectors",
+    "open_owner_decisions"
+  ],
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "const": "CPS-011/012/013"
+    },
+    "version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "recovered-not-approved",
+        "owner-approved"
+      ]
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "circula.admin.transitions.v1"
+    },
+    "governance_domains": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "dual_control",
+          "break_glass",
+          "dispute_independence",
+          "policy_continuity"
+        ]
+      }
+    },
+    "vectors": {
+      "type": "array",
+      "minItems": 20,
+      "items": {
+        "$ref": "#/$defs/AdminTransitionVector"
+      }
+    },
+    "open_owner_decisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/OpenOwnerDecision"
+      }
+    }
+  },
+  "$defs": {
+    "OpenOwnerDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "const": "owner-decision-pending"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "AdminFailureCode": {
+      "type": "string",
+      "enum": [
+        "E_SCHEMA_UNSUPPORTED",
+        "E_ADMIN_DUAL_CONTROL_VIOLATION",
+        "E_ADMIN_BREAK_GLASS_VIOLATION",
+        "E_ADMIN_DISPUTE_CONFLICT",
+        "E_ADMIN_POLICY_VIOLATION"
+      ]
+    },
+    "AdminRoleRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "member_id",
+        "granted_at_unix_ms"
+      ],
+      "properties": {
+        "member_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "granted_at_unix_ms": {
+          "type": "integer"
+        },
+        "revoked_at_unix_ms": {
+          "type": "integer"
+        },
+        "is_break_glass": {
+          "type": "boolean"
+        },
+        "is_temporary_recovery": {
+          "type": "boolean"
+        },
+        "member_active": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PolicyVersionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "effective_at_unix_ms",
+        "changed_by",
+        "default_credit_limit",
+        "max_tx_amount",
+        "proposal_expiry_days",
+        "dispute_window_days"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer"
+        },
+        "effective_at_unix_ms": {
+          "type": "integer"
+        },
+        "changed_by": {
+          "type": "string"
+        },
+        "changed_by_break_glass": {
+          "type": "boolean"
+        },
+        "decimals": {
+          "type": "integer"
+        },
+        "default_credit_limit": {
+          "type": "integer"
+        },
+        "max_tx_amount": {
+          "type": "integer"
+        },
+        "proposal_expiry_days": {
+          "type": "integer"
+        },
+        "dispute_window_days": {
+          "type": "integer"
+        },
+        "signup_grant": {
+          "type": "integer"
+        },
+        "dual_control_threshold": {
+          "type": "integer"
+        }
+      }
+    },
+    "AdjustmentRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tx_id",
+        "kind",
+        "actor_id",
+        "amount",
+        "posted_at_unix_ms"
+      ],
+      "properties": {
+        "tx_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "adjustment",
+            "reversal"
+          ]
+        },
+        "original_kind": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "integer"
+        },
+        "posted_at_unix_ms": {
+          "type": "integer"
+        },
+        "pending_adjustment_id": {
+          "type": "string"
+        },
+        "dual_control_threshold": {
+          "type": "integer"
+        },
+        "active_admin_count": {
+          "type": "integer"
+        },
+        "via_break_glass": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PendingAdjustmentRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "proposer_id",
+        "approver_id",
+        "amount",
+        "status",
+        "proposed_at_unix_ms",
+        "decided_at_unix_ms"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proposer_id": {
+          "type": "string"
+        },
+        "approver_id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "pending",
+            "rejected",
+            "cancelled",
+            "expired"
+          ]
+        },
+        "proposed_at_unix_ms": {
+          "type": "integer"
+        },
+        "decided_at_unix_ms": {
+          "type": "integer"
+        },
+        "proposer_break_glass": {
+          "type": "boolean"
+        },
+        "approver_break_glass": {
+          "type": "boolean"
+        }
+      }
+    },
+    "BreakGlassRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "network_id",
+        "operator_label",
+        "second_operator",
+        "reason",
+        "opened_at_unix_ms",
+        "expires_at_unix_ms"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "network_id": {
+          "type": "string"
+        },
+        "operator_label": {
+          "type": "string"
+        },
+        "second_operator": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "opened_at_unix_ms": {
+          "type": "integer"
+        },
+        "expires_at_unix_ms": {
+          "type": "integer"
+        },
+        "closed_at_unix_ms": {
+          "type": "integer"
+        },
+        "actor_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "BreakGlassGrantRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "member_id",
+        "role",
+        "granted_at_unix_ms"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "member_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "granted_at_unix_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "AuditEventSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "network_id",
+        "seq",
+        "occurred_at_unix_ms",
+        "actor_type",
+        "actor_id",
+        "action",
+        "target_type",
+        "target_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "network_id": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "occurred_at_unix_ms": {
+          "type": "integer"
+        },
+        "actor_type": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "target_type": {
+          "type": "string"
+        },
+        "target_id": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "idem_ref": {
+          "type": "string"
+        },
+        "summary_before": {
+          "type": "string"
+        },
+        "summary_after": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "subject_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "prev_hash": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        }
+      }
+    },
+    "DisputeDecisionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dispute_id",
+        "tx_id",
+        "reviewer_id",
+        "decided_at_unix_ms",
+        "payer_id",
+        "payee_id"
+      ],
+      "properties": {
+        "dispute_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tx_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer_id": {
+          "type": "string"
+        },
+        "reviewer_person_id": {
+          "type": "string"
+        },
+        "decided_at_unix_ms": {
+          "type": "integer"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "payer_id": {
+          "type": "string"
+        },
+        "payee_id": {
+          "type": "string"
+        },
+        "proposer_id": {
+          "type": "string"
+        },
+        "acceptor_id": {
+          "type": "string"
+        },
+        "opener_id": {
+          "type": "string"
+        },
+        "prior_reverser_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "original_reviewer_id": {
+          "type": "string"
+        },
+        "is_re_review": {
+          "type": "boolean"
+        },
+        "reviewer_break_glass": {
+          "type": "boolean"
+        },
+        "reviewer_last_recovered_at_unix_ms": {
+          "type": "integer"
+        },
+        "resetter_member_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "CredentialResetRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurred_at_unix_ms"
+      ],
+      "properties": {
+        "target_person_id": {
+          "type": "string"
+        },
+        "target_member_id": {
+          "type": "string"
+        },
+        "performed_by_member_id": {
+          "type": "string"
+        },
+        "performed_by_person_id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "occurred_at_unix_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "AdminTransitionEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_id"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "network_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "active_admin_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "admin_grants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdminRoleRecord"
+          }
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PolicyVersionRecord"
+          }
+        },
+        "adjustments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdjustmentRecord"
+          }
+        },
+        "pending_adjustments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PendingAdjustmentRecord"
+          }
+        },
+        "break_glass_sessions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BreakGlassRecord"
+          }
+        },
+        "break_glass_grants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BreakGlassGrantRecord"
+          }
+        },
+        "audit_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuditEventSnapshot"
+          }
+        },
+        "dispute_decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DisputeDecisionRecord"
+          }
+        },
+        "credential_resets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CredentialResetRecord"
+          }
+        }
+      }
+    },
+    "AdminTransitionVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "domain",
+        "description",
+        "evidence",
+        "expected_ok",
+        "expected_guarantee_level",
+        "expected_failure_codes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "domain": {
+          "type": "string",
+          "enum": [
+            "all",
+            "dual_control",
+            "break_glass",
+            "dispute_independence",
+            "policy_continuity"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "$ref": "#/$defs/AdminTransitionEvidence"
+        },
+        "expected_ok": {
+          "type": "boolean"
+        },
+        "expected_guarantee_level": {
+          "type": "string",
+          "enum": [
+            "failed",
+            "self_consistent_only"
+          ]
+        },
+        "expected_failure_codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/AdminFailureCode"
+          }
+        }
+      }
+    }
+  }
+}

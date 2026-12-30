@@ -1,0 +1,545 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circula.protocol/schemas/checkpoint-bundle-v1.schema.json",
+  "title": "Circula Multi-Scope Checkpoint Bundle v1 Schema and Conformance Vectors (CPS-013 §6.5)",
+  "description": "Draft 2020-12 schema for multi-scope aggregated witness checkpoint bundles under domain tag 'circula.checkpoint.bundle.v1\\n', covering canonical binary framing, ComputeBundleHash, strict Ed25519 single-signer and M-of-N quorum envelopes, cross-domain rejection, hash-chain continuity, tenant-deletion detection, and per-scope rollback/equivocation detection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "version",
+    "status",
+    "baseline",
+    "schema_version",
+    "domain_prefix",
+    "domain_prefix_hex",
+    "signers",
+    "preimage_vectors",
+    "payload_validation_vectors",
+    "single_signer_vectors",
+    "quorum_vectors",
+    "progression_vectors",
+    "open_owner_decisions"
+  ],
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "const": "CPS-013"
+    },
+    "version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "recovered-not-approved",
+        "owner-approved"
+      ]
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "circula.checkpoint.bundle.v1"
+    },
+    "domain_prefix": {
+      "type": "string",
+      "const": "circula.checkpoint.bundle.v1\n"
+    },
+    "domain_prefix_hex": {
+      "type": "string",
+      "const": "63697263756c612e636865636b706f696e742e62756e646c652e76310a"
+    },
+    "signers": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/TestSigner"
+      }
+    },
+    "preimage_vectors": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/BundlePreimageVector"
+      }
+    },
+    "payload_validation_vectors": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "$ref": "#/$defs/BundlePayloadValidationVector"
+      }
+    },
+    "single_signer_vectors": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/BundleSingleSignerVector"
+      }
+    },
+    "quorum_vectors": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/BundleQuorumVector"
+      }
+    },
+    "progression_vectors": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "$ref": "#/$defs/BundleProgressionVector"
+      }
+    },
+    "open_owner_decisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/OpenOwnerDecision"
+      }
+    }
+  },
+  "$defs": {
+    "Hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Hex64OrEmpty": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{64})?$"
+    },
+    "Hex128": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$"
+    },
+    "OpenOwnerDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "const": "owner-decision-pending"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "TestSigner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signer_id",
+        "trusted",
+        "seed_hex",
+        "public_hex"
+      ],
+      "properties": {
+        "signer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trusted": {
+          "type": "boolean"
+        },
+        "seed_hex": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "public_hex": {
+          "$ref": "#/$defs/Hex64"
+        }
+      }
+    },
+    "BundleScopeEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_id",
+        "audit_seq",
+        "audit_hash",
+        "ledger_seq",
+        "state_commitment_hash"
+      ],
+      "properties": {
+        "scope_id": {
+          "type": "string"
+        },
+        "audit_seq": {
+          "type": "integer"
+        },
+        "audit_hash": {
+          "type": "string"
+        },
+        "ledger_seq": {
+          "type": "integer"
+        },
+        "state_commitment_hash": {
+          "type": "string"
+        }
+      }
+    },
+    "CheckpointBundlePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "db_id",
+        "checkpoint_seq",
+        "prev_bundle_hash",
+        "backup_seq",
+        "created_at_ms",
+        "scopes"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "string"
+        },
+        "db_id": {
+          "type": "string"
+        },
+        "checkpoint_seq": {
+          "type": "integer"
+        },
+        "prev_bundle_hash": {
+          "type": "string"
+        },
+        "backup_seq": {
+          "type": "integer"
+        },
+        "created_at_ms": {
+          "type": "integer"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BundleScopeEntry"
+          }
+        }
+      }
+    },
+    "SignedCheckpointBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload",
+        "signer_id",
+        "signature_hex"
+      ],
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/CheckpointBundlePayload"
+        },
+        "signer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_hex": {
+          "$ref": "#/$defs/Hex128"
+        }
+      }
+    },
+    "BundleAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signer_id",
+        "signature_hex"
+      ],
+      "properties": {
+        "signer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_hex": {
+          "$ref": "#/$defs/Hex128"
+        }
+      }
+    },
+    "QuorumCheckpointBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload",
+        "attestations"
+      ],
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/CheckpointBundlePayload"
+        },
+        "attestations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BundleAttestation"
+          }
+        }
+      }
+    },
+    "BundlePreimageVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "payload",
+        "canonical_preimage_hex",
+        "bundle_hash"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payload": {
+          "$ref": "#/$defs/CheckpointBundlePayload"
+        },
+        "canonical_preimage_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]+$"
+        },
+        "bundle_hash": {
+          "$ref": "#/$defs/Hex64"
+        }
+      }
+    },
+    "BundlePayloadValidationVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "payload",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payload": {
+          "$ref": "#/$defs/CheckpointBundlePayload"
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "InvalidDomainContext",
+            "NegativeSequence",
+            "InvalidPrevBundleHash",
+            "UnsortedOrDuplicateScope",
+            "InvalidAuditHashState",
+            "InvalidStateCommitmentHash"
+          ]
+        }
+      }
+    },
+    "BundleSingleSignerVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "trusted_signers",
+        "bundle",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trusted_signers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "bundle": {
+          "$ref": "#/$defs/SignedCheckpointBundle"
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "InvalidSignature",
+            "UnknownSigner",
+            "SignerIdMismatch",
+            "InvalidSignatureEncoding",
+            "UnsortedOrDuplicateScope"
+          ]
+        }
+      }
+    },
+    "BundleQuorumVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "trusted_signers",
+        "threshold",
+        "bundle",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trusted_signers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "threshold": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bundle": {
+          "$ref": "#/$defs/QuorumCheckpointBundle"
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_verified_signers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "DuplicateSigner",
+            "UnknownSigner",
+            "InvalidSignature",
+            "InsufficientQuorum"
+          ]
+        }
+      }
+    },
+    "BundleProgressionVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "trusted_signers",
+        "previous",
+        "candidate",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trusted_signers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "previous": {
+          "$ref": "#/$defs/SignedCheckpointBundle"
+        },
+        "candidate": {
+          "$ref": "#/$defs/SignedCheckpointBundle"
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "InvalidDomainContext",
+            "NegativeSequence",
+            "InvalidPrevBundleHash",
+            "UnsortedOrDuplicateScope",
+            "InvalidAuditHashState",
+            "InvalidStateCommitmentHash",
+            "ProtocolVersionMismatch",
+            "DBIDMismatch",
+            "CheckpointSeqRollback",
+            "BackupSeqRollback",
+            "PrevBundleHashMismatch",
+            "BundleEquivocation",
+            "TenantScopeDeleted",
+            "AuditSeqRollback",
+            "LedgerSeqRollback",
+            "AuditHashEquivocation",
+            "CommitmentEquivocation"
+          ]
+        }
+      }
+    }
+  }
+}
