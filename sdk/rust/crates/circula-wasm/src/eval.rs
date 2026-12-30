@@ -1,22 +1,25 @@
 //! Pure, deterministic JSON-in / JSON-out protocol evaluators for Circula.
 //!
 //! Covers CPS-001 (money), CPS-002 §7.1 (service payload fingerprinting and audit
-//! key references), CPS-003 (state machines), CPS-004 (capacity & SQL outgoing
-//! reservations), CPS-005 (activity weighting), CPS-006 (adaptive controller +
-//! `econ.input.v2` canonical replay hash), CPS-007 (exact reward math & period
-//! budget state machine), CPS-010 (activity signal preflight), CPS-011/012
-//! (trusted dual-control and dispute preflight), CPS-013 (audit hash and chain
-//! verification, audit-anchor v2, rollback-anchor verification), CPS-014
-//! (authorized-export decision), CPS-015 (network access preflight), CPS-017
-//! §1.1 (SemVer version negotiation), OPS-017/SEC-028 (v2 HMAC-SHA256 backup
-//! manifests), OPS-019/SEC-028 (`CIRCBK1` backup header inspection), and strict
-//! Ed25519 signed checkpoints.
+//! key references) & §9.1 (offline ledger snapshot verification), CPS-003 (state
+//! machines), CPS-004 (capacity & SQL outgoing reservations), CPS-005 (activity
+//! weighting), CPS-006 (adaptive controller + `econ.input.v2` canonical replay
+//! hash), CPS-007 (exact reward math & period budget state machine), CPS-010
+//! (activity signal preflight), CPS-011/012 (trusted dual-control and dispute
+//! preflight), CPS-013 (audit hash and chain verification with SA-13 legacy
+//! option, audit-anchor v2 & anchor-vs-chain cross-checks, rollback-anchor
+//! verification, strict Ed25519 / M-of-N quorum checkpoints, checkpoint-vs-chain
+//! binding, and monotonic progression), CPS-014 (authorized-export decision),
+//! CPS-015 (network access preflight), CPS-017 §1.1 (SemVer version
+//! negotiation), OPS-017/SEC-028 (v2 HMAC-SHA256 backup manifests), and
+//! OPS-019/SEC-028 (`CIRCBK1` backup header inspection).
 //!
 //! Zero `unsafe` code is permitted in this module (`#![forbid(unsafe_code)]`).
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod offline;
 pub mod preflight;
 
 use std::collections::BTreeMap;
@@ -35,7 +38,9 @@ use circula_core::state::{
 };
 use circula_core::version::{negotiate_version, ProtocolVersion, VersionError};
 use circula_crypto::anchor::{verify_anchor_json, AnchorAuthStatus, AnchorError};
-use circula_crypto::audit::{audit_hash, verify_audit_chain, AuditEventRecord, AuditFinding};
+use circula_crypto::audit::{
+    audit_hash, verify_audit_chain_with_options, AuditEventRecord, AuditFinding, AuditVerifyOptions,
+};
 use circula_crypto::backup::{parse_backup_header, BackupError, KDF_ARGON2, KDF_HKDF};
 use circula_crypto::checkpoint::{
     validate_payload_invariants, CheckpointError, CheckpointPayload, CheckpointVerifier,
@@ -218,6 +223,52 @@ where
     }
 
     deserializer.deserialize_any(I64FlexibleVisitor)
+}
+
+/// Optional form of [`de_i64_flexible`]: `null` is `None`.
+pub(crate) fn de_opt_i64_flexible<'de, D>(deserializer: D) -> Result<Option<i64>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    struct OptI64FlexibleVisitor;
+
+    impl<'de> Visitor<'de> for OptI64FlexibleVisitor {
+        type Value = Option<i64>;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("null, a signed 64-bit integer, or a decimal string")
+        }
+
+        fn visit_none<E: de::Error>(self) -> Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_unit<E: de::Error>(self) -> Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_some<D2: Deserializer<'de>>(self, d: D2) -> Result<Self::Value, D2::Error> {
+            de_i64_flexible(d).map(Some)
+        }
+
+        fn visit_i64<E: de::Error>(self, v: i64) -> Result<Self::Value, E> {
+            Ok(Some(v))
+        }
+
+        fn visit_u64<E: de::Error>(self, v: u64) -> Result<Self::Value, E> {
+            i64::try_from(v)
+                .map(Some)
+                .map_err(|_| E::custom("integer exceeds i64::MAX"))
+        }
+
+        fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+            v.parse::<i64>()
+                .map(Some)
+                .map_err(|_| E::custom("invalid i64 decimal string"))
+        }
+    }
+
+    deserializer.deserialize_option(OptI64FlexibleVisitor)
 }
 
 /// Signed minor-unit amount: a JSON integer or a canonical decimal string.
@@ -1051,6 +1102,10 @@ pub enum EvalRequest {
         /// Optional recorded audit head anchor.
         #[serde(default)]
         head: Option<AuditHeadInput>,
+        /// Skip `audit_heads` check ONLY for pre-migration-0002 schema v1 databases (SA-13).
+        /// Defaults to `false` (fail-closed).
+        #[serde(default)]
+        legacy_without_head: bool,
     },
     /// OPS-017 / SEC-028: verify a v2 canonical JSON HMAC-SHA256 backup manifest.
     VerifyManifestV2 {
@@ -1098,6 +1153,18 @@ pub enum EvalRequest {
     AuditKeyRef(AuditKeyRefInput),
     /// CPS-017 §1.1: parse and negotiate wire-compatible SemVer protocol versions.
     NegotiateVersion(NegotiateVersionInput),
+    /// CPS-002 §9.1: offline verification of ledger snapshot checks 1–5.
+    VerifySnapshot(offline::VerifySnapshotInput),
+    /// CPS-013 §4.1: authenticate an audit anchor and cross-check against live audit chains.
+    VerifyAnchorAgainstChains(offline::VerifyAnchorAgainstChainsInput),
+    /// CPS-013 §6.3: verify an M-of-N threshold Ed25519 quorum checkpoint.
+    VerifyCheckpointQuorum(offline::VerifyCheckpointQuorumInput),
+    /// CPS-013 §6.4(4): verify a single-signer Ed25519 checkpoint against a live audit chain and ledger seq.
+    VerifyCheckpointAgainstAuditChain(offline::VerifyCheckpointAgainstAuditChainInput),
+    /// CPS-013 §6.4(4): verify an M-of-N quorum checkpoint against a live audit chain and ledger seq.
+    VerifyQuorumCheckpointAgainstAuditChain(offline::VerifyQuorumCheckpointAgainstAuditChainInput),
+    /// CPS-013 §6.4(5): verify monotonic non-rollback progression between two authenticated checkpoint payloads.
+    VerifyCheckpointProgression(offline::VerifyCheckpointProgressionInput),
 }
 
 #[derive(Serialize)]
@@ -1689,11 +1756,21 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
             })
         }
 
-        EvalRequest::VerifyAuditChain { events, head } => {
+        EvalRequest::VerifyAuditChain {
+            events,
+            head,
+            legacy_without_head,
+        } => {
             let records: Vec<AuditEventRecord> =
                 events.into_iter().map(AuditEventRecord::from).collect();
             let head_ref = head.as_ref().map(|h| (h.seq, h.hash.as_str()));
-            let report = verify_audit_chain(&records, head_ref);
+            let report = verify_audit_chain_with_options(
+                &records,
+                head_ref,
+                AuditVerifyOptions {
+                    legacy_audit_without_head: legacy_without_head,
+                },
+            );
             let finding_messages: Vec<String> =
                 report.findings.iter().map(ToString::to_string).collect();
             EvalResponse::success(AuditChainOutput {
@@ -2059,6 +2136,13 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
                 )),
             }
         }
+
+        EvalRequest::VerifySnapshot(input) => input.evaluate(),
+        EvalRequest::VerifyAnchorAgainstChains(input) => input.evaluate(),
+        EvalRequest::VerifyCheckpointQuorum(input) => input.evaluate(),
+        EvalRequest::VerifyCheckpointAgainstAuditChain(input) => input.evaluate(),
+        EvalRequest::VerifyQuorumCheckpointAgainstAuditChain(input) => input.evaluate(),
+        EvalRequest::VerifyCheckpointProgression(input) => input.evaluate(),
     }
 }
 

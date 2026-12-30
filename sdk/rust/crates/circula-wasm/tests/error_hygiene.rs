@@ -77,8 +77,19 @@ fn operations() -> Vec<String> {
         .map(str::to_string)
         .collect();
     assert!(
-        ops.len() >= 21 && ops.iter().any(|op| op == "verify_manifest_v2"),
-        "operation list was not parsed: {ops:?}"
+        ops.len() >= 35
+            && ops.iter().any(|op| op == "verify_manifest_v2")
+            && [
+                "verify_snapshot",
+                "verify_anchor_against_chains",
+                "verify_checkpoint_quorum",
+                "verify_checkpoint_against_audit_chain",
+                "verify_quorum_checkpoint_against_audit_chain",
+                "verify_checkpoint_progression",
+            ]
+            .iter()
+            .all(|needed| ops.iter().any(|op| op == needed)),
+        "operation list was not parsed or is missing offline verifiers: {ops:?}"
     );
     ops
 }
@@ -86,6 +97,7 @@ fn operations() -> Vec<String> {
 /// Every top-level field name any operation accepts, including aliases.
 const FIELDS: &[&str] = &[
     "a",
+    "accounts",
     "action",
     "active",
     "active_admins",
@@ -102,13 +114,17 @@ const FIELDS: &[&str] = &[
     "checkpoint",
     "cmd",
     "command",
+    "credit_checks",
+    "current",
     "decimals",
     "decision",
     "default_limit",
     "delta",
     "direction",
+    "entries",
     "event",
     "events",
+    "expected_head",
     "expected_signer_id",
     "expiry",
     "facts",
@@ -121,7 +137,10 @@ const FIELDS: &[&str] = &[
     "key",
     "key_hex",
     "key_utf8",
+    "legacy_without_head",
     "limit_override",
+    "live_db_id",
+    "live_ledger_seq",
     "local",
     "manifest",
     "member",
@@ -129,6 +148,7 @@ const FIELDS: &[&str] = &[
     "mfa_satisfied",
     "must_change_password",
     "network",
+    "network_events",
     "network_id",
     "now",
     "now_ms",
@@ -140,7 +160,10 @@ const FIELDS: &[&str] = &[
     "payer_account_id",
     "payload",
     "peer",
+    "platform_events",
+    "policies",
     "policy",
+    "previous",
     "prior",
     "prior_exports",
     "privacy_bp",
@@ -163,7 +186,9 @@ const FIELDS: &[&str] = &[
     "text",
     "threshold",
     "to",
+    "transactions",
     "trigger",
+    "trusted_signers",
     "value",
     "values",
     "weight_bp",
@@ -479,5 +504,204 @@ fn dispute_text_never_appears_in_any_response() {
             &format!("dispute override {override_fields}"),
             &response.to_string(),
         );
+    }
+}
+
+#[test]
+fn offline_verifier_semantic_errors_never_echo_inputs() {
+    let valid_pk = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a";
+    let payload_secret = json!({
+        "network_id": SECRET_TEXT,
+        "audit_seq": 1,
+        "audit_hash": "a".repeat(64),
+        "ledger_seq": 1,
+        "backup_seq": 1,
+        "created_at_ms": 1_700_000_000_000_i64,
+    });
+    let payload_other = json!({
+        "network_id": SECRET_KEY_NAME,
+        "audit_seq": 1,
+        "audit_hash": "a".repeat(64),
+        "ledger_seq": 1,
+        "backup_seq": 1,
+        "created_at_ms": 1_700_000_000_000_i64,
+    });
+
+    let cases = [
+        (
+            "verify_snapshot foreign network",
+            json!({
+                "op": "verify_snapshot",
+                "network_id": SECRET_KEY_NAME,
+                "policies": [],
+                "accounts": [{"network_id": SECRET_TEXT, "id": SECRET_TEXT, "is_system": false, "balance": "0"}],
+                "transactions": [],
+                "entries": [],
+                "credit_checks": [],
+            }),
+        ),
+        (
+            "verify_snapshot duplicate row",
+            json!({
+                "op": "verify_snapshot",
+                "network_id": "net",
+                "policies": [],
+                "accounts": [
+                    {"network_id": "net", "id": SECRET_TEXT, "is_system": false, "balance": "0"},
+                    {"network_id": "net", "id": SECRET_TEXT, "is_system": false, "balance": "0"},
+                ],
+                "transactions": [],
+                "entries": [],
+                "credit_checks": [],
+            }),
+        ),
+        (
+            "verify_snapshot transient status",
+            json!({
+                "op": "verify_snapshot",
+                "network_id": "net",
+                "policies": [],
+                "accounts": [],
+                "transactions": [{
+                    "network_id": "net", "id": SECRET_TEXT, "kind": "trade",
+                    "status": "accepted", "amount": "1", "reversed_total": "0"
+                }],
+                "entries": [],
+                "credit_checks": [],
+            }),
+        ),
+        (
+            "verify_anchor_against_chains bad key_hex",
+            json!({
+                "op": "verify_anchor_against_chains",
+                "anchor": {},
+                "key_hex": SECRET_TEXT,
+                "live_db_id": SECRET_KEY_NAME,
+            }),
+        ),
+        (
+            "verify_anchor_against_chains duplicate network",
+            json!({
+                "op": "verify_anchor_against_chains",
+                "anchor": {
+                    "version": 2,
+                    "created_at": "2026-12-20T00:00:00Z",
+                    "db_id": "7e30d24087e4cf26",
+                    "networks": [
+                        {"network_id": SECRET_TEXT, "slug": "a", "seq": 1, "hash": "a".repeat(64)},
+                        {"network_id": SECRET_TEXT, "slug": "b", "seq": 1, "hash": "a".repeat(64)},
+                    ],
+                    "platform": {"seq": 0, "hash": ""},
+                },
+                "live_db_id": "7e30d24087e4cf26",
+            }),
+        ),
+        (
+            "verify_anchor_against_chains invalid anchor string",
+            json!({
+                "op": "verify_anchor_against_chains",
+                "anchor": format!("{{\"version\":\"{SECRET_TEXT}\"}}"),
+                "key_hex": "00ff",
+                "live_db_id": SECRET_KEY_NAME,
+            }),
+        ),
+        (
+            "verify_checkpoint_quorum unknown signer",
+            json!({
+                "op": "verify_checkpoint_quorum",
+                "checkpoint": {
+                    "payload": payload_secret,
+                    "attestations": [{"signer_id": SECRET_TEXT, "signature_hex": "00".repeat(64)}],
+                },
+                "threshold": 1,
+                "trusted_signers": { SECRET_KEY_NAME: valid_pk },
+            }),
+        ),
+        (
+            "verify_checkpoint_quorum duplicate signer",
+            json!({
+                "op": "verify_checkpoint_quorum",
+                "checkpoint": {
+                    "payload": payload_secret,
+                    "attestations": [
+                        {"signer_id": SECRET_KEY_NAME, "signature_hex": "00".repeat(64)},
+                        {"signer_id": SECRET_KEY_NAME, "signature_hex": "00".repeat(64)},
+                    ],
+                },
+                "threshold": 1,
+                "trusted_signers": { SECRET_KEY_NAME: valid_pk },
+            }),
+        ),
+        (
+            "verify_checkpoint_quorum invalid pubkey",
+            json!({
+                "op": "verify_checkpoint_quorum",
+                "checkpoint": {
+                    "payload": payload_secret,
+                    "attestations": [],
+                },
+                "threshold": 1,
+                "trusted_signers": { SECRET_KEY_NAME: SECRET_TEXT },
+            }),
+        ),
+        (
+            "verify_checkpoint_against_audit_chain signer mismatch",
+            json!({
+                "op": "verify_checkpoint_against_audit_chain",
+                "public_key_hex": valid_pk,
+                "expected_signer_id": SECRET_KEY_NAME,
+                "checkpoint": {
+                    "payload": payload_secret,
+                    "signer_id": SECRET_TEXT,
+                    "signature_hex": "00".repeat(64),
+                },
+                "events": [],
+                "live_ledger_seq": 0,
+            }),
+        ),
+        (
+            "verify_quorum_checkpoint_against_audit_chain invalid threshold",
+            json!({
+                "op": "verify_quorum_checkpoint_against_audit_chain",
+                "checkpoint": {
+                    "payload": payload_secret,
+                    "attestations": [],
+                },
+                "threshold": SECRET_INT,
+                "trusted_signers": { SECRET_KEY_NAME: valid_pk },
+                "events": [],
+                "live_ledger_seq": -(SECRET_INT as i64),
+            }),
+        ),
+        (
+            "verify_checkpoint_progression network mismatch",
+            json!({
+                "op": "verify_checkpoint_progression",
+                "previous": payload_secret,
+                "current": payload_other,
+            }),
+        ),
+        (
+            "verify_checkpoint_progression negative seq",
+            json!({
+                "op": "verify_checkpoint_progression",
+                "previous": {
+                    "network_id": SECRET_TEXT,
+                    "audit_seq": -(SECRET_INT as i64),
+                    "audit_hash": "",
+                    "ledger_seq": 0,
+                    "backup_seq": 0,
+                    "created_at_ms": 0,
+                },
+                "current": payload_secret,
+            }),
+        ),
+    ];
+
+    for (label, req) in cases {
+        let text = call_text(&req);
+        let parsed: Value = serde_json::from_str(&text).expect("valid JSON");
+        assert_eq!(parsed["ok"], json!(false), "{label}: {text}");
+        assert_no_echo(label, &text);
     }
 }
