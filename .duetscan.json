@@ -1,7 +1,7 @@
 {
   "about": "Open issues found by the nightly Duet scan. Fix one, then delete its object from issues. Keep the file valid JSON.",
   "repo": "djshellshoxxx/circula",
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "scanned": {
     "main": "2eca58ed9909488b7e67b04e70c5207dba95ca86",
     "prs": {
@@ -12,22 +12,26 @@
       "212": "c8e5c5733129ce0615a7ae9cd5f18491326c7b66",
       "214": "ae7e9ba83d7606124a090f2afa3876a384e918cb",
       "215": "88ea8a578e3af5994bea4312ecb0c5edebcfe277",
-      "216": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
-      "217": "3cf876c014c01e33fabee83490677ed7951fe46a",
-      "224": "564c6b0c9997d4313289c8ec49dbe0452cd0b904",
+      "216": "0035a0e269592aed7ca7c8a67350d49b44f196fe",
+      "217": "a146e9960dd164f7816f4f6050f5ef843427f9c4",
+      "224": "c54d054eb1eaddd21f829f4322ef3a251604c24b",
       "228": "16cc4b1dc15e7a0ef384e2f1f7806db34b027812",
       "229": "b094a16ded8cea26c870789425eaf8a5b35af153",
       "230": "df54156ba2515fa20f44263c547889aa9dfa65a5",
-      "234": "6ad5a5153fc7c1960ce6c2a0e548b3ed0255421a",
-      "225": "370cadf45ebdb1a11268532d4e290a5092979268",
-      "226": "2e61aeda5659250b401ba56eb21d7a4021e0a44a",
+      "234": "7dd15d5197f8388a44e1cf2838a93cee430c8cbd",
+      "225": "ada6febc521818921ddd7dd1422c68ec1fdb5a79",
+      "226": "b0359612287ad2cfa7d021e0755ae5a59c6ad0ed",
       "236": "b4d308ef7269238e08ef83732c06dc476c0989c8",
       "237": "8307dcf756f3d9f0f59d643c204e14ba88cc909e",
       "238": "49a850e9b7121d0f080db0889b197c756708c5f7",
       "239": "30a6a8fac3791ec219c80d149feb2269d4de0643",
-      "240": "85fe5380cd130ad43ef7553feb05adca2b7276af"
+      "240": "85fe5380cd130ad43ef7553feb05adca2b7276af",
+      "241": "370c869adc2d01c91a5bd20cd638ee4bdc0949b4",
+      "242": "2070db8fdf64024df9e1a715f27083ed3e80f977",
+      "243": "94776d2aa92a49326b1c4a88d14db077e42e3950",
+      "244": "45e3824840f730d3771dbd82b8e14eb0cbea2743"
     },
-    "notes": "Main covered: service layer, web handlers, much of API and CLI, message keys, routes/OpenAPI, config readers, script and workflow references, site loader; export, verify-export; mfa; backup, restore, backup-status, work lease, database swap; import-network, internal/netimport (relations, metadata, insert, sources, manifest, row parsers); internal/econ incl. sim. 2026-12-29: main delta checked as merges only (#207, #220, #222, #223, #235, dependabot); #235 on main fixes the reversal entry. PRs read, non-test code: 208-212, 214-217, 220, 222-226, 228-231, 234-236. Added 2026-12-29: 239 (all non-test), 237 (verify lib, snapshot, replay, core exports, client; last lines of cli.rs and transport.rs unread), 240 (Go non-test; docs skimmed), 238 (app, quorum, status, CI; index.html by id cross-check only, samples.js unread), 236 new head (both its entries look fixed). Tests in these PRs unread. Partly read: 209, 216, 217, 226, 232 (only sqlite_verify.go). Changed since last read, not re-read: 216, 217, 224, 225, 226, 234. Not covered on main: netimport credit witness and audit subjects, backup_rollback.go, backupcrypt.go, snapshot.go, read-export.py, store SQL in depth, most of the Rust SDK, e2e tests, script logic, deploy. Not reviewed: 219 (skimmed), 221, 227, 232 (rest); 213 and 218 only for carried-over findings. Skipped: 177 (owner hold), dependabot, docs-only PRs."
+    "notes": "Main covered: service layer, web handlers, much of API and CLI, message keys, routes/OpenAPI, config readers, script and workflow references, site loader; export, verify-export; mfa; backup, restore, backup-status, work lease, database swap; import-network, internal/netimport (relations, metadata, insert, sources, manifest, row parsers); internal/econ incl. sim. 2026-12-29: main delta checked as merges only. Added 2026-12-30 (main unchanged): backup_rollback.go, backupcrypt.go, snapshot.go; netimport credit witness and audit subjects. PRs read, non-test code: 208-212, 214-217, 220, 222-226, 228-231, 234-236, 237 (last lines of cli.rs and transport.rs unread), 238 (index.html by id cross-check only, samples.js unread), 239, 240 (docs skimmed). Added 2026-12-30: 241; 242 (merkle.rs, commitment.rs), 243 (offline.rs; packaging, lints and examples from its base #221 not read), 244 (offline.rs, eval.rs, README); new commits of 216, 217, 224, 225, 226, 234. Tests in PRs mostly unread. Partly read: 209, 216, 217, 232 (only sqlite_verify.go). 242 ports the transition-chain gap already listed for 231 (duet-92ac78dc9d) to Rust; not filed again. Not covered on main: read-export.py, store SQL in depth, most of the Rust SDK (core snapshot.rs and crypto anchor chain check were read 2026-12-30), e2e tests, script logic, deploy. Not reviewed: 219 (skimmed), 221, 227, 232 (rest); 213 and 218 only for carried-over findings and ops docs. Skipped: 177 (owner hold), dependabot, docs-only PRs."
   },
   "issues": [
     {
@@ -445,6 +449,58 @@
       "title": "Nothing in the repository can produce the file verify-snapshot reads",
       "description": "The new verify-snapshot command accepts one strict JSON object with policies, accounts, transactions, entries and credit_checks, and rejects unknown fields. No circula command, API route or export writes that document: outside tests, the credit check rows are only used by the store and by the network importer. The SDK README lists the command but does not say where the input comes from. An operator can only use the check by building the file by hand from the database.",
       "suggested_fix": "Add a read-only operator command that writes this snapshot from one consistent database read, and a test that passes its output to verify-snapshot. Until then, state in the README and the usage text that the input has to be prepared separately."
+    },
+    {
+      "id": "duet-64b2820df3",
+      "type": "bug",
+      "severity": "medium",
+      "branch": "main",
+      "pr": null,
+      "date_found": "2026-12-30",
+      "file": "cmd/circula/backup_rollback.go",
+      "line": 278,
+      "title": "Changing backup-key as documented stops every later backup",
+      "description": "docs/ops/backup-restore.md says to rotate the signing key by taking a new backup under the new key. The backup directory already holds circula-rollback-anchor.json signed under the old key, and nextRollbackSeq calls LoadRollbackAnchor with the new key, which fails with 'HMAC does not verify'. snapshotWith then refuses before writing anything, so manual backups, the scheduled job (which just retries every 15 minutes) and the pre-migration backup all fail in that directory, and migrate is refused too. No command re-signs or resets the anchor and no guide mentions this. TestOPS010BackupHMACKeyRotation does not catch it because it uses a new backup directory for the second key.",
+      "suggested_fix": "Add an explicit operator step that verifies the anchor under the old key and re-signs it under the new key with the same sequence, and document it in the key rotation text. Keep an unverifiable anchor a hard failure otherwise. Add a test that rotates the key inside one backup directory."
+    },
+    {
+      "id": "duet-e64016e605",
+      "type": "bug",
+      "severity": "medium",
+      "branch": "main",
+      "pr": null,
+      "date_found": "2026-12-30",
+      "file": "internal/netimport/verify.go",
+      "line": 1817,
+      "title": "Import rejects a genuine export after an operator listed several admin recovery requests",
+      "description": "ListAdminRecoveryOperator (internal/service/admin_recovery.go) writes one admin_recovery.listed audit event per network with every shown requester as a subject, and `circula admin-recovery list` can show many. Exports leave out audit_subjects, so resolveAuditSubjects has to guess the set; for this event it tries only no subject, one member, or two members when the network has at most 64 members. With three or more different requesters, or two in a network of more than 64 members, no guess matches and verifyAuditChain fails with audit_hash_mismatch, 'content does not match its recorded hash'. The untouched archive looks tampered with, and the network can never be imported because the audit chain cannot be rewritten.",
+      "suggested_fix": "Export the subject member ids of each audit event as an optional field and have the importer use them and check them against the hash, keeping the guessing only for older archives. Add an import test with an admin_recovery.listed event for three requesters."
+    },
+    {
+      "id": "duet-877d414f63",
+      "type": "bug",
+      "severity": "low",
+      "branch": "main",
+      "pr": null,
+      "date_found": "2026-12-30",
+      "file": "internal/service/networks.go",
+      "line": 46,
+      "title": "Network and currency name limits count bytes although the messages say characters",
+      "description": "CreateNetwork refuses a name when len(name) > 100 and says 'must be 1 to 100 characters'; Policy validation in internal/domain/policy.go line 110 does the same for the currency name with 40. Go's len counts UTF-8 bytes, so a 34-character Japanese network name or a 21-character Cyrillic currency name is refused although it is well within the stated limit. internal/netimport/import.go line 86 repeats the byte count for the imported name. PR #241 fixes the same mistake for API token names only.",
+      "suggested_fix": "Use utf8.RuneCountInString together with utf8.ValidString in all three places, as PR #241 does, and add boundary tests with multi-byte names."
+    },
+    {
+      "id": "duet-491a85cce8",
+      "type": "missing_wiring",
+      "severity": "medium",
+      "branch": "sdk/offline-verification-bundle",
+      "pr": 243,
+      "date_found": "2026-12-30",
+      "file": "sdk/rust/crates/circula-sdk/src/offline.rs",
+      "line": 521,
+      "title": "Offline bundle always fails with an audit anchor from an instance that has more than one network",
+      "description": "verify_offline_bundle passes verify_anchor_against_chains a map that holds only snapshot.network_id. The anchors that `circula audit-anchor write` and scheduled backups produce list every network in the database (buildAnchor in cmd/circula/auditanchor.go), and the checker treats a listed network with no supplied events as missing its anchored event. AnchorBinding has fields for platform events and the database id but none for other networks, so a caller cannot supply them. On any instance with two or more networks that have audit events, a genuine anchor gives ok = false and GuaranteeLevel::Failed. The test fixture hides this because its anchor lists one network.",
+      "suggested_fix": "Add a field to AnchorBinding for the audit events of the other networks and merge it into the map. Alternatively check only the bundle's own network and the platform scope, and report the unchecked networks as a residual risk. Add a test with a two-network anchor."
     }
   ]
 }
