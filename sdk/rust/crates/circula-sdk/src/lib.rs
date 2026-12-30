@@ -1,18 +1,18 @@
 //! Single documented entry point to the Circula Rust SDK for application developers.
 //!
-//! `circula-sdk` adds no protocol behaviour of its own. It re-exports whole
-//! workspace crates under stable module names, so a downstream project depends on
-//! one crate and enables only the features it needs. Items keep their original
-//! types: a value built through this facade is the same type as one built from the
-//! underlying crate.
+//! `circula-sdk` re-exports whole workspace crates under stable module names
+//! (preserving original types unchanged) and adds the `#![no_std]` + `alloc`
+//! [`offline`] verification bundle orchestrator that composes
+//! [`protocol::snapshot`] and [`crypto`] verifiers into one structured report.
 //!
 //! # Modules
 //!
-//! | Module | Crate | Availability |
+//! | Module | Crate / Role | Availability |
 //! |---|---|---|
 //! | [`protocol`] | `circula-core` (CPS-001..004, CPS-011, CPS-012, CPS-014, CPS-015: money, state machines, capacity, ledger kernel, versioning, preflight guards) | always |
 //! | [`econ`] | `circula-econ` (CPS-005..007, CPS-010: controller, rewards, budget, signal preflight, activity weighting) | always |
 //! | [`crypto`] | `circula-crypto` (CPS-013: audit chain, manifests, anchors, backups, checkpoints, rollback verification, replay fingerprints) | always |
+//! | [`offline`] | Unified `no_std` + `alloc` offline ledger + audit + LED-6 + anchor + checkpoint verification bundle | always |
 //! | `verify` | `circula-verify` (offline verifier library and report types) | feature `verify` |
 //! | `client` | `circula-client` (typed `/api/v1` client, CPS-017) | feature `client` |
 //!
@@ -29,7 +29,7 @@
 //! | `client` | no | Adds the `client` module. Implies `std`. |
 //!
 //! With `default-features = false` the crate is `#![no_std]` + `alloc` and exposes
-//! [`protocol`], [`econ`], and [`crypto`]. Error types across [`protocol`]
+//! [`protocol`], [`econ`], [`crypto`], and [`offline`]. Error types across [`protocol`]
 //! (including [`protocol::LedgerError`] and [`protocol::snapshot::SnapshotError`]),
 //! [`econ`], and [`crypto`] implement [`core::error::Error`] unconditionally.
 //!
@@ -118,6 +118,7 @@
 //! - `checkpoint_quorum_rollback`: 2-of-3 Ed25519 quorum checkpoint signing, monotonic progression, and rollback/equivocation detection.
 //! - `econ_controller_reward`: adaptive controller step and `econ.input.v2` hash, reward cap precedence, budget transitions, and activity scoring (CPS-005..007).
 //! - `preflight_guards`: capacity, dual-control routing, dispute decisions, export admission, network access, and SEC-026 signal preflight guards (CPS-004, CPS-010..012, CPS-014, CPS-015).
+//! - `snapshot_audit_bundle`: unified offline verification bundle escalating from self-consistent snapshot + audit + LED-6 to HMAC anchor, single Ed25519 checkpoint, and 2-of-3 quorum attestation (CPS-002 / CPS-013).
 //!
 //! # Stability
 //!
@@ -129,6 +130,10 @@
 #![no_std]
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
+
+extern crate alloc;
+
+pub mod offline;
 
 /// Re-export of the whole `circula-core` crate: exact integer money, protocol
 /// versioning, state machines, capacity checks and the in-memory mutual-credit
@@ -248,6 +253,33 @@ mod tests {
             crypto::audit::audit_hash(&record),
             circula_crypto::audit::audit_hash(&record)
         );
+    }
+
+    #[test]
+    fn offline_module_verifies_empty_bundle_in_no_std() {
+        let snapshot = protocol::snapshot::LedgerSnapshot {
+            network_id: "net-nostd-01",
+            policies: &[],
+            accounts: &[],
+            transactions: &[],
+            entries: &[],
+            credit_checks: &[],
+        };
+        let report = offline::verify_offline_bundle(&offline::OfflineBundleInput {
+            snapshot: &snapshot,
+            audit_events: &[],
+            expected_audit_head: None,
+            audit_options: crypto::audit::AuditVerifyOptions::default(),
+            verify_led6_settlement_audit: true,
+            anchor: None,
+            checkpoint: None,
+        });
+        assert!(report.ok);
+        assert_eq!(
+            report.guarantee_level,
+            offline::GuaranteeLevel::SelfConsistentOnly
+        );
+        assert_eq!(report.observed_ledger_seq, 0);
     }
 
     #[cfg(feature = "verify")]

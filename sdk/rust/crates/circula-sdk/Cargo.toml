@@ -53,6 +53,10 @@ required-features = ["std"]
 name = "preflight_guards"
 required-features = ["std"]
 
+[[example]]
+name = "snapshot_audit_bundle"
+required-features = ["std"]
+
 [lints.rust]
 unsafe_code = "deny"
 
