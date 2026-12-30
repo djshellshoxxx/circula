@@ -1977,25 +1977,24 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
         EvalRequest::ServicePayloadFingerprint(ServicePayloadFingerprintInput { payload }) => {
             let mut service_payload = payload.into_service_payload();
             let res = service_payload.fingerprint();
-            // Scrub temporary payload strings before returning.
-            match &mut service_payload {
-                ServicePayload::Propose {
-                    counterparty_id,
-                    listing_id,
-                    note,
-                    ..
-                } => {
-                    counterparty_id.zeroize();
-                    listing_id.zeroize();
-                    note.zeroize();
-                }
-                ServicePayload::TxRef { tx_id } => {
-                    tx_id.zeroize();
-                }
-                ServicePayload::Reverse { tx_id, reason, .. } => {
-                    tx_id.zeroize();
-                    reason.zeroize();
-                }
+            // Scrub temporary payload strings before returning without an
+            // exhaustive match on `ServicePayload`, keeping compatibility with
+            // additive variants introduced in `circula-crypto`.
+            if let ServicePayload::Propose {
+                counterparty_id,
+                listing_id,
+                note,
+                ..
+            } = &mut service_payload
+            {
+                counterparty_id.zeroize();
+                listing_id.zeroize();
+                note.zeroize();
+            } else if let ServicePayload::TxRef { tx_id } = &mut service_payload {
+                tx_id.zeroize();
+            } else if let ServicePayload::Reverse { tx_id, reason, .. } = &mut service_payload {
+                tx_id.zeroize();
+                reason.zeroize();
             }
             match res {
                 Ok(fp) => EvalResponse::success(ServicePayloadFingerprintOutput {
