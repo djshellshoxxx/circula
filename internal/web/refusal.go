@@ -87,6 +87,8 @@ var fieldLabels = map[string]string{
 	"limits":                 messages.Text("validation.label.limits"),
 	"directory_visibility":   messages.Text("validation.label.directory_visibility"),
 	"ids":                    messages.Text("validation.label.ids"),
+	"network":                messages.Text("validation.label.network"),
+	"sink":                   messages.Text("validation.label.sink"),
 	// SEC-026 activity signal settings.
 	"activity_signals_enabled":       messages.Text("policy.signals_enabled"),
 	"velocity_signal_proposals":      messages.Text("policy.velocity_proposals"),

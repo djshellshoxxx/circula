@@ -1239,6 +1239,12 @@
   "validation.label.ids": {
     "other": "Notices"
   },
+  "validation.label.network": {
+    "other": "Network"
+  },
+  "validation.label.sink": {
+    "other": "Export output"
+  },
   "validation.choice.counterparty_id": {
     "other": "Choose another active member from the list."
   },
