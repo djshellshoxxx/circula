@@ -1,0 +1,267 @@
+{{define "content"}}
+{{with .D}}
+{{if .IsAdmin}}
+<p>Read-only administrator view of distributed operator signing keys, recovery authorization ceremonies, schema compatibility, and privacy-preserving incident diagnostics.</p>
+<p class="gov-actions"><a href="/n/{{$.Slug}}/governance/accountability">Community accountability view</a> &middot; <a href="/n/{{$.Slug}}/admin">Back to administration</a></p>
+{{else}}
+<p>Community-readable overview of registered Ed25519 operator signing keys, 2-of-3 recovery quorum readiness, recorded recovery ceremonies, and schema migration compatibility.</p>
+<p class="gov-actions"><a href="/n/{{$.Slug}}/governance">Back to governance</a>{{if .CanViewAdmin}} &middot; <a href="/n/{{$.Slug}}/admin/recovery-quorum">Administrator recovery diagnostics</a>{{end}}</p>
+{{end}}
+
+<section aria-labelledby="ag-rec-offline-h" class="notice" role="note">
+  <h2 id="ag-rec-offline-h">Offline recovery boundaries</h2>
+  <p>Private operator signing keys are never held by or accepted in the web interface. Private recovery ceremonies and verified restores are executed strictly offline via <code>circula recovery-quorum</code> and <code>circula recovery-restore</code>, require independent M-of-N Ed25519 approvals, and verify cryptographic state commitments so recovery cannot silently rewrite economic history.</p>
+</section>
+
+{{if not .BridgeConfigured}}
+<section aria-labelledby="ag-rec-unconfigured-h" class="card">
+  <h2 id="ag-rec-unconfigured-h">Recovery accountability bridge not configured</h2>
+  <p>This server instance does not have a read-only recovery accountability bridge attached. Operator key registry, ceremony records, schema compatibility, and incident diagnostics are currently unavailable through the web interface.</p>
+</section>
+{{else}}
+<section aria-labelledby="ag-rec-summary-h" class="card">
+  <h2 id="ag-rec-summary-h">Recovery quorum readiness and schema compatibility</h2>
+  <dl class="kv">
+    <dt>Quorum status</dt><dd><span class="tag">{{.QuorumStatusLabel}}</span></dd>
+    <dt>Active operator keys</dt><dd>{{.ActiveKeyCount}}</dd>
+    <dt>Revoked operator keys</dt><dd>{{.RevokedKeyCount}}</dd>
+    <dt>Required quorum threshold</dt><dd>{{.RequiredQuorum}} distinct active operators</dd>
+    <dt>Unavailable-operator tolerance</dt><dd>{{.ToleranceSummary}}</dd>
+    {{with .Migration}}
+    <dt>Current schema version</dt><dd>v{{.CurrentVersion}}</dd>
+    <dt>Expected schema version</dt><dd>v{{.ExpectedVersion}}</dd>
+    <dt>Schema compatibility</dt><dd><span class="tag">{{if .Compatible}}Compatible{{else}}Incompatible{{end}}</span>{{if .NewerThanBinary}} (database newer than binary){{else if gt .PendingCount 0}} ({{.PendingCount}} pending migration(s)){{else if gt .MismatchCount 0}} ({{.MismatchCount}} mismatch(es)){{else if .DryRunTested}}{{if .DryRunOK}} (dry-run verified){{else}} (dry-run failed){{end}}{{end}}</dd>
+    {{if .CheckedAt}}<dt>Compatibility checked</dt><dd>{{.CheckedAt}}</dd>{{end}}
+    {{end}}
+  </dl>
+</section>
+
+<section aria-labelledby="ag-rec-keys-h">
+  <h2 id="ag-rec-keys-h">Operator signing key registry</h2>
+  <p>Only public key identifiers and truncated Ed25519 public fingerprints are published here. No private key material is stored in the database or exposed to the web tier.</p>
+  {{if .OperatorKeys}}
+  <div class="scroll" role="region" aria-label="Registered Ed25519 operator signing keys" tabindex="0">
+  <table class="stack">
+    <caption>Registered Ed25519 operator signing keys (public metadata only)</caption>
+    <thead>
+      <tr>
+        <th scope="col">Key ID</th>
+        <th scope="col">Operator</th>
+        <th scope="col">Public key fingerprint</th>
+        <th scope="col">Status</th>
+        <th scope="col">Registered</th>
+        <th scope="col">Revoked</th>
+        <th scope="col">Lifecycle notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .OperatorKeys}}
+      <tr>
+        <th scope="row" data-label="Key ID"><code>{{.ID}}</code></th>
+        <td data-label="Operator">{{.OperatorLabel}}</td>
+        <td data-label="Public key fingerprint"><code>{{.Fingerprint}}</code></td>
+        <td data-label="Status"><span class="tag">{{.Status}}</span></td>
+        <td data-label="Registered">{{if .RegisteredAt}}{{.RegisteredAt}}{{else}}&mdash;{{end}}</td>
+        <td data-label="Revoked">{{if .RevokedAt}}{{.RevokedAt}}{{else}}&mdash;{{end}}</td>
+        <td data-label="Lifecycle notes">{{if .RevokedReason}}{{.RevokedReason}}{{else if .RotatedFromID}}Rotated from <code>{{.RotatedFromID}}</code>{{else}}Active registry entry{{end}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{else}}
+  <p>No operator signing keys are currently registered.</p>
+  {{end}}
+</section>
+
+<section aria-labelledby="ag-rec-ceremonies-h">
+  <h2 id="ag-rec-ceremonies-h">Recorded recovery ceremonies</h2>
+  <p>Every recorded recovery ceremony is attributable, threshold-checked against active operator keys, and auditable.</p>
+  {{if .Ceremonies}}
+  <div class="scroll" role="region" aria-label="Recorded recovery ceremonies" tabindex="0">
+  <table class="stack">
+    <caption>Recorded distributed recovery ceremonies</caption>
+    <thead>
+      <tr>
+        <th scope="col">Ceremony ID</th>
+        <th scope="col">Operation</th>
+        <th scope="col">Status</th>
+        <th scope="col">Approvals</th>
+        <th scope="col">Approving operators</th>
+        <th scope="col">Proposed by</th>
+        <th scope="col">Expires</th>
+        <th scope="col">Executed</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Ceremonies}}
+      <tr>
+        <th scope="row" data-label="Ceremony ID"><code>{{.ID}}</code></th>
+        <td data-label="Operation"><code>{{.Operation}}</code></td>
+        <td data-label="Status"><span class="tag">{{.Status}}</span></td>
+        <td data-label="Approvals">{{.ApprovalCount}} / {{.RequiredQuorum}}</td>
+        <td data-label="Approving operators">{{if .ApproverLabels}}{{.ApproverLabels}}{{else}}None recorded{{end}}</td>
+        <td data-label="Proposed by">{{.ProposedBy}}</td>
+        <td data-label="Expires">{{if .ExpiresAt}}{{.ExpiresAt}}{{else}}&mdash;{{end}}</td>
+        <td data-label="Executed">{{if .ExecutedAt}}{{.ExecutedAt}}{{if .ExecutedBy}} ({{.ExecutedBy}}){{end}}{{else}}Not executed{{end}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{else}}
+  <p>No recovery ceremonies have been recorded.</p>
+  {{end}}
+</section>
+
+{{if and .IsAdmin .Incident}}
+{{with .Incident}}
+<section aria-labelledby="ag-rec-incident-h">
+  <h2 id="ag-rec-incident-h">Privacy-preserving incident diagnostics</h2>
+  <p class="context-note">{{.PrivacyNotice}}. Member emails, logins, dispute text, passwords, and secrets are excluded.</p>
+
+  <div class="card">
+    <dl class="kv">
+      <dt>Diagnostic status</dt><dd><span class="tag">{{if .Clean}}Clean{{else}}Attention required{{end}}</span></dd>
+      <dt>Database integrity</dt><dd>{{if .IntegrityOK}}OK{{else}}Failed{{end}} ({{.IntegrityCheck}})</dd>
+      <dt>Foreign key violations</dt><dd>{{.ForeignKeyViolations}}</dd>
+      <dt>Platform audit chain</dt><dd>{{if .PlatformAuditOK}}OK{{else}}Findings detected ({{.PlatformAuditFindingCount}}){{end}} &middot; {{.PlatformAuditEvents}} event(s)</dd>
+      {{if .CommitmentsRoot}}<dt>Commitments root</dt><dd><code>{{.CommitmentsRoot}}</code></dd>{{end}}
+      {{if .InspectedAt}}<dt>Inspected</dt><dd>{{.InspectedAt}}</dd>{{end}}
+    </dl>
+  </div>
+
+  <h3>Break-glass session summary</h3>
+  <dl class="kv">
+    <dt>Total sessions</dt><dd>{{.BreakGlass.TotalSessions}}</dd>
+    <dt>Live sessions</dt><dd>{{.BreakGlass.LiveSessions}}</dd>
+    <dt>Overdue post-incident reports</dt><dd>{{.BreakGlass.OverdueReports}}</dd>
+    <dt>Sessions without review</dt><dd>{{.BreakGlass.SessionsWithoutReview}}</dd>
+    <dt>Pending notices</dt><dd>{{.BreakGlass.PendingNotices}}</dd>
+  </dl>
+  {{if .BreakGlass.Sessions}}
+  <div class="scroll" role="region" aria-label="Break-glass session accountability summary" tabindex="0">
+  <table class="stack">
+    <caption>Break-glass sessions (non-personal metadata only)</caption>
+    <thead>
+      <tr>
+        <th scope="col">Session ID</th>
+        <th scope="col">Operator</th>
+        <th scope="col">State</th>
+        <th scope="col">Opened</th>
+        <th scope="col">Expires</th>
+        <th scope="col">Post-incident report</th>
+        <th scope="col">Reviews</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .BreakGlass.Sessions}}
+      <tr>
+        <th scope="row" data-label="Session ID"><code>{{.ID}}</code></th>
+        <td data-label="Operator">{{.OperatorLabel}}</td>
+        <td data-label="State"><span class="tag">{{if .Live}}Live{{else if .ClosedAt}}Closed{{else}}Ended{{end}}</span></td>
+        <td data-label="Opened">{{if .OpenedAt}}{{.OpenedAt}}{{else}}&mdash;{{end}}</td>
+        <td data-label="Expires">{{if .ExpiresAt}}{{.ExpiresAt}}{{else}}&mdash;{{end}}</td>
+        <td data-label="Post-incident report">{{if .HasReport}}Submitted ({{.ReportStatus}}){{else if .OverdueReport}}Overdue{{else}}Pending{{end}}</td>
+        <td data-label="Reviews">{{.ReviewCount}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{else}}
+  <p>No break-glass sessions recorded for this network.</p>
+  {{end}}
+
+  <h3>Operator authorization summary</h3>
+  <dl class="kv">
+    <dt>Pending requests</dt><dd>{{.OperatorAuth.PendingCount}}</dd>
+    <dt>Approved requests</dt><dd>{{.OperatorAuth.ApprovedCount}}</dd>
+    <dt>Consumed requests</dt><dd>{{.OperatorAuth.ConsumedCount}}</dd>
+    <dt>Rejected requests</dt><dd>{{.OperatorAuth.RejectedCount}}</dd>
+    <dt>Expired requests</dt><dd>{{.OperatorAuth.ExpiredCount}}</dd>
+  </dl>
+  {{if .OperatorAuth.Requests}}
+  <div class="scroll" role="region" aria-label="Operator authorization request summary" tabindex="0">
+  <table class="stack">
+    <caption>Operator authorization requests (non-personal metadata only)</caption>
+    <thead>
+      <tr>
+        <th scope="col">Request ID</th>
+        <th scope="col">Operation</th>
+        <th scope="col">Status</th>
+        <th scope="col">Approvals</th>
+        <th scope="col">Mode</th>
+        <th scope="col">Proposed by</th>
+        <th scope="col">Expires</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .OperatorAuth.Requests}}
+      <tr>
+        <th scope="row" data-label="Request ID"><code>{{.ID}}</code></th>
+        <td data-label="Operation"><code>{{.Operation}}</code></td>
+        <td data-label="Status"><span class="tag">{{.Status}}</span></td>
+        <td data-label="Approvals">{{.ApprovalCount}} / {{.RequiredApprovals}} (of {{.TotalOperators}})</td>
+        <td data-label="Mode">{{if .SingleOperatorMode}}Single-operator{{else}}Multi-operator{{end}}</td>
+        <td data-label="Proposed by">{{.ProposedBy}}</td>
+        <td data-label="Expires">{{if .ExpiresAt}}{{.ExpiresAt}}{{else}}&mdash;{{end}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{else}}
+  <p>No operator authorization requests recorded for this network.</p>
+  {{end}}
+
+  <h3>Recovery quorum ceremony summary</h3>
+  <dl class="kv">
+    <dt>Active signing keys</dt><dd>{{.RecoveryQuorum.ActiveKeys}}</dd>
+    <dt>Revoked signing keys</dt><dd>{{.RecoveryQuorum.RevokedKeys}}</dd>
+    <dt>Pending ceremonies</dt><dd>{{.RecoveryQuorum.PendingCeremonies}}</dd>
+    <dt>Approved ceremonies</dt><dd>{{.RecoveryQuorum.ApprovedCeremonies}}</dd>
+    <dt>Executed ceremonies</dt><dd>{{.RecoveryQuorum.ExecutedCeremonies}}</dd>
+  </dl>
+
+  <h3>Ledger anomaly counts</h3>
+  <dl class="kv">
+    <dt>Networks inspected</dt><dd>{{.Ledger.NetworksChecked}}</dd>
+    <dt>Networks with anomalies</dt><dd>{{.Ledger.NetworksWithAnomalies}}</dd>
+    <dt>Total ledger anomalies</dt><dd>{{.Ledger.TotalFindings}}</dd>
+  </dl>
+  {{if .Ledger.Rows}}
+  <div class="scroll" role="region" aria-label="Per-network ledger anomaly counts" tabindex="0">
+  <table class="stack">
+    <caption>Ledger and audit chain integrity summary</caption>
+    <thead>
+      <tr>
+        <th scope="col">Network</th>
+        <th scope="col">Ledger sequence</th>
+        <th scope="col">Audit events</th>
+        <th scope="col">Anomalies</th>
+        <th scope="col">Commitment fingerprint</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Ledger.Rows}}
+      <tr>
+        <th scope="row" data-label="Network">{{.Slug}}</th>
+        <td data-label="Ledger sequence">{{.LedgerSeq}}</td>
+        <td data-label="Audit events">{{.AuditEvents}}</td>
+        <td data-label="Anomalies">{{.FindingCount}}{{if .HasCommitmentError}} (commitment check failed){{end}}</td>
+        <td data-label="Commitment fingerprint">{{if .CommitmentShort}}<code>{{.CommitmentShort}}</code>{{else}}&mdash;{{end}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{else}}
+  <p>No network ledger diagnostics available.</p>
+  {{end}}
+</section>
+{{end}}
+{{end}}
+{{end}}
+{{end}}
+{{end}}
