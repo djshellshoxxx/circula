@@ -1,0 +1,136 @@
+{{define "content"}}
+<p>Export cryptographically signed selective disclosure bundles (<code>circula.disclosure.v1</code>) containing only the fields you explicitly choose, and review cohort-suppressed delayed network activity summaries.</p>
+
+{{if not .D.Available}}
+<div class="notice" role="note">
+  <p><strong>Privacy features unavailable.</strong> Selective disclosure and delayed activity summaries are not configured on this server.</p>
+</div>
+{{else}}
+
+{{if .D.IsBreakGlass}}
+<div class="notice" role="note">
+  <p><strong>Break-glass session active.</strong> Selective disclosure exports are unconditionally prohibited during emergency break-glass sessions and will be refused.</p>
+</div>
+{{end}}
+
+<section class="card" aria-labelledby="ag-disc-builder">
+  <h2 id="ag-disc-builder">Selective Disclosure Export Builder</h2>
+  <p>Each exported bundle is bound to your chosen verifier audience using a derived pairwise pseudonym so disclosures for different audiences cannot be linked. Sensitive account credentials, emails, and network addresses are unconditionally excluded.</p>
+
+  <form method="post" action="/n/{{.Slug}}/privacy/disclosure" novalidate>
+    {{template "csrf" .}}
+
+    {{template "select" dict "P" . "Name" "purpose" "Label" "Disclosure purpose" "Hint" "Each purpose restricts disclosed fields to a strict data-minimization allowlist." "Opts" .D.Purposes}}
+
+    {{template "field" dict "P" . "Name" "audience" "Label" "Audience scope" "Hint" "Verifier identifier such as credit-union-audit-2026. Used to derive an audience-scoped pairwise pseudonym." "Max" "256" "Auto" "off" "Req" true}}
+
+    <fieldset class="radio{{if .Err "fields"}} has-error{{end}}">
+      <legend>Fields to disclose</legend>
+      <p class="hint" id="h-fields">Select only the allowlisted fields needed for your chosen purpose. Unselected fields remain hidden behind salted Merkle commitments.</p>
+      {{with .Err "fields"}}<p class="error" id="e-fields"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+      {{range .D.FieldGroups}}
+        <h3>{{.Heading}}</h3>
+        {{range .Fields}}
+          <label for="{{.ID}}">
+            <input type="checkbox" id="{{.ID}}" name="fields" value="{{.Name}}"{{if .Checked}} checked{{end}}{{if $.Err "fields"}} aria-invalid="true" aria-describedby="h-fields e-fields"{{else}} aria-describedby="h-fields"{{end}}>
+            <code>{{.Name}}</code> &mdash; {{.Label}}
+          </label>
+        {{end}}
+      {{end}}
+    </fieldset>
+
+    {{template "select" dict "P" . "Name" "trade_id" "Label" "Target completed trade (for single trade proof)" "Hint" "Required only when exporting a single completed trade proof." "Opts" .D.Trades}}
+
+    {{template "field" dict "P" . "Name" "audit_id" "Label" "Target audit event ID (for audit inclusion proof)" "Hint" "Required only when exporting an audit inclusion proof. Inspect your own trail in My audit history." "Max" "128" "Auto" "off"}}
+
+    {{template "select" dict "P" . "Name" "delay_hours" "Label" "Optional embargo delay" "Hint" "Delays bundle validity until the embargo window elapses, cryptographically bound into the signed bundle." "Opts" .D.DelayOptions}}
+
+    <div class="field{{if .Err "consent"}} has-error{{end}}">
+      <p class="hint" id="h-consent">Privacy by default: explicit authorization is required for every selective disclosure export.</p>
+      {{with .Err "consent"}}<p class="error" id="e-consent"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+      <label for="f-consent">
+        <input type="checkbox" id="f-consent" name="consent" value="1"{{if .D.ConsentChecked}} checked{{end}}{{if .Err "consent"}} aria-invalid="true" aria-describedby="h-consent e-consent"{{else}} aria-describedby="h-consent"{{end}}>
+        I explicitly authorize exporting only the selected fields for this audience
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="submit">Export signed disclosure bundle (JSON)</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="ag-disc-delayed">
+  <h2 id="ag-disc-delayed">Delayed Activity Summary (Read-Only)</h2>
+  <p>This summary is strictly separated from personal records. It excludes member names, login addresses, counterparties, raw network identifiers, and exact trade timestamps, enforces a publication delay window to reduce timing correlation, and suppresses aggregate counts whenever active membership is below the privacy cohort threshold.</p>
+
+  {{if .D.SummaryErr}}
+    <p class="notice" role="note">{{.D.SummaryErr}}</p>
+  {{else if .D.Summary}}
+    <dl class="kv">
+      <dt>Schema version</dt><dd><code>{{.D.Summary.SchemaVersion}}</code></dd>
+      <dt>Blinded scope ID</dt><dd><code>{{.D.Summary.BlindedScopeID}}</code></dd>
+      <dt>Cutoff bucket date (UTC)</dt><dd>{{.D.Summary.AsOfBucketDate}}</dd>
+      <dt>Publication delay window</dt><dd>{{.D.Summary.DelayWindowLabel}}</dd>
+      <dt>Minimum cohort threshold</dt><dd>{{.D.Summary.MinCohort}} active members</dd>
+      <dt>Zero-sum ledger conservation</dt><dd>{{if .D.Summary.ConservationVerified}}Verified (net sum is zero){{else}}Verification failed{{end}}</dd>
+      <dt>Cohort suppression status</dt><dd>{{if .D.Summary.CohortSuppressed}}Suppressed (active membership is below {{.D.Summary.MinCohort}}){{else}}Aggregate metrics available{{end}}</dd>
+      {{if not .D.Summary.CohortSuppressed}}
+        <dt>Active member cohort</dt><dd>{{.D.Summary.ActiveMemberCohort}}</dd>
+        <dt>Delayed completed trades</dt><dd>{{.D.Summary.DelayedTradeCount}}</dd>
+        <dt>Delayed trade volume</dt><dd>{{.D.Summary.DelayedVolume}}</dd>
+        <dt>Open disputes at cutoff</dt><dd>{{.D.Summary.OpenDisputeCount}}</dd>
+        <dt>Ledger sequence at cutoff</dt><dd>{{.D.Summary.LedgerSeqAtCutoff}}</dd>
+      {{end}}
+    </dl>
+
+    {{if .D.Summary.CohortSuppressed}}
+      <div class="notice" role="note">
+        <p>Aggregate trade counts, volume, open dispute counts, and size buckets are hidden because fewer than {{.D.Summary.MinCohort}} active members belong to this network.</p>
+      </div>
+    {{else if .D.Summary.Buckets}}
+      <div class="scroll">
+        <table>
+          <caption>Delayed completed trade size buckets (minor units)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Amount range</th>
+              <th scope="col">Completed trades</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .D.Summary.Buckets}}
+            <tr>
+              <td><code>{{.Range}}</code></td>
+              <td>{{.Count}}</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    {{end}}
+  {{end}}
+</section>
+
+{{if .D.IssuerPubKeyHex}}
+<section class="card" aria-labelledby="ag-disc-verify">
+  <h2 id="ag-disc-verify">Offline Bundle Verification Key</h2>
+  <p>Verifiers can validate downloaded <code>circula.disclosure.v1</code> JSON bundles completely offline without database access using the issuer public key below.</p>
+  <dl class="kv">
+    <dt>Issuer ID</dt><dd><code>{{.D.IssuerID}}</code></dd>
+    <dt>Issuer Ed25519 public key (hex)</dt><dd><code>{{.D.IssuerPubKeyHex}}</code></dd>
+  </dl>
+</section>
+{{end}}
+
+{{end}}
+
+<section aria-labelledby="ag-disc-links">
+  <h2 id="ag-disc-links">Related privacy controls</h2>
+  <ul class="rows">
+    <li><a href="/n/{{.Slug}}/privacy">Personal privacy summary</a></li>
+    <li><a href="/n/{{.Slug}}/privacy/messages">Forward-secret ephemeral messages</a></li>
+    <li><a href="/n/{{.Slug}}/audit">My audit history</a></li>
+  </ul>
+</section>
+{{end}}
