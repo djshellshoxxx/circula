@@ -1,7 +1,7 @@
 {
   "about": "Open issues found by the nightly Duet scan. Fix one, then delete its object from issues. Keep the file valid JSON.",
   "repo": "djshellshoxxx/circula",
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "scanned": {
     "main": "2eca58ed9909488b7e67b04e70c5207dba95ca86",
     "prs": {
@@ -29,9 +29,10 @@
       "241": "370c869adc2d01c91a5bd20cd638ee4bdc0949b4",
       "242": "2070db8fdf64024df9e1a715f27083ed3e80f977",
       "243": "94776d2aa92a49326b1c4a88d14db077e42e3950",
-      "244": "45e3824840f730d3771dbd82b8e14eb0cbea2743"
+      "244": "45e3824840f730d3771dbd82b8e14eb0cbea2743",
+      "232": "88c07d541e69d70c2c6888587cffe607b709b1c0"
     },
-    "notes": "Main covered: service layer, web handlers, much of API and CLI, message keys, routes/OpenAPI, config readers, script and workflow references, site loader; export, verify-export; mfa; backup, restore, backup-status, work lease, database swap; import-network, internal/netimport (relations, metadata, insert, sources, manifest, row parsers); internal/econ incl. sim. 2026-12-29: main delta checked as merges only. Added 2026-12-30 (main unchanged): backup_rollback.go, backupcrypt.go, snapshot.go; netimport credit witness and audit subjects. PRs read, non-test code: 208-212, 214-217, 220, 222-226, 228-231, 234-236, 237 (last lines of cli.rs and transport.rs unread), 238 (index.html by id cross-check only, samples.js unread), 239, 240 (docs skimmed). Added 2026-12-30: 241; 242 (merkle.rs, commitment.rs), 243 (offline.rs; packaging, lints and examples from its base #221 not read), 244 (offline.rs, eval.rs, README); new commits of 216, 217, 224, 225, 226, 234. Tests in PRs mostly unread. Partly read: 209, 216, 217, 232 (only sqlite_verify.go). 242 ports the transition-chain gap already listed for 231 (duet-92ac78dc9d) to Rust; not filed again. Not covered on main: read-export.py, store SQL in depth, most of the Rust SDK (core snapshot.rs and crypto anchor chain check were read 2026-12-30), e2e tests, script logic, deploy. Not reviewed: 219 (skimmed), 221, 227, 232 (rest); 213 and 218 only for carried-over findings and ops docs. Skipped: 177 (owner hold), dependabot, docs-only PRs."
+    "notes": "Main covered: service layer, web handlers, much of API and CLI, message keys, routes/OpenAPI, config readers, script and workflow references, site loader; export, verify-export; mfa; backup, restore, backup-status, work lease, database swap; import-network, internal/netimport (relations, metadata, insert, sources, manifest, row parsers); internal/econ incl. sim. Added 2026-12-30 (main unchanged): backup_rollback.go, backupcrypt.go, snapshot.go; netimport credit witness and audit subjects. PRs read, non-test code: 208-212, 214-217, 220, 222-226, 228-231, 234-236, 237 (last lines of cli.rs and transport.rs unread), 238 (index.html by id cross-check only, samples.js unread), 239, 240 (docs skimmed). Added 2026-12-30: 241; 242 (merkle.rs, commitment.rs), 243 (offline.rs; packaging, lints and examples from its base #221 not read), 244 (offline.rs, eval.rs, README); new commits of 216, 217, 224, 225, 226, 234. Tests in PRs mostly unread. Partly read: 209, 216, 217, 232 (see 2026-12-31). 242 ports the transition-chain gap already listed for 231 (duet-92ac78dc9d) to Rust; not filed again. Not covered on main: read-export.py, store SQL in depth (only parts seen), most of the Rust SDK (core snapshot.rs and crypto anchor chain check were read 2026-12-30), e2e tests, script logic, deploy. Not reviewed: 219 (skimmed), 221, 227; 213 and 218 only for carried-over findings and ops docs. Skipped: 177 (owner hold), dependabot, docs-only PRs. Added 2026-12-31 (main unchanged): 232 read: circula-verify-proto main.go; verifyevidence export_bridge.go, history.go (not the mirror part), admin_transitions.go (not disputes), snapshot.go (part), sqlite_reader.go (part). 232 not read: internal/disclosure, statecommit bundle.go, cross_verify.go and changes to canonical, checkpoint and merkle; fork_detect.go, selective.go, types.go, integrity/report.go, Python conformance tools, schemas."
   },
   "issues": [
     {
@@ -501,6 +502,71 @@
       "title": "Offline bundle always fails with an audit anchor from an instance that has more than one network",
       "description": "verify_offline_bundle passes verify_anchor_against_chains a map that holds only snapshot.network_id. The anchors that `circula audit-anchor write` and scheduled backups produce list every network in the database (buildAnchor in cmd/circula/auditanchor.go), and the checker treats a listed network with no supplied events as missing its anchored event. AnchorBinding has fields for platform events and the database id but none for other networks, so a caller cannot supply them. On any instance with two or more networks that have audit events, a genuine anchor gives ok = false and GuaranteeLevel::Failed. The test fixture hides this because its anchor lists one network.",
       "suggested_fix": "Add a field to AnchorBinding for the audit events of the other networks and merge it into the map. Alternatively check only the bundle's own network and the platform scope, and report the unchecked networks as a residual risk. Add a test with a two-network anchor."
+    },
+    {
+      "id": "duet-2d4e410c01",
+      "type": "bug",
+      "severity": "medium",
+      "branch": "proto/protocol-integrity-consolidation",
+      "pr": 232,
+      "date_found": "2026-12-31",
+      "file": "internal/verifyevidence/admin_transitions.go",
+      "line": 459,
+      "title": "Offline check reports a dual-control bypass when a member leaves with a large balance",
+      "description": "In a network with departure rule settle-to-zero, settleOnDeparture (internal/service/departure.go, line 297) needs a second administrator only when an administrator removes someone; docs/audit/SECURITY-AUDIT-2.md, SA2-02, says self-departure is unchanged. That settlement is posted as an ordinary adjustment with created_by set to the leaving member and no pending request. verifyDualControlAdjustments treats every adjustment above the threshold without a pending_adjustment as \"bypassed dual control\" and has no case for departure settlements. So sqlite-copy -check-admin fails for good on a healthy database once one member leaves by themself with a balance above the threshold. The internal/verifyevidence package has no mention of departures.",
+      "suggested_fix": "When building AdjustmentRecord in sqlite_reader.go, mark self-departure settlements (created_by is the member of the non-system account, matched to the departure in the audit log), and skip the dual-control check for them. Do not rely on the free-text reason alone. Add a differential test with a settle-to-zero self-departure above the threshold."
+    },
+    {
+      "id": "duet-2bd53f4987",
+      "type": "bug",
+      "severity": "medium",
+      "branch": "proto/protocol-integrity-consolidation",
+      "pr": 232,
+      "date_found": "2026-12-31",
+      "file": "internal/verifyevidence/admin_transitions.go",
+      "line": 519,
+      "title": "Offline check rejects approvals a network founder is allowed to give in the first 24 hours",
+      "description": "requireIndependentApprover (internal/service/dualcontrol.go, line 45) lets the founder approve with no waiting time, because the founder's administrator grant is self-granted (granted_by equals the member). verifyPendingApproval demands 24 hours of tenure from every approver, with no founder exception. The query in populateAdminTransitionEvidence (sqlite_reader.go) does not read role_assignments.granted_by, and AdminRoleRecord has no field for it, so the verifier cannot tell a founder apart. A normal approval by the founder on the day the network is created is reported as a critical SEC-011 failure on every later check. The differential test moves the clock 25 hours first, which hides this.",
+      "suggested_fix": "Read granted_by, add it to AdminRoleRecord and the admin-transitions schema, and accept the tenure check when the approver's grant is self-granted. Add a test where the founder approves within 24 hours of creating the network."
+    },
+    {
+      "id": "duet-d157cf29b8",
+      "type": "missing_wiring",
+      "severity": "medium",
+      "branch": "proto/protocol-integrity-consolidation",
+      "pr": 232,
+      "date_found": "2026-12-31",
+      "file": "cmd/circula-verify-proto/main.go",
+      "line": 49,
+      "title": "Documented forks and chain-fork commands do not exist in circula-verify-proto",
+      "description": "docs/protocols/SDK-INTERFACE-HANDOFF.md says the CLI supports export, sqlite, forks and chain-fork. The switch in run has none of these names: the first two are called export-zip and sqlite-copy, and there is no fork command at all, so all four documented names end in \"unknown subcommand\". AnalyzeCheckpointForks and DetectChainFork in internal/verifyevidence/fork_detect.go have no caller outside tests, so nobody can run the order-independent fork check. The histories command is no substitute, because it treats list order as time order and reports a rollback when observations come in another order. VerifyEvidenceBundle in types.go has no non-test caller either.",
+      "suggested_fix": "Add forks (checkpoint list, optional -checkpoint-keys) and chain-fork (two audit event files) subcommands that call the two functions, with usage text and tests. Then correct the names export-zip and sqlite-copy in the handoff document."
+    },
+    {
+      "id": "duet-84ae6b7b3a",
+      "type": "bug",
+      "severity": "low",
+      "branch": "proto/protocol-integrity-consolidation",
+      "pr": 232,
+      "date_found": "2026-12-31",
+      "file": "cmd/circula-verify-proto/main.go",
+      "line": 549,
+      "title": "state-checkpoint ignores a single candidate checkpoint supplied with a snapshot",
+      "description": "The state-checkpoint input can be an object with previous, candidate, checkpoints and snapshot. runStateCheckpoint uses previous and candidate only when both are present; otherwise it takes checkpoints. An input with candidate and snapshot, the natural form for checking one checkpoint against ledger data, leaves the list empty and the result says \"at least one signed state checkpoint is required\" although one was given. If previous and candidate are present together with checkpoints, the checkpoints list is dropped without a word. The quorum branch (line 547) and the single-signer branch (line 580) both do this.",
+      "suggested_fix": "Accept candidate without previous as a one-item list, refuse previous without candidate, and return a usage error when checkpoints is combined with previous or candidate. Share one helper between the two branches and test each form."
+    },
+    {
+      "id": "duet-83a649763a",
+      "type": "missing_wiring",
+      "severity": "low",
+      "branch": "proto/protocol-integrity-consolidation",
+      "pr": 232,
+      "date_found": "2026-12-31",
+      "file": "cmd/circula-verify-proto/main.go",
+      "line": 695,
+      "title": "export-zip cannot check which database an audit anchor belongs to",
+      "description": "ExportVerifyOptions.ExpectedDBID is compared with the anchor's db_id in crossCheckExportAnchor (internal/verifyevidence/export_bridge.go, line 1090), but no non-test code ever sets it. The anchor subcommand has a -db-id flag for the same purpose; export-zip has none, and runExportZip leaves the field empty. The db_id comparison therefore never runs for exports, and the result does not tell the user that it was skipped.",
+      "suggested_fix": "Add a -db-id flag to export-zip that requires -anchor and fills ExpectedDBID. When an anchor is given without it, add a residual-risk line saying that the database id was not checked."
     }
   ]
 }
