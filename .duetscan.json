@@ -1,7 +1,7 @@
 {
   "about": "Open issues found by the nightly Duet scan. Fix one, then delete its object from issues. Keep the file valid JSON.",
   "repo": "djshellshoxxx/circula",
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "scanned": {
     "main": "2eca58ed9909488b7e67b04e70c5207dba95ca86",
     "prs": {
@@ -32,7 +32,7 @@
       "244": "45e3824840f730d3771dbd82b8e14eb0cbea2743",
       "232": "88c07d541e69d70c2c6888587cffe607b709b1c0"
     },
-    "notes": "Main covered: service layer, web handlers, much of API and CLI, message keys, routes/OpenAPI, config readers, script and workflow references, site loader; export, verify-export; mfa; backup, restore, backup-status, work lease, database swap; import-network, internal/netimport (relations, metadata, insert, sources, manifest, row parsers); internal/econ incl. sim. Added 2026-12-30 (main unchanged): backup_rollback.go, backupcrypt.go, snapshot.go; netimport credit witness and audit subjects. PRs read, non-test code: 208-212, 214-217, 220, 222-226, 228-231, 234-236, 237 (last lines of cli.rs and transport.rs unread), 238 (index.html by id cross-check only, samples.js unread), 239, 240 (docs skimmed). Added 2026-12-30: 241; 242 (merkle.rs, commitment.rs), 243 (offline.rs; packaging, lints and examples from its base #221 not read), 244 (offline.rs, eval.rs, README); new commits of 216, 217, 224, 225, 226, 234. Tests in PRs mostly unread. Partly read: 209, 216, 217, 232 (see 2026-12-31). 242 ports the transition-chain gap already listed for 231 (duet-92ac78dc9d) to Rust; not filed again. Not covered on main: read-export.py, store SQL in depth (only parts seen), most of the Rust SDK (core snapshot.rs and crypto anchor chain check were read 2026-12-30), e2e tests, script logic, deploy. Not reviewed: 219 (skimmed), 221, 227; 213 and 218 only for carried-over findings and ops docs. Skipped: 177 (owner hold), dependabot, docs-only PRs. Added 2026-12-31 (main unchanged): 232 read: circula-verify-proto main.go; verifyevidence export_bridge.go, history.go (not the mirror part), admin_transitions.go (not disputes), snapshot.go (part), sqlite_reader.go (part). 232 not read: internal/disclosure, statecommit bundle.go, cross_verify.go and changes to canonical, checkpoint and merkle; fork_detect.go, selective.go, types.go, integrity/report.go, Python conformance tools, schemas."
+    "notes": "Main covered: service layer, web handlers, much of API and CLI, message keys, routes/OpenAPI, config readers, script and workflow references, site loader; export, verify-export; mfa; backup, restore, backup-status, work lease, database swap; import-network, internal/netimport (relations, metadata, insert, sources, manifest, row parsers); internal/econ incl. sim. Added 2026-12-30 (main unchanged): backup_rollback.go, backupcrypt.go, snapshot.go; netimport credit witness and audit subjects. PRs read, non-test code: 208-212, 214-217, 220, 222-226, 228-231, 234-236, 237 (last lines of cli.rs and transport.rs unread), 238 (index.html by id cross-check only, samples.js unread), 239, 240 (docs skimmed). Added 2026-12-30: 241; 242 (merkle.rs, commitment.rs), 243 (offline.rs; packaging, lints and examples from its base #221 not read), 244 (offline.rs, eval.rs, README); new commits of 216, 217, 224, 225, 226, 234. Tests in PRs mostly unread. Partly read: 209, 216, 217, 232 (see 2026-12-31). 242 ports the transition-chain gap already listed for 231 (duet-92ac78dc9d) to Rust; not filed again. Not covered on main: most of the Rust SDK (core snapshot.rs and crypto anchor chain check were read 2026-12-30), e2e tests, script logic, deploy. Not reviewed: 219 (skimmed), 221, 227; 213 and 218 only for carried-over findings and ops docs. Skipped: 177 (owner hold), dependabot, docs-only PRs. Added 2026-12-31 (main unchanged): 232 read: circula-verify-proto main.go; verifyevidence export_bridge.go, history.go (not the mirror part), admin_transitions.go (not disputes), snapshot.go (part), sqlite_reader.go (part). 232 not read: fork_detect.go, selective.go, types.go, integrity/report.go, Python conformance tools, schemas. Added 2027-01-01 (main unchanged): internal/store non-test Go read with main callers (paging, cursors, limits, purge, migrations runner), migrations by index and trigger list only; internal/integrity; read-export.py. 232: bundle.go, cross_verify.go, disclosure authz, envelope, part of ledger_proof. Still unread in 232: disclosure commitment, compartment, gossip, witness; statecommit canonical, checkpoint, merkle changes."
   },
   "issues": [
     {
@@ -567,6 +567,19 @@
       "title": "export-zip cannot check which database an audit anchor belongs to",
       "description": "ExportVerifyOptions.ExpectedDBID is compared with the anchor's db_id in crossCheckExportAnchor (internal/verifyevidence/export_bridge.go, line 1090), but no non-test code ever sets it. The anchor subcommand has a -db-id flag for the same purpose; export-zip has none, and runExportZip leaves the field empty. The db_id comparison therefore never runs for exports, and the result does not tell the user that it was skipped.",
       "suggested_fix": "Add a -db-id flag to export-zip that requires -anchor and fills ExpectedDBID. When an anchor is given without it, add a residual-risk line saying that the database id was not checked."
+    },
+    {
+      "id": "duet-124f39b4e5",
+      "type": "bug",
+      "severity": "low",
+      "branch": "main",
+      "pr": null,
+      "date_found": "2027-01-01",
+      "file": "scripts/read-export.py",
+      "line": 407,
+      "title": "Export reader crashes with a Python traceback on a damaged ZIP",
+      "description": "main() promises a one-line 'FAIL export verification failed' message and catches OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile and csv.Error. Damaged compressed data inside a ZIP member makes Python raise zlib.error, which derives directly from Exception and is not in that list. In a standalone check with Python's zipfile, flipping single bytes in the compressed part of a member gave zlib.error more often than BadZipFile (73 of 120 positions). A member that is encrypted (RuntimeError) or uses an unsupported compression method (NotImplementedError) gets past the list too. The exit status is still non-zero, but the person checking a broken download sees a stack trace instead of the documented failure line; the existing tests cover only malformed CSV and manifest input without a traceback.",
+      "suggested_fix": "Import zlib and turn zlib.error, RuntimeError and NotImplementedError raised while reading a member into the normal FAIL message, either in open_package's read() or in main(). Add a test that flips a byte inside a deflated member and expects exit 1, 'FAIL' and no traceback."
     }
   ]
 }
