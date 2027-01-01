@@ -784,6 +784,22 @@ class ReferenceExportTests(unittest.TestCase):
             struct.pack_into("<I", raw, central + 20, info.compress_size - 1)
         path.write_bytes(raw)
 
+    def test_zip_read_errors_are_reported_without_traceback(self):
+        spec = importlib.util.spec_from_file_location("export_reader_errors", READER)
+        reader = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reader)
+        # Model ordinary decoder and ZIP-reader failures without constructing
+        # malformed or encrypted archives.
+        for exc in (zlib.error("decoder failed"), RuntimeError("ZIP reader failed"),
+                    NotImplementedError("compression unavailable")):
+            with self.subTest(error=type(exc).__name__):
+                stderr = io.StringIO()
+                with mock.patch.object(reader, "verify", side_effect=exc):
+                    with mock.patch.object(sys, "stderr", stderr):
+                        self.assertEqual(reader.main(["read-export.py", "unused.zip"]), 1)
+                self.assertEqual(stderr.getvalue(),
+                                 "FAIL export verification failed: %s\n" % exc)
+
     def test_zip_compression_valid_streams(self):
         for compression in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED, zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA):
             with self.subTest(compression=compression):
