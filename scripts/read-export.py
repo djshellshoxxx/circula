@@ -21,6 +21,7 @@ import re
 import stat
 import sys
 import zipfile
+import zlib
 
 
 MAX_EXPORT_FILE = 1 << 32
@@ -404,7 +405,8 @@ def verify_package(read, names):
 def main(argv):
     try:
         return verify(argv)
-    except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, csv.Error) as exc:
+    except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, csv.Error,
+            zlib.error, RuntimeError) as exc:
         print("FAIL export verification failed: %s" % exc, file=sys.stderr)
         return 1
 
