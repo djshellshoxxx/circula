@@ -8,6 +8,30 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CIRCULA-AUTONOMOUS-COMPLETION-0102-independent-qualification",
+      "owner": "codex-circula-01a2d6b6-0102",
+      "status": "active_isolated_review_and_candidate_preparation",
+      "workers_finished": false,
+      "baseline_main": "2eca58ed9909488b7e67b04e70c5207dba95ca86",
+      "baseline_coordinator": "aa9f541ec871377d20c9e0814122713c399e5246",
+      "branch": "codex/circula-0102-qualification",
+      "worktree": ".tools/c0102",
+      "scope": "Independent review, compatibility checks and isolated successor candidates based on the recorded Circula PR heads. Start with the #239 and #241 account-token combination and its CI. Preserve all donor heads and assignments. No global integration, deployment, owner holds or economic changes.",
+      "owned_paths": [
+        "local .tools/campaign-0102",
+        "local .tools/c0102 on codex/circula-0102-* only",
+        "reconciliation/2027-01-02-circula-qualification"
+      ],
+      "dependencies": {
+        "241": "370c869adc2d01c91a5bd20cd638ee4bdc0949b4",
+        "239": "30a6a8fac3791ec219c80d149feb2269d4de0643"
+      },
+      "acceptance": "Reproduce failures on pinned sources. Deliver tests, compatible repairs and a qualification record with remaining review and integration gates.",
+      "started_at": "2027-01-02T14:17:56Z",
+      "heartbeat": "2027-01-02T14:17:56Z",
+      "next": "Qualify complementary candidate on a separate branch. Preserve existing integration owner, active work and unadopted policies."
+    },
+    {
       "id": "CORE-export-native-verifier-snapshot-audit-20261227",
       "owner": "circula-export-native-verifier-snapshot-audit-root-20261227",
       "status": "released_combined_verifier_repairs_preparation_pass_independent_review_pending",
