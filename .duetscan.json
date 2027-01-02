@@ -1,7 +1,7 @@
 {
   "about": "Open issues found by the nightly Duet scan. Fix one, then delete its object from issues. Keep the file valid JSON.",
   "repo": "djshellshoxxx/circula",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "scanned": {
     "main": "2eca58ed9909488b7e67b04e70c5207dba95ca86",
     "prs": {
@@ -30,9 +30,11 @@
       "242": "2070db8fdf64024df9e1a715f27083ed3e80f977",
       "243": "94776d2aa92a49326b1c4a88d14db077e42e3950",
       "244": "45e3824840f730d3771dbd82b8e14eb0cbea2743",
-      "232": "88c07d541e69d70c2c6888587cffe607b709b1c0"
+      "232": "88c07d541e69d70c2c6888587cffe607b709b1c0",
+      "245": "4fa0afe556143600ed39c10062221bb7b3d2278b",
+      "246": "5aefbcc1654736bc04629845e2900fde0ba657fe"
     },
-    "notes": "Main covered: service layer, web handlers, much of API and CLI, message keys, routes/OpenAPI, config readers, script and workflow references, site loader; export, verify-export; mfa; backup, restore, backup-status, work lease, database swap; import-network, internal/netimport (relations, metadata, insert, sources, manifest, row parsers); internal/econ incl. sim. Added 2026-12-30 (main unchanged): backup_rollback.go, backupcrypt.go, snapshot.go; netimport credit witness and audit subjects. PRs read, non-test code: 208-212, 214-217, 220, 222-226, 228-231, 234-236, 237 (last lines of cli.rs and transport.rs unread), 238 (index.html by id cross-check only, samples.js unread), 239, 240 (docs skimmed). Added 2026-12-30: 241; 242 (merkle.rs, commitment.rs), 243 (offline.rs; packaging, lints and examples from its base #221 not read), 244 (offline.rs, eval.rs, README); new commits of 216, 217, 224, 225, 226, 234. Tests in PRs mostly unread. Partly read: 209, 216, 217, 232 (see 2026-12-31). 242 ports the transition-chain gap already listed for 231 (duet-92ac78dc9d) to Rust; not filed again. Not covered on main: most of the Rust SDK (core snapshot.rs and crypto anchor chain check were read 2026-12-30), e2e tests, script logic, deploy. Not reviewed: 219 (skimmed), 221, 227; 213 and 218 only for carried-over findings and ops docs. Skipped: 177 (owner hold), dependabot, docs-only PRs. Added 2026-12-31 (main unchanged): 232 read: circula-verify-proto main.go; verifyevidence export_bridge.go, history.go (not the mirror part), admin_transitions.go (not disputes), snapshot.go (part), sqlite_reader.go (part). 232 not read: fork_detect.go, selective.go, types.go, integrity/report.go, Python conformance tools, schemas. Added 2027-01-01 (main unchanged): internal/store non-test Go read with main callers (paging, cursors, limits, purge, migrations runner), migrations by index and trigger list only; internal/integrity; read-export.py. 232: bundle.go, cross_verify.go, disclosure authz, envelope, part of ledger_proof. Still unread in 232: disclosure commitment, compartment, gossip, witness; statecommit canonical, checkpoint, merkle changes."
+    "notes": "Main covered: service layer, web handlers, much of API and CLI, message keys, routes/OpenAPI, config readers, script and workflow references, site loader; export, verify-export; mfa; backup, restore, backup-status, rollback, backupcrypt, snapshot, work lease, database swap; import-network, internal/netimport; internal/econ incl. sim; internal/store non-test Go (migrations by index and trigger list only); internal/integrity; read-export.py. PRs read, non-test code: 208-212, 214-217, 220, 222-226, 228-231, 234-236, 237 (last lines of cli.rs and transport.rs unread), 238 (index.html by id cross-check only, samples.js unread), 239, 240 (docs skimmed), 241, 242 (merkle.rs, commitment.rs), 243 (offline.rs; packaging, lints and examples from its base #221 not read), 244 (offline.rs, eval.rs, README). Tests in PRs mostly unread. Partly read: 209, 216, 217. 242 ports the gap listed for 231 (duet-92ac78dc9d) to Rust; not filed again. 232 read up to 2027-01-01: circula-verify-proto main.go; verifyevidence export_bridge, history (not the mirror part), admin_transitions (not disputes), snapshot (part), sqlite_reader (part); statecommit bundle, cross_verify; disclosure authz, envelope, ledger_proof (part). Not reviewed: 219 (skimmed), 221, 227; 213 and 218 only for carried-over findings and ops docs. Skipped: 177 (owner hold), dependabot, docs-only PRs. Added 2027-01-02 (main unchanged): 245 and 246 read, clean. 232: disclosure commitment, compartment, gossip, witness; statecommit canonical, merkle, checkpoint (a few lines around signer lookup unread), commitment (build and verify part); verifyevidence fork_detect, selective. Main Rust circula-core: ledger.rs non-test code from the kernel on, dual_control, dispute, network_access, state, most of capacity, compared with the Go posting, accept, exit, reversal, state machine and dual-control rules (dispute only in part). Still not covered: 232 types.go, statecommit_adapters, integrity/report.go, sqlite_verify hardening in full, Python conformance tools, schemas; main Rust money, version, export and all of econ, client, conformance, wasm and most of crypto (core snapshot.rs and the anchor chain check were read); e2e tests, script logic, deploy."
   },
   "issues": [
     {
@@ -580,6 +582,45 @@
       "title": "Export reader crashes with a Python traceback on a damaged ZIP",
       "description": "main() promises a one-line 'FAIL export verification failed' message and catches OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile and csv.Error. Damaged compressed data inside a ZIP member makes Python raise zlib.error, which derives directly from Exception and is not in that list. In a standalone check with Python's zipfile, flipping single bytes in the compressed part of a member gave zlib.error more often than BadZipFile (73 of 120 positions). A member that is encrypted (RuntimeError) or uses an unsupported compression method (NotImplementedError) gets past the list too. The exit status is still non-zero, but the person checking a broken download sees a stack trace instead of the documented failure line; the existing tests cover only malformed CSV and manifest input without a traceback.",
       "suggested_fix": "Import zlib and turn zlib.error, RuntimeError and NotImplementedError raised while reading a member into the normal FAIL message, either in open_package's read() or in main(). Add a test that flips a byte inside a deflated member and expects exit 1, 'FAIL' and no traceback."
+    },
+    {
+      "id": "duet-f410cc7335",
+      "type": "bug",
+      "severity": "medium",
+      "branch": "proto/protocol-integrity-consolidation",
+      "pr": 232,
+      "date_found": "2027-01-02",
+      "file": "internal/disclosure/witness.go",
+      "line": 482,
+      "title": "Witness store treats a normal audit-only change as equivocation",
+      "description": "VerifySummaryProgression returns ErrEquivocationDetected when two checkpoints share ledger_seq but have different state_root, without looking at audit_seq. In this PR state_root is the StateCommitment CommitmentHash (ledger_proof.go lines 298, 506, 626 and the consolidation conformance test), and that hash covers audit_seq, audit_hash and audit_root. Any audited action that posts nothing, such as a declined proposal or a policy change, therefore changes state_root at the same ledger_seq. MemoryAnchorStore.Publish and FileAnchorStore.Publish then refuse an honest checkpoint and report a split view until the next ledger posting. The gossip code, docs/protocols/PRIVACY-TRUST-ARCHITECTURE.md section 10.2 and verifyStatePayloadProgression in statecommit/checkpoint.go all require both sequences to be equal first.",
+      "suggested_fix": "Compare state_root only when both audit_seq and ledger_seq are equal. Update the eqState case in witness_test.go, which now uses audit_seq 10 and 11 at ledger_seq 5, and add a test that publishes two checkpoints with an audit event but no posting between them."
+    },
+    {
+      "id": "duet-4ce8b8a54d",
+      "type": "bug",
+      "severity": "low",
+      "branch": "proto/protocol-integrity-consolidation",
+      "pr": 232,
+      "date_found": "2027-01-02",
+      "file": "internal/disclosure/compartment.go",
+      "line": 164,
+      "title": "Boundary policy refuses the real JSON of the artifacts it is meant to clear",
+      "description": "ValidateBoundaryCrossing allows only a flat witness payload at TB2ToTB7BlindedWitness, but WitnessRecord serializes as {summary, attestations} and gossip and equivocation messages use record, record_a, peer_witness_id and similar keys, none of which are on the list. At TB2ToExternalVerifier (line 228) the keys bundle, checkpoint, quorum_checkpoint, payload, context and commitment_hash are missing, although SelectiveEntryProof, SelectiveBalanceProof and PublicConservationBundle contain them and section 11.1 of PRIVACY-TRUST-ARCHITECTURE.md names all three types as allowed. So a genuine artifact decoded from JSON always comes back with Allowed false. The tests miss it because they use hand-written flat maps.",
+      "suggested_fix": "Add the nested shapes to both allowlists, scoped by parent key, and decide how the signed checkpoint context (instance_id and raw network_id) should be handled at the external boundary. Test by marshalling real WitnessRecord, gossip, selective proof and conservation values and passing the decoded maps through the check."
+    },
+    {
+      "id": "duet-01d2d31679",
+      "type": "bug",
+      "severity": "low",
+      "branch": "proto/protocol-integrity-consolidation",
+      "pr": 232,
+      "date_found": "2027-01-02",
+      "file": "internal/disclosure/gossip.go",
+      "line": 498,
+      "title": "A server clock step back is reported as a proven rollback",
+      "description": "isRollbackContradiction flags two checkpoints when the one with the later created_at_ms has any lower sequence counter. If the host clock is corrected backwards between two honest checkpoints, the newer one has higher counters and an earlier timestamp, so ReconcileWitnessGossip builds a rollback_regression EquivocationProof and VerifyEquivocationProof accepts it. The witness stores accept the same pair, because VerifySummaryProgression never looks at created_at_ms. CPS-013 section 6.4 says created_at_ms is informational and must not cause false rollback alerts on clock skew, PRIVACY-TRUST-ARCHITECTURE.md calls it informational too, and section 10.2 says honest checkpoints never give a false positive.",
+      "suggested_fix": "Either drop the timestamp rule and keep the counter inversion rule, or make the stores refuse a checkpoint whose created_at_ms goes backwards so that honest witnesses never sign such a pair. Align section 10.2, the gossip vectors and the Python conformance check with the choice."
     }
   ]
 }
