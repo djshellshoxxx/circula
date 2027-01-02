@@ -76,11 +76,7 @@ func scanCreditLimitHistory(source rowScanner) (repository.CreditLimitHistoryRow
 		} else {
 			r.Check = &repository.PostingCreditCheck{EntryID: entryID.String, NetworkID: networkID.String,
 				CheckedAt: fromMS(checked.Int64), PolicyVersion: int(version.Int64), BalanceBefore: before.Int64,
-				IsSystem: system.Int64 == 1, EffectiveLimit: effective.Int64, LimitOverrideUntil: ptrTime(until)}
-			if override.Valid {
-				value := override.Int64
-				r.Check.LimitOverride = &value
-			}
+				IsSystem: system.Int64 == 1, EffectiveLimit: effective.Int64, LimitOverride: ptrInt(override), LimitOverrideUntil: ptrTime(until)}
 			if policyJSON.Valid {
 				// Missing old fields retain their historical defaults. JSON null is
 				// not a policy object and an explicit null limit is not a number.
